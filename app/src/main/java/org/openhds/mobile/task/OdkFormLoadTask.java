@@ -55,9 +55,10 @@ public class OdkFormLoadTask extends
 	@Override
 	protected EndResult doInBackground(Void... arg0) {
 		File root = Environment.getExternalStorageDirectory();
+		// ODK Collect can't read OpenHDS's private Android/data folder on Android 11+,
+		// so use the shared odk/instances folder, as OdkGeneratedFormLoadTask does.
 		String destinationPath = root.getAbsolutePath() + File.separator
-				+ "Android" + File.separator + "data" + File.separator
-				+ "org.openhds.mobile" + File.separator + "files" + File.separator + record.getFormId() + record.getSaveDate();
+				+ "odk" + File.separator + "instances" + File.separator + record.getFormId() + record.getSaveDate();
 
 		File baseDir = new File(destinationPath);
 		if (!baseDir.exists()) {

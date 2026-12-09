@@ -97,7 +97,12 @@ public class SyncDatabaseHelper implements SyncDatabaseListener {
 		AlertDialog.Builder builder = new AlertDialog.Builder(
 				callingContext);
 		builder.setIcon(android.R.drawable.ic_dialog_alert);
-		builder.setMessage(R.string.sync_entities_failure);
+		String message = callingContext.getString(R.string.sync_entities_failure);
+		if (currentTask instanceof SyncEntitiesTask
+				&& ((SyncEntitiesTask) currentTask).getLastError() != null) {
+			message += "\n\n" + ((SyncEntitiesTask) currentTask).getLastError();
+		}
+		builder.setMessage(message);
 		builder.setCancelable(false);
 		builder.setPositiveButton("Ok", null);
 		AlertDialog alert = builder.create();
