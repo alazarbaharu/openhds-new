@@ -9,6 +9,7 @@ import org.openhds.mobile.adapter.MapAdapter;
 import org.openhds.mobile.database.DatabaseAdapter;
 import org.openhds.mobile.database.queries.Converter;
 import org.openhds.mobile.database.queries.Queries;
+import org.openhds.mobile.utilities.PermissionsHelper;
 
 import android.app.Activity;
 import android.app.AlertDialog;
@@ -72,6 +73,13 @@ public class ShowMapActivity extends FragmentActivity implements OnItemClickList
 		
 		locationManager = (LocationManager) getSystemService(Context.LOCATION_SERVICE);
 		
+		if (!PermissionsHelper.hasLocationPermission(this)) {
+			Toast.makeText(this, getString(R.string.permission_location_needed), Toast.LENGTH_LONG).show();
+			PermissionsHelper.requestMissing(this);
+			finish();
+			return;
+		}
+
 		if (!locationManager.isProviderEnabled(LocationManager.GPS_PROVIDER))
 			buildAlertMessageNoGPS();
 		
@@ -190,7 +198,7 @@ public class ShowMapActivity extends FragmentActivity implements OnItemClickList
 	protected void onResume() {
 		super.onResume();
 		if (googleMap != null) {
-			googleMap.setMyLocationEnabled(true);
+			if (PermissionsHelper.hasLocationPermission(this)) googleMap.setMyLocationEnabled(true);
 			googleMap.getUiSettings().setCompassEnabled(true);
 		}
 	}
@@ -205,7 +213,7 @@ public class ShowMapActivity extends FragmentActivity implements OnItemClickList
 	protected void onPause() {
 		super.onPause();
 		if (googleMap != null) {
-			googleMap.setMyLocationEnabled(false);
+			if (PermissionsHelper.hasLocationPermission(this)) googleMap.setMyLocationEnabled(false);
 			googleMap.getUiSettings().setCompassEnabled(false);
 		}
 	}
@@ -258,7 +266,7 @@ public class ShowMapActivity extends FragmentActivity implements OnItemClickList
 
 	public void onMapReady(GoogleMap map) {
 		googleMap = map;
-		googleMap.setMyLocationEnabled(true);
+		if (PermissionsHelper.hasLocationPermission(this)) googleMap.setMyLocationEnabled(true);
 
 		//googleMap.setMapType(GoogleMap.MAP_TYPE_HYBRID);
 		//googleMap.setMapType(GoogleMap.MAP_TYPE_NORMAL);

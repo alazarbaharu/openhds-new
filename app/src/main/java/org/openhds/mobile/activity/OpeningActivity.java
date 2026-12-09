@@ -4,6 +4,7 @@ import org.openhds.mobile.R;
 import org.openhds.mobile.fragment.FieldWorkerLoginFragment;
 import org.openhds.mobile.fragment.LoginPreferenceFragment;
 import org.openhds.mobile.fragment.SupervisorLoginFragment;
+import org.openhds.mobile.utilities.PermissionsHelper;
 
 import android.app.Activity;
 import android.content.SharedPreferences;
@@ -89,6 +90,13 @@ public class OpeningActivity extends Activity implements SharedPreferences.OnSha
 		} catch (NameNotFoundException e) {
 		}
 		super.onResume();
+		PermissionsHelper.requestMissing(this);
+	}
+
+	@Override
+	public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
+		super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+		PermissionsHelper.onRequestPermissionsResult(this, requestCode);
 	}
 
 	public void onSharedPreferenceChanged(SharedPreferences sharedPreferences,

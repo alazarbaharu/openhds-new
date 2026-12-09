@@ -12,12 +12,28 @@
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" />
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" />
+    <!-- Android 11+: needed to keep reading/writing the shared /sdcard/odk folders -->
+    <uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
     <uses-permission android:name="android.permission.WAKE_LOCK" />
     <uses-permission android:name="android.permission.READ_PHONE_STATE"/>
     <uses-permission android:name="com.google.android.providers.gsf.permission.READ_GSERVICES"/>
+
+    <!-- Android 11+: lets the app see ODK Collect and its form/instance providers -->
+    <queries>
+        <package android:name="org.odk.collect.android" />
+        <provider android:authorities="org.odk.collect.android.provider.odk.forms" />
+        <provider android:authorities="org.odk.collect.android.provider.odk.instances" />
+        <intent>
+            <action android:name="android.intent.action.EDIT" />
+            <data android:mimeType="vnd.android.cursor.item/vnd.odk.instance" />
+        </intent>
+    </queries>
     
-    <application android:icon="@drawable/app_icon" android:label="@string/app_name" android:theme="@android:style/Theme.WithActionBar" android:name=".OpenHDSApplication">
+    <application android:icon="@drawable/app_icon" android:label="@string/app_name" android:theme="@android:style/Theme.WithActionBar" android:name=".OpenHDSApplication"
+        android:usesCleartextTraffic="true"
+        android:requestLegacyExternalStorage="true">
         <provider android:name="org.openhds.mobile.provider.OpenHDSProvider"
             android:authorities="org.openhds.Application"
             android:exported="false">
@@ -28,6 +44,7 @@
         <uses-library android:name="org.apache.http.legacy" android:required="false" />
         <activity
             android:name=".activity.OpeningActivity"
+            android:exported="true"
             android:label="@string/app_name"
             android:windowSoftInputMode="adjustResize" >
             <intent-filter>
