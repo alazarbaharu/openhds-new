@@ -10,11 +10,11 @@ android {
         applicationId 'org.openhds.mobile'
         // Was 16 in Eclipse; Google Play services Maps 18.x needs 19.
         minSdk 19
-        // Kept at the Eclipse value (22) so runtime behaviour does not change.
-        // Raising it to 23+ means adding runtime permission requests.
-        targetSdk 22
-        versionCode 1
-        versionName '1.6'
+        // 34 so it installs on Android 14+. Runtime permissions are requested in
+        // OpeningActivity (see PermissionsHelper).
+        targetSdk 34
+        versionCode 2
+        versionName '1.6.1'
         multiDexEnabled true
     }
 
@@ -47,6 +47,7 @@ dependencies {
 
     // Replaces android.support compatibility-v4
     implementation 'androidx.fragment:fragment:1.6.2'
+    implementation 'androidx.core:core:1.12.0'
     implementation 'androidx.multidex:multidex:2.0.1'
 
     // Replaces the google-play-services_lib Eclipse library project (only Maps is used)

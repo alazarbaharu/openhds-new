@@ -42,6 +42,8 @@ import android.os.AsyncTask;
 import android.os.Environment;
 import android.provider.Settings;
 import android.telephony.TelephonyManager;
+import android.os.Build;
+import org.openhds.mobile.utilities.PermissionsHelper;
 
 public class OdkGeneratedFormLoadTask extends AsyncTask<Void, Void, Boolean> {
 
@@ -237,7 +239,16 @@ public class OdkGeneratedFormLoadTask extends AsyncTask<Void, Void, Boolean> {
                     } else if (name.equalsIgnoreCase(FilledParams.deviceId)) {
                     	mTelephonyManager = (TelephonyManager) mContext.getSystemService(Context.TELEPHONY_SERVICE);
                      
-                    	String deviceId = mTelephonyManager.getDeviceId();
+                    	String deviceId = null;
+                    	try {
+                    		// Android 10+ no longer gives the IMEI to normal apps and throws instead.
+                    		if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q
+                    				&& PermissionsHelper.hasPhoneStatePermission(mContext)) {
+                    			deviceId = mTelephonyManager.getDeviceId();
+                    		}
+                    	} catch (SecurityException e) {
+                    		deviceId = null;
+                    	}
                     	String orDeviceId;
                     	if (deviceId != null ) {
                              if ((deviceId.contains("*") || deviceId.contains("000000000000000"))) {
@@ -257,6 +268,10 @@ public class OdkGeneratedFormLoadTask extends AsyncTask<Void, Void, Boolean> {
 	                             if ( info != null ) {
 	                                     deviceId = info.getMacAddress();
 	                                     orDeviceId = "mac:" + deviceId;
+	                                     // Android 6+ returns this fixed placeholder instead of the real MAC.
+	                                     if ("02:00:00:00:00:00".equals(deviceId)) {
+	                                             deviceId = null;
+	                                     }
 	                             }
 	                     }
 	                     // if it is still null, use ANDROID_ID

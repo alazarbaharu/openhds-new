@@ -14,16 +14,16 @@
     <string name="databaseSync">Sync with OpenHDS Database</string>
     <string name="sync_database_name">Sync Database</string>
     <string name="choose">Please choose </string>
-    <string name="default_server_url">http://data-management.local:8080/openhds/mobile-interop</string>
+    <string name="default_server_url">http://amdhdp.amu.edu.et:8080/openhds/mobile-interop</string>
     <string name="interop_server_url_key">interop_server_url</string>
-    <string name="default_openhds_server_url">http://data-management.local:8080/openhds</string>
-    <string name="openhds_server_url">http://data-management.local:8080/openhds</string>
+    <string name="default_openhds_server_url">http://amdhdp.amu.edu.et:8080/openhds</string>
+    <string name="openhds_server_url">http://amdhdp.amu.edu.et:8080/openhds</string>
     <string name="openhds_server_url_default_summary">Same URL used for OpenHDS Server via Web browser</string>
     <string name="openhds_server_url_key">openhds_server_url</string>
     <string name="openhds_server_url_title">OpenHDS Server URL</string>
     <string name="supervisor_login_url">/api/rest/socialgroups</string>
     <string name="supervisor_login">Supervisor Login</string>
-    <string name="default_openhdsserver">http://data-management.local:8080/openhds</string>
+    <string name="default_openhdsserver">http://amdhdp.amu.edu.et:8080/openhds</string>
     <string name="delete_form_btn">Delete Form</string>
     <string name="download_form_button">Download Forms</string>
     <string name="download_extraform_button">Download Extra Forms</string>
@@ -307,4 +307,8 @@
 	<string name="change_household_head_exists_lbl">The new Head of Household is already the head of another Household!</string>
 	<string name="change_household_head_select_lbl">Please select a new Head of Household</string>
 	<string name="change_household_head_selected_lbl">Select the new Head of Household</string>	
+    <string name="permission_all_files_title">Allow file access</string>
+    <string name="permission_all_files_message">OpenHDS saves forms in the shared odk folder so ODK Collect can open them. On the next screen, turn on \"Allow access to manage all files\" for OpenHDS.</string>
+    <string name="permission_open_settings">Open settings</string>
+    <string name="permission_location_needed">OpenHDS needs location permission to show the map.</string>
 </resources>

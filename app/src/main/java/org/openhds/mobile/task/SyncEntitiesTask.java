@@ -93,6 +93,12 @@ public class SyncEntitiesTask extends
 	}
 
 	private Context mContext;
+	private String lastError;
+
+	/** Short description of the last failure (entity and exception), or null. */
+	public String getLastError() {
+		return lastError;
+	}
 	
 	public SyncEntitiesTask(String url, String username, String password,
 			ProgressDialog dialog, Context context,
@@ -209,6 +215,9 @@ public class SyncEntitiesTask extends
 					return HttpTask.EndResult.NO_CONTENT;
 				}
 			}
+			Log.e("SyncEntitiesTask", "Sync failed while fetching " + entity, e);
+			lastError = entity + ": " + e.getClass().getSimpleName()
+					+ (e.getMessage() != null ? " - " + e.getMessage() : "");
 			return HttpTask.EndResult.FAILURE;
 		}
 
@@ -233,11 +242,14 @@ public class SyncEntitiesTask extends
 
 
 	 private String getAppStoragePath(){
-	 	File root = Environment.getExternalStorageDirectory();
-	 	String destinationPath = root.getAbsolutePath() + File.separator
-	 			+ "Android" + File.separator + "data" + File.separator
-	 			+ "org.openhds.mobile" + File.separator + "files" + File.separator + "downloads" + File.separator;
-	  	File baseDir = new File(destinationPath);
+	 	// Android 11+ blocks creating /sdcard/Android/data/<package> by hand, which made
+	 	// every zipped download (locations, visits, individuals...) fail. getExternalFilesDir()
+	 	// asks Android to create the folder; fall back to internal storage if there's no SD card.
+	 	File baseDir = mContext.getExternalFilesDir("downloads");
+	 	if (baseDir == null) {
+	 		baseDir = new File(mContext.getFilesDir(), "downloads");
+	 	}
+	 	String destinationPath = baseDir.getAbsolutePath() + File.separator;
 	 	if (!baseDir.exists()) {
 	 		boolean created = baseDir.mkdirs();
 	 		if (!created) {
