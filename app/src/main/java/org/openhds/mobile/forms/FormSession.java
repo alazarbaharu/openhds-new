@@ -215,6 +215,76 @@ public class FormSession {
 		return list;
 	}
 
+	/** One row in the "go to question" list. */
+	public static class JumpItem {
+		public final FormIndex index;
+		public final String label;
+		public final String answer;
+		public final String path;
+
+		JumpItem(FormIndex index, String label, String answer, String path) {
+			this.index = index;
+			this.label = label;
+			this.answer = answer;
+			this.path = path;
+		}
+	}
+
+	/** Every relevant question in the form, in order, with its current answer. */
+	public List<JumpItem> questionList() {
+		FormEntryModel model = controller.getModel();
+		List<JumpItem> out = new ArrayList<JumpItem>();
+		FormIndex i = model.incrementIndex(FormIndex.createBeginningOfFormIndex(), true);
+		while (i != null && !i.isEndOfFormIndex()) {
+			if (model.getEvent(i) == FormEntryController.EVENT_QUESTION && model.isIndexRelevant(i)) {
+				FormEntryPrompt p = model.getQuestionPrompt(i);
+				String label = p.getLongText();
+				if (label == null || label.length() == 0) {
+					label = p.getQuestion().getBind() != null
+							? String.valueOf(((TreeReference) p.getQuestion().getBind().getReference()).getNameLast()) : "?";
+				}
+				out.add(new JumpItem(i, label, p.getAnswerText(), pathOf(i)));
+			}
+			i = model.incrementIndex(i, true);
+		}
+		return out;
+	}
+
+	/** "Group › Repeat 2" for the groups around an index ("" at the top level). */
+	public String pathOf(FormIndex index) {
+		StringBuilder b = new StringBuilder();
+		org.javarosa.form.api.FormEntryCaption[] levels = controller.getModel().getCaptionHierarchy(index);
+		if (levels != null) {
+			for (int k = 0; k < levels.length - 1; k++) {
+				String t = levels[k].getLongText();
+				if (t != null && t.length() > 0 && !"-".equals(t)) {
+					if (b.length() > 0) {
+						b.append("  ›  ");
+					}
+					b.append(t);
+					if (levels[k].getMultiplicity() >= 0 && levels[k].repeats()) {
+						b.append(" ").append(levels[k].getMultiplicity() + 1);
+					}
+				}
+			}
+		}
+		return b.toString();
+	}
+
+	/** Moves to a question (or the field-list screen that holds it). */
+	public void jumpTo(FormIndex index) {
+		controller.jumpToIndex(index);
+		FormIndex group = enclosingFieldList(index);
+		if (group != null) {
+			controller.jumpToIndex(group);
+		}
+	}
+
+	/** Moves to the end-of-form screen. */
+	public void jumpToEnd() {
+		controller.jumpToIndex(FormIndex.createEndOfFormIndex());
+	}
+
 	/** Runs all constraints and required checks. Returns null when the form is valid. */
 	public ValidateOutcome validate() {
 		return formDef.validate(true);

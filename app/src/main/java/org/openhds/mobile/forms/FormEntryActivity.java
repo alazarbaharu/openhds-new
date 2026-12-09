@@ -32,8 +32,16 @@ import android.os.Bundle;
 import android.provider.Settings;
 import android.util.Log;
 import android.util.TypedValue;
+import android.view.GestureDetector;
 import android.view.Gravity;
+import android.view.Menu;
+import android.view.MenuItem;
+import android.view.MotionEvent;
 import android.view.View;
+import android.view.animation.Animation;
+import android.view.animation.TranslateAnimation;
+import android.widget.ArrayAdapter;
+import android.widget.ListView;
 import android.view.ViewGroup;
 import android.view.WindowManager;
 import android.widget.Button;
@@ -69,12 +77,17 @@ public class FormEntryActivity extends Activity {
 	private Button nextButton;
 	private final List<QuestionWidget> widgets = new ArrayList<QuestionWidget>();
 	private QuestionWidget.TextWidget pendingScan;
+	private GestureDetector swipeDetector;
+
+	private static final int MENU_SAVE_DRAFT = 1;
+	private static final int MENU_GO_TO = 2;
 
 	@Override
 	protected void onCreate(Bundle savedInstanceState) {
 		super.onCreate(savedInstanceState);
 		getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
 		buildLayout();
+		swipeDetector = new GestureDetector(this, new SwipeListener());
 		instanceUri = getIntent().getData();
 		if (instanceUri == null) {
 			finish();
@@ -276,20 +289,12 @@ public class FormEntryActivity extends Activity {
 
 	/** "  ›  Group  ›  Repeat 2" so the user knows where they are. */
 	private String breadcrumb() {
-		StringBuilder b = new StringBuilder();
-		FormEntryCaption[] levels = session.getController().getModel().getCaptionHierarchy();
-		if (levels != null) {
-			for (int i = 0; i < levels.length - 1; i++) {
-				String t = levels[i].getLongText();
-				if (t != null && t.length() > 0 && !"-".equals(t)) {
-					b.append("  ›  ").append(t);
-					if (levels[i].getMultiplicity() >= 0 && levels[i].repeats()) {
-						b.append(" ").append(levels[i].getMultiplicity() + 1);
-					}
-				}
-			}
+		FormEntryController fec = session.getController();
+		if (fec.getModel().getEvent() == FormEntryController.EVENT_END_OF_FORM) {
+			return "";
 		}
-		return b.toString();
+		String path = session.pathOf(fec.getModel().getFormIndex());
+		return path.length() == 0 ? "" : "  ›  " + path;
 	}
 
 	private boolean isFirstScreen() {
@@ -341,6 +346,125 @@ public class FormEntryActivity extends Activity {
 			return;
 		}
 		super.onActivityResult(requestCode, resultCode, data);
+	}
+
+	// ---------------- swipe ----------------
+
+	@Override
+	public boolean dispatchTouchEvent(MotionEvent ev) {
+		// Look at every touch first so a swipe works on top of text boxes and the scroll view.
+		if (session != null && swipeDetector.onTouchEvent(ev)) {
+			MotionEvent cancel = MotionEvent.obtain(ev);
+			cancel.setAction(MotionEvent.ACTION_CANCEL);
+			super.dispatchTouchEvent(cancel);
+			cancel.recycle();
+			return true;
+		}
+		return super.dispatchTouchEvent(ev);
+	}
+
+	private class SwipeListener extends GestureDetector.SimpleOnGestureListener {
+		@Override
+		public boolean onFling(MotionEvent e1, MotionEvent e2, float vx, float vy) {
+			if (e1 == null || e2 == null) {
+				return false;
+			}
+			float dx = e2.getX() - e1.getX();
+			float dy = e2.getY() - e1.getY();
+			// A clear sideways swipe: long enough, fast enough, and much more sideways than up/down.
+			if (Math.abs(dx) < dp(100) || Math.abs(dx) < Math.abs(dy) * 2 || Math.abs(vx) < dp(300)) {
+				return false;
+			}
+			if (dx < 0) {
+				goNext();
+			} else if (backButton.isEnabled()) {
+				goBack();
+			}
+			return true;
+		}
+	}
+
+	/** Slides the new screen in from the side it came from. */
+	private void slideIn(boolean forward) {
+		Animation a = new TranslateAnimation(Animation.RELATIVE_TO_PARENT, forward ? 1f : -1f,
+				Animation.RELATIVE_TO_PARENT, 0f, Animation.RELATIVE_TO_PARENT, 0f, Animation.RELATIVE_TO_PARENT, 0f);
+		a.setDuration(200);
+		scroll.startAnimation(a);
+	}
+
+	// ---------------- menu: save draft, go to question ----------------
+
+	@Override
+	public boolean onCreateOptionsMenu(Menu menu) {
+		menu.add(0, MENU_SAVE_DRAFT, 0, R.string.form_menu_save_draft)
+				.setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS | MenuItem.SHOW_AS_ACTION_WITH_TEXT);
+		menu.add(0, MENU_GO_TO, 1, R.string.form_menu_go_to)
+				.setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS | MenuItem.SHOW_AS_ACTION_WITH_TEXT);
+		return true;
+	}
+
+	@Override
+	public boolean onOptionsItemSelected(MenuItem item) {
+		if (session == null) {
+			return true;
+		}
+		if (item.getItemId() == MENU_SAVE_DRAFT) {
+			saveCurrentAnswers(false);
+			if (save(false)) {
+				Toast.makeText(this, R.string.form_draft_saved, Toast.LENGTH_SHORT).show();
+			}
+			return true;
+		}
+		if (item.getItemId() == MENU_GO_TO) {
+			showQuestionList();
+			return true;
+		}
+		return super.onOptionsItemSelected(item);
+	}
+
+	/** Lists every question with its answer; tapping one jumps there. */
+	private void showQuestionList() {
+		saveCurrentAnswers(false);
+		final List<FormSession.JumpItem> items = session.questionList();
+		FormIndex here = session.getController().getModel().getFormIndex();
+		int current = 0;
+		for (int i = 0; i < items.size(); i++) {
+			if (items.get(i).index.compareTo(here) <= 0) {
+				current = i;
+			}
+		}
+		final String noAnswer = getString(R.string.form_no_answer);
+		ArrayAdapter<FormSession.JumpItem> adapter = new ArrayAdapter<FormSession.JumpItem>(this,
+				android.R.layout.simple_list_item_2, android.R.id.text1, items) {
+			@Override
+			public View getView(int position, View convertView, ViewGroup parent) {
+				View v = super.getView(position, convertView, parent);
+				FormSession.JumpItem it = getItem(position);
+				TextView t1 = (TextView) v.findViewById(android.R.id.text1);
+				TextView t2 = (TextView) v.findViewById(android.R.id.text2);
+				t1.setText(it.path.length() > 0 ? it.path + "  ›  " + it.label : it.label);
+				t2.setText(it.answer == null || it.answer.length() == 0 ? noAnswer : it.answer);
+				return v;
+			}
+		};
+		ListView list = new ListView(this);
+		list.setAdapter(adapter);
+		list.setSelection(Math.max(0, current - 2));
+		final AlertDialog dialog = new AlertDialog.Builder(this).setTitle(R.string.form_menu_go_to).setView(list)
+				.setPositiveButton(R.string.form_go_to_end, new DialogInterface.OnClickListener() {
+					public void onClick(DialogInterface d, int w) {
+						session.jumpToEnd();
+						showScreen();
+					}
+				}).setNegativeButton(android.R.string.cancel, null).create();
+		list.setOnItemClickListener(new android.widget.AdapterView.OnItemClickListener() {
+			public void onItemClick(android.widget.AdapterView<?> parent, View view, int position, long id) {
+				dialog.dismiss();
+				session.jumpTo(items.get(position).index);
+				showScreen();
+			}
+		});
+		dialog.show();
 	}
 
 	// ---------------- navigation ----------------
@@ -396,6 +520,7 @@ public class FormEntryActivity extends Activity {
 		}
 		session.step(true);
 		showScreen();
+		slideIn(true);
 	}
 
 	private void goBack() {
@@ -405,6 +530,7 @@ public class FormEntryActivity extends Activity {
 			session.step(true);
 		}
 		showScreen();
+		slideIn(false);
 	}
 
 	@Override

@@ -325,6 +325,11 @@
     <string name="form_invalid_answer">This answer is not valid.</string>
     <string name="form_fix_errors">Please fix the highlighted answers.</string>
     <string name="form_save_draft">Save as draft and exit</string>
+    <string name="form_menu_save_draft">Save draft</string>
+    <string name="form_menu_go_to">Go to question</string>
+    <string name="form_draft_saved">Draft saved</string>
+    <string name="form_no_answer">(no answer)</string>
+    <string name="form_go_to_end">Go to end</string>
     <string name="form_discard">Exit without saving</string>
     <string name="form_saved_complete">Form saved</string>
     <string name="form_save_failed">Could not save the form:</string>

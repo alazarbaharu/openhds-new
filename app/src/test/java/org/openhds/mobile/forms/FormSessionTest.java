@@ -60,6 +60,27 @@ public class FormSessionTest {
 	}
 
 	@Test
+	public void questionListAndJump() throws Exception {
+		FormSession s = FormSession.open(new FileInputStream("src/main/assets/forms/visit_registration.xml"),
+				null, true, "d");
+		s.setLanguageFor("en");
+		List<FormSession.JumpItem> items = s.questionList();
+		assertTrue("expected questions, got " + items.size(), items.size() > 5);
+		// A question inside the "openhds" field-list jumps to that group's screen.
+		s.jumpTo(items.get(0).index);
+		assertEquals(FormEntryController.EVENT_GROUP, s.getController().getModel().getEvent());
+		// A later top-level question is shown on its own.
+		FormSession.JumpItem last = items.get(items.size() - 1);
+		s.jumpTo(last.index);
+		assertEquals(last.index, s.getController().getModel().getFormIndex());
+		s.jumpToEnd();
+		assertEquals(FormEntryController.EVENT_END_OF_FORM, s.getController().getModel().getEvent());
+		for (FormSession.JumpItem it : items) {
+			System.out.println(it.path + " | " + it.label + " = " + it.answer);
+		}
+	}
+
+	@Test
 	public void everyBundledFormCanBeCompleted() throws Exception {
 		for (File f : new File("src/main/assets/forms").listFiles()) {
 			FormSession s = FormSession.open(new FileInputStream(f), null, true, "test-device");
