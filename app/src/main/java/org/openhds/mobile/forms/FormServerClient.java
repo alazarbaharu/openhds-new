@@ -85,6 +85,18 @@ public class FormServerClient {
 		r.setHeader("Accept-Language", "en");
 	}
 
+	/** A client for the form server set in Preferences, or null when none is set. */
+	public static FormServerClient fromPreferences(Context context) {
+		android.content.SharedPreferences prefs = android.preference.PreferenceManager.getDefaultSharedPreferences(context);
+		String url = prefs.getString(context.getString(org.openhds.mobile.R.string.form_server_url_key), "");
+		if (url == null || url.trim().length() == 0) {
+			return null;
+		}
+		return new FormServerClient(url,
+				prefs.getString(context.getString(org.openhds.mobile.R.string.form_server_username_key), ""),
+				prefs.getString(context.getString(org.openhds.mobile.R.string.form_server_password_key), ""));
+	}
+
 	// ---------------- upload ----------------
 
 	/** Sends every finished (or previously failed) form. */
@@ -172,6 +184,15 @@ public class FormServerClient {
 
 	/** Downloads every form on the server's form list and installs it. */
 	public Result downloadForms(Context context) {
+		return downloadForms(context, null);
+	}
+
+	/**
+	 * Downloads blank forms from the server's form list and installs them.
+	 * With {@code onlyPrefix}, downloads just the forms whose ID starts with it
+	 * (used to fetch a missing extra form on demand).
+	 */
+	public Result downloadForms(Context context, String onlyPrefix) {
 		Result result = new Result();
 		try {
 			HttpGet get = new HttpGet(baseUrl + "/formList");
@@ -187,6 +208,9 @@ public class FormServerClient {
 			for (String[] f : forms) {
 				String formId = f[0];
 				String url = f[1];
+				if (onlyPrefix != null && !formId.toLowerCase(java.util.Locale.US).startsWith(onlyPrefix.toLowerCase(java.util.Locale.US))) {
+					continue;
+				}
 				try {
 					HttpGet dl = new HttpGet(url);
 					openRosaHeaders(dl);

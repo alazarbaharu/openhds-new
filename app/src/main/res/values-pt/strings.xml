@@ -222,7 +222,7 @@
 	<string name="update_unfinish_msg1">O formulário foi aberto mas não foi salvo. Esta instância do formulário será apagada. O que deseja fazer?</string>
 	<string name="update_unfinish_pos_button">Apagar formulário</string>
 	<string name="update_unfinish_neg_button">Alterar formulário</string>
-	<string name="update_xform_not_found_msg">O XForm não pôde ser encontrado dentro do ODK Collect. Por favor, certifique-se que ele existe e que foi escrito corretamente.</string>
+	<string name="update_xform_not_found_msg">Este formulário ainda não está no tablet e não pôde ser baixado. Verifique a URL do servidor de formulários nas Preferências e a conexão, e peça a um supervisor para tocar em Obter formulários do servidor.</string>
 	<string name="visit_lbl">Visita</string>
 	<string name="update_finish_visit_msg">Já capturou todos eventos e deseja terminar a visita?</string>
 	<string name="cancel_lbl">Cancelar</string>

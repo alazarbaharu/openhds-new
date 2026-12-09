@@ -231,7 +231,7 @@
 	<string name="update_unfinish_msg1">Formulaire débuté mais pas enregistré. Cette instance de formulaire sera supprimée. Qu\'est-ce que vous voulez faire?</string>
 	<string name="update_unfinish_pos_button">Effacer le formulaire</string>
 	<string name="update_unfinish_neg_button">Modifier le formulaire</string>
-	<string name="update_xform_not_found_msg">Le XForm ne peut pas être trouvée dans ODK Collect. SVP assurez-vous qu\'il existe et il est correctement nommé</string>
+	<string name="update_xform_not_found_msg">Ce formulaire n\'est pas encore sur la tablette et n\'a pas pu être téléchargé. Vérifiez l\'URL du serveur de formulaires dans les Préférences et la connexion, puis demandez à un superviseur de toucher Obtenir les formulaires du serveur.</string>
 	<string name="visit_lbl">Visite</string>
 	<string name="update_finish_visit_msg">Avez-vous saisi tous les événements et voulez-vous terminer la visite?</string>
 	<string name="cancel_lbl">Annuler</string>

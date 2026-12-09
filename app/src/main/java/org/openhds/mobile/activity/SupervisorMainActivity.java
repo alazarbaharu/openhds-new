@@ -182,6 +182,16 @@ public class SupervisorMainActivity extends Activity implements OnClickListener,
 		}
 	}
 
+	/** Downloads blank forms (including the extra forms) from the form server. */
+	public void downloadFormsFromFormServer() {
+		if (getPreferenceString(this, R.string.form_server_url_key, "").trim().length() == 0) {
+			new android.app.AlertDialog.Builder(this).setMessage(R.string.extra_forms_need_form_server)
+					.setPositiveButton(android.R.string.ok, null).show();
+			return;
+		}
+		runFormServerTask(false);
+	}
+
 	/** Uploads finished forms (upload=true) or downloads forms from the form server. */
 	private void runFormServerTask(final boolean upload) {
 		final String url = getPreferenceString(this, R.string.form_server_url_key, "");

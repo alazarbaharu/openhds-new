@@ -212,7 +212,7 @@
     <string name="update_unfinish_msg1">Form started but not saved. This form instance will be deleted. What do you want to do?</string>
     <string name="update_unfinish_pos_button">Delete form</string>
     <string name="update_unfinish_neg_button">Edit form</string>
-    <string name="update_xform_not_found_msg">The XForm could not be found within ODK Collect. Please make sure that it exists and it\'s named correctly.</string>
+    <string name="update_xform_not_found_msg">This form is not on the tablet yet, and it could not be downloaded. Check the form server URL in Preferences and the connection, then ask a supervisor to tap Get forms from server.</string>
     <string name="visit_lbl">Visit</string>
     <string name="update_finish_not_all_visited_msg">Not all individuals have an event. Do do still want to finish the visit? This will set the visited flag for all individuals in this location.</string>
     <string name="update_finish_visit_msg">Did you capture all events and want to finish the visit?</string>
@@ -352,6 +352,7 @@
     <string name="form_server_username_title">Form server username</string>
     <string name="form_server_username_summary">Leave empty to use the supervisor login</string>
     <string name="form_server_password_title">Form server password</string>
+    <string name="extra_forms_need_form_server">The list of extra forms is synced. To download the extra forms themselves, set the form server URL in Preferences, then tap Get forms from server.</string>
     <string name="form_server_missing">Set the form server URL in Preferences first.</string>
     <string name="send_forms_name">Send finished forms</string>
     <string name="send_forms_description">Upload all finished forms on this tablet to the form server</string>
