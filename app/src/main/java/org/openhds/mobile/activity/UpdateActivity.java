@@ -821,8 +821,11 @@ public class UpdateActivity extends Activity implements ValueFragment.ValueListe
                 		onFinishExternalInmigration();
             		selectIndividual();
             	}else if (stateMachine.getState()=="Select Event") {
-            		if (hhCreation)
+            		if (hhCreation) {
             			onFinishedHouseHoldCreation();
+            		} else if (membershipCreation) {
+            			checkHousehold(null);
+            		}
             		else if(deathCreation){            			
             			onClearIndividual();
             		}
@@ -834,6 +837,7 @@ public class UpdateActivity extends Activity implements ValueFragment.ValueListe
             		Visit visit = locationVisit.getVisit();
             		if(visit != null && visit.getRealVisit()){
             			stateMachine.transitionTo(SELECT_INDIVIDUAL);
+            			checkHousehold(null);
             		}
             		else{
             			onFinishVisit();
@@ -853,6 +857,7 @@ public class UpdateActivity extends Activity implements ValueFragment.ValueListe
     		extInm = false;
     		inChangeHoH = false;
     		outMigration = false;
+    		membershipCreation = false;
         }
     }
     
@@ -860,8 +865,13 @@ public class UpdateActivity extends Activity implements ValueFragment.ValueListe
         AlertDialog.Builder alertDialogBuilder = new AlertDialog.Builder(this);
         alertDialogBuilder.setTitle(getString(R.string.householdBtn_lbl));
         alertDialogBuilder.setMessage(getString(R.string.finish_household_creation_msg));
-        alertDialogBuilder.setCancelable(true);
-        alertDialogBuilder.setPositiveButton("Ok", null);
+        alertDialogBuilder.setCancelable(false);
+        alertDialogBuilder.setPositiveButton("Ok", new DialogInterface.OnClickListener() {
+            public void onClick(DialogInterface dialog, int which) {
+                // Next, make sure every resident is a member of a social group.
+                checkHousehold(null);
+            }
+        });
         AlertDialog alertDialog = alertDialogBuilder.create();
         alertDialog.show();		
                 
@@ -1071,7 +1081,192 @@ public class UpdateActivity extends Activity implements ValueFragment.ValueListe
     }
 
     public void onCreateVisit() {
+        Visit existing = findVisitThisRound();
+        if (existing != null) {
+            showReopenVisitDialog(existing);
+            return;
+        }
         new CreateVisitTask().execute();
+    }
+
+    /** The visit already recorded at the selected location in the selected round, or null. */
+    private Visit findVisitThisRound() {
+        if (locationVisit.getLocation() == null || locationVisit.getRound() == null) {
+            return null;
+        }
+        Cursor c = getContentResolver().query(OpenHDS.Visits.CONTENT_ID_URI_BASE,
+                new String[] { OpenHDS.Visits.COLUMN_VISIT_EXTID, OpenHDS.Visits.COLUMN_VISIT_DATE },
+                OpenHDS.Visits.COLUMN_VISIT_LOCATION + "=? AND " + OpenHDS.Visits.COLUMN_VISIT_ROUND + "=?",
+                new String[] { locationVisit.getLocation().getExtId(), locationVisit.getRound().getRoundNumber() },
+                OpenHDS.Visits._ID + " DESC");
+        if (c == null) {
+            return null;
+        }
+        try {
+            if (!c.moveToFirst()) {
+                return null;
+            }
+            Visit v = new Visit();
+            v.setExtId(c.getString(0));
+            v.setDate(c.getString(1));
+            v.setLocation(locationVisit.getLocation().getExtId());
+            v.setRound(locationVisit.getRound().getRoundNumber());
+            v.setRealVisit(true);
+            return v;
+        } finally {
+            c.close();
+        }
+    }
+
+    /** The saved visit form for this visit ID, if it is still on the tablet: {row id, status}. */
+    private String[] findVisitFormInstance(String visitExtId) {
+        Cursor c = getContentResolver().query(InstanceProviderAPI.InstanceColumns.CONTENT_URI,
+                new String[] { InstanceProviderAPI.InstanceColumns._ID, InstanceProviderAPI.InstanceColumns.STATUS,
+                        InstanceProviderAPI.InstanceColumns.JR_FORM_ID },
+                org.openhds.mobile.forms.FormsDatabaseHelper.INSTANCE_XML + " LIKE ?",
+                new String[] { "%<visitId>" + visitExtId + "</visitId>%" },
+                InstanceProviderAPI.InstanceColumns._ID + " DESC");
+        if (c == null) {
+            return null;
+        }
+        try {
+            return c.moveToFirst() ? new String[] { c.getString(0), c.getString(1), c.getString(2) } : null;
+        } finally {
+            c.close();
+        }
+    }
+
+    private void showReopenVisitDialog(final Visit existing) {
+        final String[] instance = findVisitFormInstance(existing.getExtId());
+        final boolean canEdit = instance != null
+                && !InstanceProviderAPI.STATUS_SUBMITTED.equals(instance[1]);
+        List<CharSequence> options = new ArrayList<CharSequence>();
+        options.add(getString(R.string.reopen_visit_continue));
+        if (canEdit) {
+            options.add(getString(R.string.reopen_visit_edit_form));
+        }
+        new AlertDialog.Builder(this)
+                .setTitle(getString(R.string.reopen_visit_title, existing.getExtId(),
+                        existing.getDate() == null ? "" : existing.getDate()))
+                .setItems(options.toArray(new CharSequence[options.size()]), new DialogInterface.OnClickListener() {
+                    public void onClick(DialogInterface dialog, int which) {
+                        if (locationVisit.getVisitLevel() == null) {
+                            locationVisit.setVisitLevel(VISIT_LEVEL);
+                        }
+                        locationVisit.setVisit(existing);
+                        if (which == 0) {
+                            stateMachine.transitionTo(SELECT_INDIVIDUAL);
+                            checkHousehold(null);
+                        } else {
+                            // Edit the visit form itself; on finishing, VisitUpdate replaces the visit row.
+                            updatable = new VisitUpdate();
+                            jrFormId = instance[2];
+                            contentUri = android.content.ContentUris.withAppendedId(
+                                    InstanceProviderAPI.InstanceColumns.CONTENT_URI, Long.parseLong(instance[0]));
+                            startActivityForResult(org.openhds.mobile.forms.FormEntryActivity
+                                    .editIntent(UpdateActivity.this, contentUri), SELECTED_XFORM);
+                        }
+                    }
+                }).setNegativeButton(R.string.cancel_lbl, null).show();
+    }
+
+    // ---------------- household completeness checks ----------------
+
+    /**
+     * Checks the selected location: when people live there, it must have a
+     * social group, and every resident must be a member of one. Shows what is
+     * missing and lets the data collector fix it now. Runs {@code whenComplete}
+     * (if not null) when nothing is missing or the user chooses to continue.
+     */
+    private void checkHousehold(final Runnable whenComplete) {
+        if (locationVisit.getLocation() == null) {
+            if (whenComplete != null) whenComplete.run();
+            return;
+        }
+        String loc = locationVisit.getLocation().getExtId();
+        List<Individual> residents = Converter.toIndividualList(
+                Queries.getActiveIndividualsByResidency(getContentResolver(), loc));
+        // The query joins memberships, so one person can appear more than once.
+        java.util.LinkedHashMap<String, Individual> unique = new java.util.LinkedHashMap<String, Individual>();
+        for (Individual i : residents) {
+            unique.put(i.getExtId(), i);
+        }
+        if (unique.isEmpty()) {
+            if (whenComplete != null) whenComplete.run();
+            return;
+        }
+        final List<Individual> noMembership = new ArrayList<Individual>();
+        for (Individual i : unique.values()) {
+            Cursor c = Queries.getSocialGroupsByIndividualExtId(getContentResolver(), i.getExtId());
+            boolean member = c != null && c.getCount() > 0;
+            if (c != null) c.close();
+            if (!member) {
+                noMembership.add(i);
+            }
+        }
+        Cursor sgc = getContentResolver().query(OpenHDS.SocialGroups.CONTENT_LOCATION_ID_URI_BASE.buildUpon()
+                .appendPath(loc).build(), null, null, null, null);
+        final boolean hasSocialGroup = sgc != null && sgc.getCount() > 0;
+        if (sgc != null) sgc.close();
+
+        if (hasSocialGroup && noMembership.isEmpty()) {
+            if (whenComplete != null) whenComplete.run();
+            return;
+        }
+
+        StringBuilder msg = new StringBuilder();
+        if (!hasSocialGroup) {
+            msg.append(getResources().getQuantityString(R.plurals.check_no_social_group, unique.size(), unique.size()));
+        } else {
+            msg.append(getResources().getQuantityString(R.plurals.check_no_membership, noMembership.size(), noMembership.size()));
+            for (Individual i : noMembership) {
+                msg.append("\n•  ").append(personLabel(i));
+            }
+        }
+        final List<Individual> all = new ArrayList<Individual>(unique.values());
+        AlertDialog.Builder b = new AlertDialog.Builder(this)
+                .setTitle(R.string.check_title)
+                .setMessage(msg.toString())
+                .setCancelable(false)
+                .setPositiveButton(hasSocialGroup ? R.string.check_add_membership : R.string.check_create_social_group,
+                        new DialogInterface.OnClickListener() {
+                            public void onClick(DialogInterface dialog, int which) {
+                                pickPersonFor(hasSocialGroup ? noMembership : all, !hasSocialGroup);
+                            }
+                        })
+                .setNegativeButton(whenComplete != null ? R.string.check_finish_anyway : R.string.check_later,
+                        new DialogInterface.OnClickListener() {
+                            public void onClick(DialogInterface dialog, int which) {
+                                if (whenComplete != null) whenComplete.run();
+                            }
+                        });
+        b.show();
+    }
+
+    private static String personLabel(Individual i) {
+        String name = ((i.getFirstName() == null ? "" : i.getFirstName()) + " "
+                + (i.getLastName() == null ? "" : i.getLastName())).trim();
+        return name.length() == 0 ? i.getExtId() : name + " (" + i.getExtId() + ")";
+    }
+
+    /** Asks who the household head is (new social group) or who to add (membership), then opens that form. */
+    private void pickPersonFor(final List<Individual> people, final boolean socialGroup) {
+        CharSequence[] labels = new CharSequence[people.size()];
+        for (int i = 0; i < people.size(); i++) {
+            labels[i] = personLabel(people.get(i));
+        }
+        new AlertDialog.Builder(this)
+                .setTitle(socialGroup ? R.string.check_pick_head : R.string.check_pick_member)
+                .setItems(labels, new DialogInterface.OnClickListener() {
+                    public void onClick(DialogInterface dialog, int which) {
+                        onIndividualSelected(people.get(which));
+                        if (socialGroup) {
+                            onHousehold();
+                        } else {
+                            onMembership();
+                        }
+                    }
+                }).setNegativeButton(R.string.cancel_lbl, null).show();
     }
 
     private class CreateVisitTask extends AsyncTask<Void, Void, Void> {
@@ -1098,6 +1293,18 @@ public class UpdateActivity extends Activity implements ValueFragment.ValueListe
     }
 
     public void onFinishVisit() {
+        if (locationVisit.getVisit() != null && locationVisit.getVisit().getRealVisit()) {
+            checkHousehold(new Runnable() {
+                public void run() {
+                    finishVisitChecked();
+                }
+            });
+        } else {
+            finishVisitChecked();
+        }
+    }
+
+    private void finishVisitChecked() {
         /* If real visit, run validation*/
     	if(locationVisit.getVisit().getRealVisit()){
     		validateVisit();
@@ -1262,8 +1469,11 @@ public class UpdateActivity extends Activity implements ValueFragment.ValueListe
          alertDialog.show();         
     }
 
+    private boolean membershipCreation;
+
     public void onMembership() {
     	hhCreation=false;
+    	membershipCreation = true;
         filledForm = formFiller.fillMembershipForm(locationVisit);
         updatable = new MembershipUpdate();
         getLoaderManager().restartLoader(SOCIAL_GROUP_AT_LOCATION, null, this);

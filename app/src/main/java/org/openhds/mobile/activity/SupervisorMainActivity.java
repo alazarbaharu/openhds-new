@@ -157,7 +157,9 @@ public class SupervisorMainActivity extends Activity implements OnClickListener,
 			displaySyncStats();
 		}
 		else if (tag.equals("btnSendForms")) {
-			runFormServerTask(true);
+			startActivity(org.openhds.mobile.forms.FormReviewActivity.intent(this,
+					(String) getIntent().getExtras().get(OpeningActivity.USERNAME_KEY),
+					(String) getIntent().getExtras().get(OpeningActivity.PASSWORD_KEY)));
 		}
 		else if (tag.equals("btnGetForms")) {
 			runFormServerTask(false);

@@ -589,6 +589,10 @@ public class FormEntryActivity extends Activity {
 			v.put(InstanceColumns.STATUS, complete ? InstanceProviderAPI.STATUS_COMPLETE
 					: InstanceProviderAPI.STATUS_INCOMPLETE);
 			v.put(FormsDatabaseHelper.INSTANCE_XML, new String(xml, "UTF-8"));
+			String name = session.instanceName();
+			if (name != null) {
+				v.put(InstanceColumns.DISPLAY_NAME, name);
+			}
 			getContentResolver().update(instanceUri, v, null, null);
 			return true;
 		} catch (Exception e) {

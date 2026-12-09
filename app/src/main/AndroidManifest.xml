@@ -27,6 +27,9 @@
         <provider android:name=".forms.LocalFormsProvider"
             android:authorities="org.openhds.mobile.provider.forms;org.openhds.mobile.provider.instances"
             android:exported="false" />
+        <activity android:name=".forms.FormReviewActivity"
+            android:label="@string/review_title"
+            android:theme="@android:style/Theme.WithActionBar" />
         <activity android:name=".forms.FormEntryActivity"
             android:label="@string/app_name"
             android:theme="@android:style/Theme.WithActionBar"

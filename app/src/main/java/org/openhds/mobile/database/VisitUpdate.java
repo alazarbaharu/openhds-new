@@ -31,6 +31,9 @@ public class VisitUpdate implements Updatable {
             cv.put(OpenHDS.Visits.COLUMN_VISIT_DATE, visit.getDate());
             cv.put(OpenHDS.Visits.COLUMN_VISIT_ROUND, visit.getRound());
 
+            // A reopened visit is edited, not added again.
+            resolver.delete(OpenHDS.Visits.CONTENT_ID_URI_BASE, OpenHDS.Visits.COLUMN_VISIT_EXTID + "=?",
+                    new String[] { visit.getExtId() });
             resolver.insert(OpenHDS.Visits.CONTENT_ID_URI_BASE, cv);
         } catch (FileNotFoundException e) {
             Log.e(VisitUpdate.class.getName(), "Could not read Visit XML file");

@@ -101,13 +101,35 @@ public class FormServerClient {
 
 	/** Sends every finished (or previously failed) form. */
 	public Result uploadFinished(Context context) {
+		return upload(context, null);
+	}
+
+	/**
+	 * Sends the given instances (by row id), or with {@code ids} null every
+	 * finished or previously failed one. Drafts are never sent.
+	 */
+	public Result upload(Context context, long[] ids) {
 		Result result = new Result();
 		ContentResolver resolver = context.getContentResolver();
+		String where;
+		String[] args;
+		if (ids == null) {
+			where = InstanceColumns.STATUS + "=? OR " + InstanceColumns.STATUS + "=?";
+			args = new String[] { InstanceProviderAPI.STATUS_COMPLETE, InstanceProviderAPI.STATUS_SUBMISSION_FAILED };
+		} else {
+			if (ids.length == 0) {
+				return result;
+			}
+			StringBuilder in = new StringBuilder();
+			for (long id : ids) {
+				in.append(in.length() == 0 ? "" : ",").append(id);
+			}
+			where = InstanceColumns._ID + " IN (" + in + ") AND " + InstanceColumns.STATUS + "!=?";
+			args = new String[] { InstanceProviderAPI.STATUS_INCOMPLETE };
+		}
 		Cursor c = resolver.query(InstanceColumns.CONTENT_URI, new String[] { InstanceColumns._ID,
 				InstanceColumns.INSTANCE_FILE_PATH, InstanceColumns.DISPLAY_NAME, FormsDatabaseHelper.INSTANCE_XML },
-				InstanceColumns.STATUS + "=? OR " + InstanceColumns.STATUS + "=?",
-				new String[] { InstanceProviderAPI.STATUS_COMPLETE, InstanceProviderAPI.STATUS_SUBMISSION_FAILED },
-				InstanceColumns._ID);
+				where, args, InstanceColumns._ID);
 		if (c == null) {
 			return result;
 		}

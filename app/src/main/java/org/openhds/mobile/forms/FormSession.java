@@ -295,6 +295,20 @@ public class FormSession {
 		formDef.postProcessInstance();
 	}
 
+	/** The form's meta/instanceName value (e.g. "LOC0010_VISIT_..."), or null. */
+	public String instanceName() {
+		TreeElement meta = formDef.getMainInstance().getRoot().getChild("meta", 0);
+		if (meta == null) {
+			return null;
+		}
+		TreeElement name = meta.getChild("instanceName", 0);
+		if (name == null || name.getValue() == null) {
+			return null;
+		}
+		String v = name.getValue().uncast().getString();
+		return v == null || v.trim().length() == 0 ? null : v.trim();
+	}
+
 	public byte[] serialize() throws IOException {
 		return new XFormSerializingVisitor().serializeInstance(formDef.getMainInstance());
 	}
