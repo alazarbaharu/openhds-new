@@ -308,6 +308,8 @@ public class UpdateActivity extends Activity implements ValueFragment.ValueListe
         inflater.inflate(R.menu.formmenu, menu);
         this.menuItemForm = menu.getItem(0);
         menu.getItem(0).setVisible(false);
+        menu.add(0, MENU_DEATHS, 1, R.string.deaths_menu)
+                .setShowAsAction(MenuItem.SHOW_AS_ACTION_IF_ROOM | MenuItem.SHOW_AS_ACTION_WITH_TEXT);
         super.onCreateOptionsMenu(menu);
         return true;
 	}
@@ -327,6 +329,10 @@ public class UpdateActivity extends Activity implements ValueFragment.ValueListe
     @Override
     public boolean onOptionsItemSelected(MenuItem item) {
         int itemId = item.getItemId();
+		if (itemId == MENU_DEATHS) {
+			showDeathsAtLocation();
+			return true;
+		}
 		if (itemId == R.id.extra_forms) {
 			createFormMenu();
 			return true;
@@ -824,7 +830,7 @@ public class UpdateActivity extends Activity implements ValueFragment.ValueListe
             		if (hhCreation) {
             			onFinishedHouseHoldCreation();
             		} else if (membershipCreation) {
-            			checkHousehold(null);
+            			runVisitStartChecks();
             		}
             		else if(deathCreation){            			
             			onClearIndividual();
@@ -936,6 +942,10 @@ public class UpdateActivity extends Activity implements ValueFragment.ValueListe
             i.putExtra("minimumAge", MINIMUM_PARENTHOOD_AGE);
         case FILTER_INMIGRATION:
             i.putExtra("img", "IMG");
+        }
+        if (requestCode == FILTER_INMIGRATION) {
+            // The person comes from another location: search the whole study area, not this location.
+            i.putExtra("location", Location.emptyLocation());
         }
 
          if (CREATING_NEW_LOCATION == 1) {
@@ -1156,7 +1166,7 @@ public class UpdateActivity extends Activity implements ValueFragment.ValueListe
                         locationVisit.setVisit(existing);
                         if (which == 0) {
                             stateMachine.transitionTo(SELECT_INDIVIDUAL);
-                            checkHousehold(null);
+                            runVisitStartChecks();
                         } else {
                             // Edit the visit form itself; on finishing, VisitUpdate replaces the visit row.
                             updatable = new VisitUpdate();
@@ -1168,6 +1178,198 @@ public class UpdateActivity extends Activity implements ValueFragment.ValueListe
                         }
                     }
                 }).setNegativeButton(R.string.cancel_lbl, null).show();
+    }
+
+    // ---------------- deaths at the location (e.g. for verbal autopsy) ----------------
+
+    private static final int MENU_DEATHS = 9101;
+
+    /**
+     * Lists everyone recorded as dead at the selected location, including
+     * deaths from earlier rounds, so an extra form such as a verbal autopsy
+     * can still be filled for them.
+     */
+    private void showDeathsAtLocation() {
+        if (locationVisit.getLocation() == null) {
+            Toast.makeText(this, R.string.deaths_select_location, Toast.LENGTH_LONG).show();
+            return;
+        }
+        String loc = locationVisit.getLocation().getExtId();
+        final List<Individual> dead = Converter.toIndividualList(getContentResolver().query(
+                OpenHDS.Individuals.CONTENT_ID_URI_BASE, null,
+                OpenHDS.Individuals.COLUMN_INDIVIDUAL_RESIDENCE + "=? AND "
+                        + OpenHDS.Individuals.COLUMN_RESIDENCE_END_TYPE + "='DTH'",
+                new String[] { loc }, OpenHDS.Individuals._ID + " DESC"));
+        if (dead.isEmpty()) {
+            new AlertDialog.Builder(this).setTitle(getString(R.string.deaths_title, loc))
+                    .setMessage(R.string.deaths_none).setPositiveButton(android.R.string.ok, null).show();
+            return;
+        }
+        java.util.Map<String, String> deathDates = deathDatesFromForms();
+        CharSequence[] labels = new CharSequence[dead.size()];
+        for (int i = 0; i < dead.size(); i++) {
+            Individual d = dead.get(i);
+            StringBuilder b = new StringBuilder(personLabel(d));
+            String date = deathDates.get(d.getExtId());
+            if (date != null) {
+                b.append("\n").append(getString(R.string.deaths_died_on, date));
+            }
+            if (d.getDob() != null) {
+                b.append("\n").append(getString(R.string.deaths_born_on, d.getDob()));
+            }
+            labels[i] = b.toString();
+        }
+        new AlertDialog.Builder(this).setTitle(getString(R.string.deaths_title, loc))
+                .setItems(labels, new DialogInterface.OnClickListener() {
+                    public void onClick(DialogInterface dialog, int which) {
+                        startExtraFormForDeceased(dead.get(which));
+                    }
+                }).setNegativeButton(R.string.cancel_lbl, null).show();
+    }
+
+    /** Date of death per person, from the death forms saved on this tablet. */
+    private java.util.Map<String, String> deathDatesFromForms() {
+        java.util.Map<String, String> dates = new java.util.HashMap<String, String>();
+        Cursor c = getContentResolver().query(InstanceProviderAPI.InstanceColumns.CONTENT_URI,
+                new String[] { org.openhds.mobile.forms.FormsDatabaseHelper.INSTANCE_XML },
+                InstanceProviderAPI.InstanceColumns.JR_FORM_ID + " LIKE 'death%'", null,
+                InstanceProviderAPI.InstanceColumns._ID);
+        if (c == null) {
+            return dates;
+        }
+        try {
+            while (c.moveToNext()) {
+                String xml = c.getString(0);
+                if (xml == null) continue;
+                java.util.regex.Matcher id = java.util.regex.Pattern.compile("<individualId>([^<]+)</individualId>").matcher(xml);
+                java.util.regex.Matcher dd = java.util.regex.Pattern.compile("<dateOfDeath>([^<]+)</dateOfDeath>").matcher(xml);
+                if (id.find() && dd.find()) {
+                    dates.put(id.group(1).trim(), dd.group(1).trim());
+                }
+            }
+        } finally {
+            c.close();
+        }
+        return dates;
+    }
+
+    private void startExtraFormForDeceased(Individual deceased) {
+        if (locationVisit.getVisit() == null) {
+            Toast.makeText(this, R.string.deaths_need_visit, Toast.LENGTH_LONG).show();
+            return;
+        }
+        // Selected only for the extra form; no other events are offered for a dead person.
+        locationVisit.setSelectedIndividual(deceased);
+        createFormMenu();
+    }
+
+    // ---------------- pregnancy follow-up ----------------
+
+    /** At the start of a visit: pending pregnancies first, then the household check. */
+    private void runVisitStartChecks() {
+        checkPregnancies(false, new Runnable() {
+            public void run() {
+                checkHousehold(null);
+            }
+        });
+    }
+
+    /**
+     * Lists women living here who were recorded pregnant in an earlier visit
+     * and have no pregnancy outcome since. With {@code force} (finishing the
+     * visit) the data collector must register the outcome, or record a new
+     * observation if she is still pregnant, before going on.
+     */
+    private void checkPregnancies(final boolean force, final Runnable whenComplete) {
+        if (locationVisit.getLocation() == null) {
+            whenComplete.run();
+            return;
+        }
+        java.util.Map<String, org.openhds.mobile.forms.PregnancyTracker.Pending> pending =
+                org.openhds.mobile.forms.PregnancyTracker.pending(getContentResolver());
+        String currentVisit = locationVisit.getVisit() == null ? null : locationVisit.getVisit().getExtId();
+        final List<Individual> mothers = new ArrayList<Individual>();
+        final List<org.openhds.mobile.forms.PregnancyTracker.Pending> details =
+                new ArrayList<org.openhds.mobile.forms.PregnancyTracker.Pending>();
+        java.util.Set<String> seen = new java.util.HashSet<String>();
+        if (!pending.isEmpty()) {
+            for (Individual i : Converter.toIndividualList(Queries.getActiveIndividualsByResidency(
+                    getContentResolver(), locationVisit.getLocation().getExtId()))) {
+                org.openhds.mobile.forms.PregnancyTracker.Pending p = pending.get(i.getExtId());
+                // Only pregnancies recorded in an earlier visit, not the one being done now.
+                if (p != null && seen.add(i.getExtId()) && (p.visitId == null || !p.visitId.equals(currentVisit))) {
+                    mothers.add(i);
+                    details.add(p);
+                }
+            }
+        }
+        if (mothers.isEmpty()) {
+            whenComplete.run();
+            return;
+        }
+        StringBuilder msg = new StringBuilder(getResources().getQuantityString(
+                R.plurals.pregnancy_pending_msg, mothers.size(), mothers.size()));
+        for (int i = 0; i < mothers.size(); i++) {
+            org.openhds.mobile.forms.PregnancyTracker.Pending p = details.get(i);
+            msg.append("\n•  ").append(personLabel(mothers.get(i)));
+            if (p.recordedDate != null) {
+                msg.append("\n    ").append(getString(R.string.pregnancy_recorded_on, p.recordedDate));
+            }
+            if (p.expectedDeliveryDate != null) {
+                msg.append("\n    ").append(getString(R.string.pregnancy_expected_on, p.expectedDeliveryDate));
+            }
+        }
+        if (force) {
+            msg.append("\n\n").append(getString(R.string.pregnancy_pending_force));
+        }
+        AlertDialog.Builder b = new AlertDialog.Builder(this)
+                .setTitle(R.string.pregnancy_pending_title)
+                .setMessage(msg.toString())
+                .setCancelable(false)
+                .setPositiveButton(R.string.pregnancy_register_outcome, new DialogInterface.OnClickListener() {
+                    public void onClick(DialogInterface dialog, int which) {
+                        pickMother(mothers, true);
+                    }
+                })
+                .setNeutralButton(R.string.pregnancy_still_pregnant, new DialogInterface.OnClickListener() {
+                    public void onClick(DialogInterface dialog, int which) {
+                        pickMother(mothers, false);
+                    }
+                });
+        if (!force) {
+            b.setNegativeButton(R.string.check_later, new DialogInterface.OnClickListener() {
+                public void onClick(DialogInterface dialog, int which) {
+                    whenComplete.run();
+                }
+            });
+        }
+        b.show();
+    }
+
+    private void pickMother(final List<Individual> mothers, final boolean outcome) {
+        if (mothers.size() == 1) {
+            startPregnancyForm(mothers.get(0), outcome);
+            return;
+        }
+        CharSequence[] labels = new CharSequence[mothers.size()];
+        for (int i = 0; i < mothers.size(); i++) {
+            labels[i] = personLabel(mothers.get(i));
+        }
+        new AlertDialog.Builder(this).setTitle(R.string.pregnancy_pick_mother)
+                .setItems(labels, new DialogInterface.OnClickListener() {
+                    public void onClick(DialogInterface dialog, int which) {
+                        startPregnancyForm(mothers.get(which), outcome);
+                    }
+                }).setNegativeButton(R.string.cancel_lbl, null).show();
+    }
+
+    private void startPregnancyForm(Individual mother, boolean outcome) {
+        onIndividualSelected(mother);
+        if (outcome) {
+            onPregnancyOutcome();
+        } else {
+            onPregnancyRegistration();
+        }
     }
 
     // ---------------- household completeness checks ----------------
@@ -1294,9 +1496,14 @@ public class UpdateActivity extends Activity implements ValueFragment.ValueListe
 
     public void onFinishVisit() {
         if (locationVisit.getVisit() != null && locationVisit.getVisit().getRealVisit()) {
-            checkHousehold(new Runnable() {
+            // Every pending pregnancy must get an outcome (or a new observation) before the visit ends.
+            checkPregnancies(true, new Runnable() {
                 public void run() {
-                    finishVisitChecked();
+                    checkHousehold(new Runnable() {
+                        public void run() {
+                            finishVisitChecked();
+                        }
+                    });
                 }
             });
         } else {
@@ -1510,10 +1717,7 @@ public class UpdateActivity extends Activity implements ValueFragment.ValueListe
         });
              alertDialogBuilder.setNegativeButton(getString(R.string.update_create_inmigration_neg_button), new DialogInterface.OnClickListener() {
             public void onClick(DialogInterface dialog, int which) {
-                showProgressFragment();
-                extInm= true;
-                new CreateExternalInmigrationTask().execute();
-
+                confirmExternalInMigration();
             }
         });
              
@@ -1526,6 +1730,33 @@ public class UpdateActivity extends Activity implements ValueFragment.ValueListe
             	 });
         AlertDialog alertDialog = alertDialogBuilder.create();
         alertDialog.show();
+    }
+
+    /**
+     * External in-migration creates a brand-new person. Registering someone who
+     * already exists in the study area (e.g. after an out-migration) creates a
+     * duplicate, so ask the data collector to search first.
+     */
+    private void confirmExternalInMigration() {
+        new AlertDialog.Builder(this)
+                .setTitle(R.string.external_img_confirm_title)
+                .setMessage(R.string.external_img_confirm_msg)
+                .setPositiveButton(R.string.external_img_search_first, new DialogInterface.OnClickListener() {
+                    public void onClick(DialogInterface dialog, int which) {
+                        extInm = true;
+                        RETURNING_TO_DSS = 0;
+                        startFilterActivity(FILTER_INMIGRATION);
+                    }
+                })
+                .setNegativeButton(R.string.external_img_register_new, new DialogInterface.OnClickListener() {
+                    public void onClick(DialogInterface dialog, int which) {
+                        showProgressFragment();
+                        extInm = true;
+                        new CreateExternalInmigrationTask().execute();
+                    }
+                })
+                .setNeutralButton(R.string.cancel_lbl, null)
+                .show();
     }
 
     private class CreateExternalInmigrationTask extends AsyncTask<Void, Void, Void> {

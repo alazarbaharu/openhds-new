@@ -340,7 +340,10 @@ public class ValueFragment extends ListFragment implements LoaderCallbacks<Curso
 	        }
 	        case INDIMG_FILTER_LOADER:
 	        {
-	            adapter.changeCursorAndColumns(null, INDIVIDUAL_COLUMNS, VIEW_BINDINGSI);
+	            // Show where each person lives (or moved out from) instead of their social group.
+	            adapter.changeCursorAndColumns(null, new String[] { OpenHDS.Individuals.COLUMN_INDIVIDUAL_FULLNAME,
+	                    OpenHDS.Individuals.COLUMN_INDIVIDUAL_EXTID, OpenHDS.Individuals.COLUMN_INDIVIDUAL_DOB,
+	                    OpenHDS.Individuals.COLUMN_INDIVIDUAL_RESIDENCE }, VIEW_BINDINGSI);
 	
 	            String img = (String) arg1.get("img");
 	            arg1.remove("img");
@@ -348,8 +351,10 @@ public class ValueFragment extends ListFragment implements LoaderCallbacks<Curso
 	            String filter1 = img.equals("IMG") ? buildFilter(arg1) : buildFilterOMG(arg1);
 	            String[] args1 = buildArguments(arg1);
 	
+	            // People who out-migrated are the ones most likely moving in: list them first.
 	            return new CursorLoader(getActivity(), OpenHDS.Individuals.CONTENT_SG_ACTIVE_URI_BASE, null, filter1, args1,
-	                    OpenHDS.Individuals._ID + " ASC");
+	                    "CASE WHEN s." + OpenHDS.Individuals.COLUMN_RESIDENCE_END_TYPE + "='OMG' THEN 0 ELSE 1 END, s."
+	                    + OpenHDS.Individuals._ID + " ASC");
 	        }
 	        case INDIVIDUAL_FILTER_ID_LOADER:
 	        {
@@ -581,6 +586,22 @@ public class ValueFragment extends ListFragment implements LoaderCallbacks<Curso
      	        	             return true;
 
      	        	        }
+     	        	          // In-migration search: say where the person lived and whether they moved out.
+     	        	          if (view.getId() == R.id.text4
+     	        	        		  && OpenHDS.Individuals.COLUMN_INDIVIDUAL_RESIDENCE.equals(cursor.getColumnName(columnIndex))) {
+     	        	        	  int endTypeIndex = cursor.getColumnIndex(OpenHDS.Individuals.COLUMN_RESIDENCE_END_TYPE);
+     	        	        	  String endType = endTypeIndex > -1 ? cursor.getString(endTypeIndex) : null;
+     	        	        	  String residence = cursor.getString(columnIndex);
+     	        	        	  TextView t = (TextView) view;
+     	        	        	  if ("OMG".equals(endType)) {
+     	        	        		  t.setTextColor(Color.rgb(255, 170, 60));
+     	        	        		  t.setText(getString(R.string.individual_out_migrated_from, residence));
+     	        	        	  } else {
+     	        	        		  t.setTextColor(Color.GRAY);
+     	        	        		  t.setText(getString(R.string.individual_lives_at, residence));
+     	        	        	  }
+     	        	        	  return true;
+     	        	          }
      	        	          return false;}
 
      	        	    });

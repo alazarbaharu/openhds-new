@@ -54,10 +54,10 @@ public class FilterActivity extends Activity implements ValueListener, Selection
         minimumAge = getIntent().getExtras().getInt("minimumAge");
         img = getIntent().getExtras().getString("img");
 
-        selectionFilterFragment.setHierarchy1(hierarchy1.getExtId());
-        selectionFilterFragment.setHierarchy2(hierarchy2.getExtId());
-        selectionFilterFragment.setHierarchy3(hierarchy3.getExtId());
-        selectionFilterFragment.setHierarchy4(hierarchy4.getExtId());
+        selectionFilterFragment.setHierarchy1(hierarchy1 == null ? "" : hierarchy1.getExtId());
+        selectionFilterFragment.setHierarchy2(hierarchy2 == null ? "" : hierarchy2.getExtId());
+        selectionFilterFragment.setHierarchy3(hierarchy3 == null ? "" : hierarchy3.getExtId());
+        selectionFilterFragment.setHierarchy4(hierarchy4 == null ? "" : hierarchy4.getExtId());
         selectionFilterFragment.setLocation(location.getExtId());
     }
 
