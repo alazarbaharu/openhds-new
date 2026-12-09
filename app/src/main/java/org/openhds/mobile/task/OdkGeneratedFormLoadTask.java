@@ -351,11 +351,11 @@ public class OdkGeneratedFormLoadTask extends AsyncTask<Void, Void, Boolean> {
          df.setTimeZone(TimeZone.getDefault());
          String date = df.format(new Date());
 
-        File root = Environment.getExternalStorageDirectory();
+        org.openhds.mobile.forms.FormStorage.init(mContext);
+        File root = org.openhds.mobile.forms.FormStorage.instancesDir();
 /*        String destinationPath = root.getAbsolutePath() + File.separator + "Android" + File.separator + "data"
                 + File.separator + "org.openhds.mobile" + File.separator + "files"+ File.separator + jrFormId + date;*/
-        String destinationPath = root.getAbsolutePath() + File.separator + "odk" + File.separator + "instances"
-                + File.separator +jrFormId + "_" + date;
+        String destinationPath = root.getAbsolutePath() + File.separator + jrFormId + "_" + date;
         
         File baseDir = new File(destinationPath);
         /*File baseDir = null;

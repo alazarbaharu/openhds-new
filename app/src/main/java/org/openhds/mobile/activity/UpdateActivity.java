@@ -1019,7 +1019,7 @@ public class UpdateActivity extends Activity implements ValueFragment.ValueListe
                 public void onClick(DialogInterface dialog, int which) {
                     formUnFinished = false;
                     xformUnfinishedDialog.hide();
-                    startActivityForResult(new Intent(Intent.ACTION_EDIT, contentUri), SELECTED_XFORM);
+                    startActivityForResult(org.openhds.mobile.forms.FormEntryActivity.editIntent(UpdateActivity.this, contentUri), SELECTED_XFORM);
                 }
             });
             xformUnfinishedDialog = alertDialogBuilder.create();
@@ -1646,7 +1646,7 @@ public class UpdateActivity extends Activity implements ValueFragment.ValueListe
                     jrFormId = cursor.getString(0);
                 }
                 UpdateActivity.this.contentUri = contentUri;
-                startActivityForResult(new Intent(Intent.ACTION_EDIT, contentUri), requestCode);
+                startActivityForResult(org.openhds.mobile.forms.FormEntryActivity.editIntent(UpdateActivity.this, contentUri), requestCode);
             }
 
             public void onOdkFormLoadFailure() {

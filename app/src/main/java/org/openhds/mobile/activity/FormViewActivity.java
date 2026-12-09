@@ -122,7 +122,7 @@ public class FormViewActivity extends Activity {
 
 		public void onSuccess(Uri contentUri) {
 			dialog.dismiss();
-			Intent intent = new Intent(Intent.ACTION_EDIT, contentUri);
+			Intent intent = org.openhds.mobile.forms.FormEntryActivity.editIntent(FormViewActivity.this, contentUri);
 			startActivityForResult(intent, ODK_FORM_ENTRY_RESULT);
 		}
 

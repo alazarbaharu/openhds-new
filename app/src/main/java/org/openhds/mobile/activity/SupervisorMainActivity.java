@@ -89,6 +89,19 @@ public class SupervisorMainActivity extends Activity implements OnClickListener,
 		lastSyncedExtraForms = new TextView(this);
         supervisorOptionsList.addView(lastSyncedExtraForms);		
         
+        // In-app forms: send finished forms / get forms from the form server (replaces ODK Collect)
+        makeNewGenericButton(this,
+                getString(R.string.send_forms_description),
+                getString(R.string.send_forms_name),
+                "btnSendForms", this, supervisorOptionsList);
+        pendingFormsText = new TextView(this);
+        supervisorOptionsList.addView(pendingFormsText);
+
+        makeNewGenericButton(this,
+                getString(R.string.get_forms_description),
+                getString(R.string.get_forms_name),
+                "btnGetForms", this, supervisorOptionsList);
+
         //Button to open statistics view        
         makeNewGenericButton(
 				this,
@@ -143,6 +156,12 @@ public class SupervisorMainActivity extends Activity implements OnClickListener,
 		else if (tag.equals("btnStats")) {
 			displaySyncStats();
 		}
+		else if (tag.equals("btnSendForms")) {
+			runFormServerTask(true);
+		}
+		else if (tag.equals("btnGetForms")) {
+			runFormServerTask(false);
+		}
 	}
 	
 	@Override
@@ -150,7 +169,61 @@ public class SupervisorMainActivity extends Activity implements OnClickListener,
 		PreferenceManager.getDefaultSharedPreferences(this).registerOnSharedPreferenceChangeListener(this);
 		
 		displayLastSyncDate();
+		displayPendingForms();
 		super.onResume();
+	}
+
+	private TextView pendingFormsText;
+
+	private void displayPendingForms() {
+		if (pendingFormsText != null) {
+			pendingFormsText.setText(getString(R.string.send_forms_pending,
+					org.openhds.mobile.forms.FormServerClient.countPending(this)));
+		}
+	}
+
+	/** Uploads finished forms (upload=true) or downloads forms from the form server. */
+	private void runFormServerTask(final boolean upload) {
+		final String url = getPreferenceString(this, R.string.form_server_url_key, "");
+		if (url.trim().length() == 0) {
+			new android.app.AlertDialog.Builder(this).setMessage(R.string.form_server_missing)
+					.setPositiveButton(android.R.string.ok, null).show();
+			prefContainer.setVisibility(View.VISIBLE);
+			return;
+		}
+		String user = getPreferenceString(this, R.string.form_server_username_key, "");
+		String pass = getPreferenceString(this, R.string.form_server_password_key, "");
+		if (user.trim().length() == 0) {
+			// Default to the supervisor's own login
+			user = (String) getIntent().getExtras().get(OpeningActivity.USERNAME_KEY);
+			pass = (String) getIntent().getExtras().get(OpeningActivity.PASSWORD_KEY);
+		}
+		final String fUser = user;
+		final String fPass = pass;
+		final android.app.ProgressDialog progress = android.app.ProgressDialog.show(this, null,
+				getString(upload ? R.string.send_forms_progress : R.string.get_forms_progress), true, false);
+		new android.os.AsyncTask<Void, Void, org.openhds.mobile.forms.FormServerClient.Result>() {
+			@Override
+			protected org.openhds.mobile.forms.FormServerClient.Result doInBackground(Void... p) {
+				org.openhds.mobile.forms.FormServerClient client =
+						new org.openhds.mobile.forms.FormServerClient(url, fUser, fPass);
+				return upload ? client.uploadFinished(SupervisorMainActivity.this)
+						: client.downloadForms(SupervisorMainActivity.this);
+			}
+
+			@Override
+			protected void onPostExecute(org.openhds.mobile.forms.FormServerClient.Result r) {
+				progress.dismiss();
+				displayPendingForms();
+				StringBuilder msg = new StringBuilder(getString(
+						upload ? R.string.send_forms_result : R.string.get_forms_result, r.ok, r.failed));
+				for (String e : r.errors) {
+					msg.append("\n\n").append(e);
+				}
+				new android.app.AlertDialog.Builder(SupervisorMainActivity.this).setMessage(msg.toString())
+						.setPositiveButton(android.R.string.ok, null).show();
+			}
+		}.execute();
 	}
 	
 	private void syncExtraForms(){
