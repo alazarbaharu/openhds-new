@@ -1,0 +1,58 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'org.openhds.mobile'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId 'org.openhds.mobile'
+        // Was 16 in Eclipse; Google Play services Maps 18.x needs 19.
+        minSdk 19
+        // Kept at the Eclipse value (22) so runtime behaviour does not change.
+        // Raising it to 23+ means adding runtime permission requests.
+        targetSdk 22
+        versionCode 1
+        versionName '1.6'
+        multiDexEnabled true
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+
+    // The app uses org.apache.http.* (DefaultHttpClient), removed from the SDK in API 23.
+    useLibrary 'org.apache.http.legacy'
+
+    lint {
+        lintConfig file('lint.xml')
+        abortOnError false
+        checkReleaseBuilds false
+    }
+}
+
+dependencies {
+    // Replaces android.support compatibility-v4
+    implementation 'androidx.fragment:fragment:1.6.2'
+    implementation 'androidx.multidex:multidex:2.0.1'
+
+    // Replaces the google-play-services_lib Eclipse library project (only Maps is used)
+    implementation 'com.google.android.gms:play-services-maps:18.2.0'
+
+    // Replaces sqlcipher 3.0.1 jar + libs/armeabi/*.so. Same net.sqlcipher API and
+    // SQLCipher 3 database format, with native libs for all modern ABIs.
+    implementation 'net.zetetic:android-database-sqlcipher:3.5.9@aar'
+
+    implementation 'org.mindrot:jbcrypt:0.3m'
+
+    testImplementation 'junit:junit:4.13.2'
+}

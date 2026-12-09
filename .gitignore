@@ -1,8 +1,18 @@
+# Android Studio / Gradle
+.gradle/
+build/
+local.properties
+*.iml
+.idea/
+captures/
+.externalNativeBuild/
+.cxx/
+
+# Old Eclipse / Maven output
 .classpath
 .project
-.settings
-bin
-gen
-target
-libs
+.settings/
+bin/
+gen/
+target/
 .metadata/

@@ -20,24 +20,25 @@ import android.location.Location;
 import android.location.LocationListener;
 import android.location.LocationManager;
 import android.os.Bundle;
-import android.support.v4.app.FragmentActivity;
-import android.support.v4.app.FragmentManager;
 import android.view.View;
 import android.widget.AdapterView;
 import android.widget.AdapterView.OnItemClickListener;
 import android.widget.ListView;
 import android.widget.Toast;
 
+import androidx.fragment.app.FragmentActivity;
+import androidx.fragment.app.FragmentManager;
+
 
 import com.google.android.gms.maps.CameraUpdateFactory;
 import com.google.android.gms.maps.GoogleMap;
-import com.google.android.gms.maps.GoogleMap.OnCameraChangeListener;
+import com.google.android.gms.maps.GoogleMap.OnCameraIdleListener;
+import com.google.android.gms.maps.OnMapReadyCallback;
 import com.google.android.gms.maps.SupportMapFragment;
-import com.google.android.gms.maps.model.CameraPosition;
 import com.google.android.gms.maps.model.LatLng;
 
 
-public class ShowMapActivity extends FragmentActivity implements OnItemClickListener, OnCameraChangeListener {
+public class ShowMapActivity extends FragmentActivity implements OnItemClickListener, OnCameraIdleListener, OnMapReadyCallback {
 	
 	private static final long MINIMUM_DISTANCE_CHANGE_FOR_UPDATES = 1; // meters
 	private static final long MINIMUM_TIME_BETWEEN_UPDATES = 1000; // milliseconds
@@ -51,6 +52,7 @@ public class ShowMapActivity extends FragmentActivity implements OnItemClickList
 	//private MyLocationOverlay myLocationOverlay;
 	private GeoUpdateHandler handler;
 	private GoogleMap googleMap;
+	private LatLng initialCameraTarget;
 
 	public void onCreate(Bundle bundle) {
 		super.onCreate(bundle);
@@ -62,23 +64,8 @@ public class ShowMapActivity extends FragmentActivity implements OnItemClickList
 		FragmentManager myFragmentManager = getSupportFragmentManager();
 		   SupportMapFragment mySupportMapFragment
 		    = (SupportMapFragment)myFragmentManager.findFragmentById(R.id.mapview);
-		   googleMap = mySupportMapFragment.getMap();
-		    
-		   googleMap.setMyLocationEnabled(true);
-		 
-		   //googleMap.setMapType(GoogleMap.MAP_TYPE_HYBRID);
-		   //googleMap.setMapType(GoogleMap.MAP_TYPE_NORMAL);
-		   //googleMap.setMapType(GoogleMap.MAP_TYPE_TERRAIN);
-		     googleMap.setMapType(GoogleMap.MAP_TYPE_SATELLITE);
-		     
-		     googleMap.setOnCameraChangeListener(new OnCameraChangeListener() {
-		            
-			     public void onCameraChange(CameraPosition arg0) {
-			    
-				googleMap.animateCamera(CameraUpdateFactory.zoomTo(13));
-			        googleMap.setOnCameraChangeListener(ShowMapActivity.this);
-			      }
-			});
+		   // getMap() was removed from Play services; the map now arrives in onMapReady().
+		   mySupportMapFragment.getMapAsync(this);
 		locationsView = (ListView) findViewById(R.id.locationsListView);
 		locationsView.setOnItemClickListener(this);
 		
@@ -101,7 +88,10 @@ public class ShowMapActivity extends FragmentActivity implements OnItemClickList
 			
 			
 			//final LatLng pos = displayCurrentLocation();
-			 googleMap.animateCamera(CameraUpdateFactory.newLatLngZoom(pos, 22));
+			initialCameraTarget = pos;
+			if (googleMap != null) {
+				googleMap.animateCamera(CameraUpdateFactory.newLatLngZoom(pos, 22));
+			}
 			/*	googleMap.setOnCameraChangeListener(new OnCameraChangeListener() {
 			        public void onCameraChange(CameraPosition arg0) {
 			            googleMap.animateCamera(CameraUpdateFactory.newLatLngZoom(pos, 13));
@@ -243,11 +233,13 @@ public class ShowMapActivity extends FragmentActivity implements OnItemClickList
 			int lat = (int) (location.getLatitude() * 1E6);
 			int lng = (int) (location.getLongitude() * 1E6);
 			final LatLng point = new LatLng(lat, lng);
-			googleMap.setOnCameraChangeListener(new OnCameraChangeListener() {
-		        public void onCameraChange(CameraPosition arg0) {
-		            googleMap.animateCamera(CameraUpdateFactory.newLatLngZoom(point, 13));
-		        }
-		    });
+			if (googleMap != null) {
+				googleMap.setOnCameraIdleListener(new OnCameraIdleListener() {
+			        public void onCameraIdle() {
+			            googleMap.animateCamera(CameraUpdateFactory.newLatLngZoom(point, 13));
+			        }
+			    });
+			}
 	        displayCurrentLocation();
 		}
 
@@ -264,7 +256,28 @@ public class ShowMapActivity extends FragmentActivity implements OnItemClickList
 		}
 	}
 
-	public void onCameraChange(CameraPosition position) {
-		// TODO Auto-generated method stub
+	public void onMapReady(GoogleMap map) {
+		googleMap = map;
+		googleMap.setMyLocationEnabled(true);
+
+		//googleMap.setMapType(GoogleMap.MAP_TYPE_HYBRID);
+		//googleMap.setMapType(GoogleMap.MAP_TYPE_NORMAL);
+		//googleMap.setMapType(GoogleMap.MAP_TYPE_TERRAIN);
+		googleMap.setMapType(GoogleMap.MAP_TYPE_SATELLITE);
+
+		googleMap.setOnCameraIdleListener(new OnCameraIdleListener() {
+			public void onCameraIdle() {
+				googleMap.animateCamera(CameraUpdateFactory.zoomTo(13));
+				googleMap.setOnCameraIdleListener(ShowMapActivity.this);
+			}
+		});
+
+		if (initialCameraTarget != null) {
+			googleMap.animateCamera(CameraUpdateFactory.newLatLngZoom(initialCameraTarget, 22));
+		}
+	}
+
+	public void onCameraIdle() {
+		// No-op, as onCameraChange was in the Eclipse version.
 	}
 } 

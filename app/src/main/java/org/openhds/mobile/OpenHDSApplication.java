@@ -3,10 +3,13 @@ package org.openhds.mobile;
 import java.util.Locale;
 
 import android.app.Application;
+import android.content.Context;
 import android.content.SharedPreferences;
 import android.content.SharedPreferences.Editor;
 import android.content.res.Configuration;
 import android.preference.PreferenceManager;
+
+import androidx.multidex.MultiDex;
 
 /*
  * Handles on-the-fly internationalization of Application
@@ -14,6 +17,12 @@ import android.preference.PreferenceManager;
 public class OpenHDSApplication extends Application {
 	
 	private Locale locale = null;
+
+    @Override
+    protected void attachBaseContext(Context base) {
+        super.attachBaseContext(base);
+        MultiDex.install(this);
+    }
 	
     @Override
     public void onConfigurationChanged(Configuration newConfig) {
