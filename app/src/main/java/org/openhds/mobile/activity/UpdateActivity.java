@@ -314,6 +314,8 @@ public class UpdateActivity extends Activity implements ValueFragment.ValueListe
         menu.add(0, MENU_BLANK_FORMS, 3, R.string.blank_forms_title);
         menu.add(0, MENU_NAVIGATE, 4, R.string.navigate_to_location);
         menu.add(0, MENU_NEARBY, 5, R.string.findLocationGeoPointBtn_lbl);
+        menu.add(0, MENU_DASHBOARD, 6, R.string.dashboard_title);
+        menu.add(0, MENU_TRANSFER, 7, R.string.transfer_title);
         super.onCreateOptionsMenu(menu);
         return true;
 	}
@@ -376,6 +378,16 @@ public class UpdateActivity extends Activity implements ValueFragment.ValueListe
 				org.openhds.mobile.utilities.MapNavigation.navigate(this, ll[0], ll[1],
 						locationVisit.getLocation().getName());
 			}
+			return true;
+		}
+		if (itemId == MENU_DASHBOARD) {
+			Intent dash = new Intent(this, DashboardActivity.class);
+			dash.putExtra(DashboardActivity.EXTRA_CAN_SELECT, true);
+			startActivityForResult(dash, LOCATION_GEOPOINT);
+			return true;
+		}
+		if (itemId == MENU_TRANSFER) {
+			startActivity(new Intent(this, DataTransferActivity.class));
 			return true;
 		}
 		if (itemId == MENU_NEARBY) {
@@ -1253,6 +1265,8 @@ public class UpdateActivity extends Activity implements ValueFragment.ValueListe
     private static final int MENU_BLANK_FORMS = 9103;
     private static final int MENU_NAVIGATE = 9104;
     private static final int MENU_NEARBY = 9105;
+    private static final int MENU_DASHBOARD = 9106;
+    private static final int MENU_TRANSFER = 9107;
 
     /**
      * Lists everyone recorded as dead at the selected location, including
