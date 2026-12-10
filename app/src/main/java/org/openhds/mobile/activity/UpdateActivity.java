@@ -383,6 +383,9 @@ public class UpdateActivity extends Activity implements ValueFragment.ValueListe
 		if (itemId == MENU_DASHBOARD) {
 			Intent dash = new Intent(this, DashboardActivity.class);
 			dash.putExtra(DashboardActivity.EXTRA_CAN_SELECT, true);
+			if (locationVisit != null && locationVisit.getLatestLevelExtId() != null) {
+				dash.putExtra(DashboardActivity.EXTRA_AREA, locationVisit.getLatestLevelExtId());
+			}
 			startActivityForResult(dash, LOCATION_GEOPOINT);
 			return true;
 		}

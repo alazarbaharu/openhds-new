@@ -537,6 +537,10 @@
     <string name="time_check_message">The tablet date and time is %1$s, which is outside every round on this tablet. Set the correct date and time (turn on automatic date and time if you can), then log in again.\n\nRounds:</string>
     <string name="time_check_round_line">Round %1$s: %2$s to %3$s</string>
     <string name="time_check_open_settings">Open date settings</string>
+    <string name="dashboard_area">Area</string>
+    <string name="dashboard_choose_level">Choose %1$s…</string>
+    <string name="dashboard_all_in">All in %1$s (%2$d)</string>
+    <string name="dashboard_choose_area_hint">Choose the area from the top level down to the village. Coverage is then counted for that village only, so it loads quickly.</string>
     <string name="dashboard_title">Coverage dashboard</string>
     <string name="dashboard_summary">Visited and not-visited houses, coverage and forms collected this round</string>
     <string name="dashboard_tab_coverage">Coverage</string>
@@ -561,7 +565,7 @@
     <string name="dashboard_drafts">Drafts</string>
     <string name="dashboard_total">Total</string>
     <string name="dashboard_no_events">No forms collected on this tablet in this round yet.</string>
-    <string name="dashboard_events_note">Counts forms saved on this tablet between the round start and end dates.</string>
+    <string name="dashboard_events_note">Counts all forms saved on this tablet between the round start and end dates, for every area.</string>
     <string name="transfer_title">Share data</string>
     <string name="transfer_summary">Send all data on this tablet to another tablet, or import data from one</string>
     <string name="transfer_send_title">Send this tablet\'s data</string>
