@@ -308,6 +308,8 @@
             android:layout_height="wrap_content" >
 
             <Button
+                android:drawableLeft="@drawable/ic_clear_teal"
+                android:drawablePadding="8dp"
                 android:id="@+id/clearFilterBtn"
                 android:layout_width="0dp"
                 android:layout_weight="1"
@@ -318,6 +320,8 @@
                 android:textAppearance="?android:attr/textAppearanceMedium" />
 
             <Button
+                android:drawableLeft="@drawable/ic_search"
+                android:drawablePadding="8dp"
                 android:id="@+id/searchFilterBtn"
                 android:layout_width="0dp"
                 android:layout_weight="1"

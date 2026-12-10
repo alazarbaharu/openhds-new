@@ -54,7 +54,7 @@ public class FieldWorkerLoginFragment extends Fragment implements
 		loginButton.setOnClickListener(this);
 		
 		baseLineCheckbox = new CheckBox(v.getContext());
-		baseLineCheckbox.setText("Baseline");
+		baseLineCheckbox.setText(R.string.baseline_lbl);
 		RelativeLayout.LayoutParams params = new RelativeLayout.LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT);
 		//params.addRule(RelativeLayout.ALIGN_PARENT_LEFT, RelativeLayout.TRUE);
 		params.addRule(RelativeLayout.BELOW, loginButton.getId());

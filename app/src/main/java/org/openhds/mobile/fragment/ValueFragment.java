@@ -115,6 +115,105 @@ public class ValueFragment extends ListFragment implements LoaderCallbacks<Curso
     	void handleResult(Entity entity);
     }
 
+    // ---------------- filter box above the list ----------------
+
+    private android.widget.EditText filterBox;
+    private Cursor fullCursor;
+    private boolean settingFilter;
+
+    @Override
+    public View onCreateView(android.view.LayoutInflater inflater, android.view.ViewGroup container,
+            Bundle savedInstanceState) {
+        View list = super.onCreateView(inflater, container, savedInstanceState);
+        android.widget.LinearLayout root = new android.widget.LinearLayout(getActivity());
+        root.setOrientation(android.widget.LinearLayout.VERTICAL);
+        float d = getResources().getDisplayMetrics().density;
+        filterBox = new android.widget.EditText(getActivity());
+        filterBox.setHint(R.string.list_filter_hint);
+        filterBox.setSingleLine(true);
+        filterBox.setCompoundDrawablesWithIntrinsicBounds(R.drawable.ic_search_teal, 0, 0, 0);
+        filterBox.setCompoundDrawablePadding((int) (8 * d));
+        filterBox.setVisibility(View.GONE);
+        android.widget.LinearLayout.LayoutParams flp = new android.widget.LinearLayout.LayoutParams(
+                android.view.ViewGroup.LayoutParams.MATCH_PARENT, android.view.ViewGroup.LayoutParams.WRAP_CONTENT);
+        flp.setMargins((int) (8 * d), (int) (6 * d), (int) (8 * d), (int) (4 * d));
+        root.addView(filterBox, flp);
+        root.addView(list, new android.widget.LinearLayout.LayoutParams(
+                android.view.ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
+        filterBox.addTextChangedListener(new android.text.TextWatcher() {
+            public void beforeTextChanged(CharSequence c, int a, int b, int e) {
+            }
+
+            public void onTextChanged(CharSequence c, int a, int b, int e) {
+            }
+
+            public void afterTextChanged(android.text.Editable e) {
+                if (!settingFilter) {
+                    applyFilter();
+                }
+            }
+        });
+        return root;
+    }
+
+    /** Shows an empty filter box above a freshly loaded list. */
+    private void showFilterFor(Cursor cursor) {
+        fullCursor = cursor;
+        if (filterBox == null) {
+            return;
+        }
+        settingFilter = true;
+        filterBox.setText("");
+        settingFilter = false;
+        filterBox.setVisibility(cursor != null && cursor.getCount() > 0 ? View.VISIBLE : View.GONE);
+    }
+
+    private void hideFilter() {
+        fullCursor = null;
+        if (filterBox != null) {
+            settingFilter = true;
+            filterBox.setText("");
+            settingFilter = false;
+            filterBox.setVisibility(View.GONE);
+        }
+    }
+
+    /** Keeps only the rows where any column contains the typed text (name, ID, ...). */
+    private void applyFilter() {
+        if (fullCursor == null || fullCursor.isClosed()) {
+            return;
+        }
+        String q = filterBox.getText().toString().trim().toLowerCase();
+        if (q.length() == 0) {
+            adapter.swapCursor(fullCursor);
+            return;
+        }
+        String[] cols = fullCursor.getColumnNames();
+        android.database.MatrixCursor m = new android.database.MatrixCursor(cols);
+        fullCursor.moveToPosition(-1);
+        while (fullCursor.moveToNext()) {
+            Object[] row = new Object[cols.length];
+            boolean match = false;
+            for (int i = 0; i < cols.length; i++) {
+                // Values are copied as text: MatrixCursor turns them back into numbers on getLong()/getInt().
+                String v = null;
+                try {
+                    v = fullCursor.getString(i);
+                } catch (RuntimeException blob) {
+                    v = null;
+                }
+                row[i] = v;
+                if (v != null && v.toLowerCase().contains(q)) {
+                    match = true;
+                }
+            }
+            if (match) {
+                m.addRow(row);
+            }
+        }
+        adapter.swapCursor(m);
+    }
+
     @Override
     public void onActivityCreated(Bundle savedInstanceState) {
     	super.onActivityCreated(savedInstanceState);
@@ -224,6 +323,7 @@ public class ValueFragment extends ListFragment implements LoaderCallbacks<Curso
 	    }        
 
         adapter.swapCursor(null);
+        hideFilter();
     }
 
     public void loadLocationHierarchy() {
@@ -550,6 +650,7 @@ public class ValueFragment extends ListFragment implements LoaderCallbacks<Curso
         	else
         	{
         		adapter.swapCursor(cursor);
+        		showFilterFor(cursor);
         	}
         	
             if(listCurrentlyDisplayed != null){
@@ -621,6 +722,7 @@ public class ValueFragment extends ListFragment implements LoaderCallbacks<Curso
     public void onLoaderReset(Loader<Cursor> arg0) {
     	adapter.setViewBinder(null);
         adapter.swapCursor(null);
+        hideFilter();
     }
 
     public Displayed getListCurrentlyDisplayed() {

@@ -88,6 +88,7 @@ public class SupervisorMainActivity extends Activity implements OnClickListener,
         // add text view to display last settings sync time
 		lastSyncedExtraForms = new TextView(this);
         supervisorOptionsList.addView(lastSyncedExtraForms);		
+        final int syncEnd = supervisorOptionsList.getChildCount();
         
         // In-app forms: send finished forms / get forms from the form server (replaces ODK Collect)
         makeNewGenericButton(this,
@@ -101,6 +102,7 @@ public class SupervisorMainActivity extends Activity implements OnClickListener,
                 getString(R.string.get_forms_description),
                 getString(R.string.get_forms_name),
                 "btnGetForms", this, supervisorOptionsList);
+        final int formsEnd = supervisorOptionsList.getChildCount();
 
         //Button to open statistics view        
         makeNewGenericButton(
@@ -109,6 +111,35 @@ public class SupervisorMainActivity extends Activity implements OnClickListener,
 				getResourceString(this, R.string.sync_stats),
 				"btnStats", this,
 				supervisorOptionsList);	
+
+        // Set up this tablet (or another one) from a settings QR code
+        makeNewGenericButton(this, getString(R.string.qr_scan_summary), getString(R.string.qr_scan_title),
+                "btnQrScan", this, supervisorOptionsList);
+        makeNewGenericButton(this, getString(R.string.qr_show_summary), getString(R.string.qr_show_title),
+                "btnQrConfig", this, supervisorOptionsList);
+
+        // Tabs: Sync | Forms | Tools
+        final int total = supervisorOptionsList.getChildCount();
+        final org.openhds.mobile.utilities.TabStrip tabs = new org.openhds.mobile.utilities.TabStrip(this);
+        tabs.addTab(getString(R.string.supervisor_tab_sync), R.drawable.ic_sync_teal);
+        tabs.addTab(getString(R.string.supervisor_tab_forms), R.drawable.ic_form_teal);
+        tabs.addTab(getString(R.string.supervisor_tab_tools), R.drawable.ic_tune_teal);
+        final int[][] ranges = { { 0, syncEnd }, { syncEnd, formsEnd }, { formsEnd, total } };
+        tabs.setListener(new org.openhds.mobile.utilities.TabStrip.Listener() {
+            public void onTabSelected(int index) {
+                for (int i = 0; i < total; i++) {
+                    boolean show = i >= ranges[index][0] && i < ranges[index][1];
+                    supervisorOptionsList.getChildAt(i + 1).setVisibility(show ? android.view.View.VISIBLE
+                            : android.view.View.GONE);
+                }
+                supervisorTab = index;
+            }
+        });
+        supervisorOptionsList.addView(tabs, 0);
+        if (savedInstanceState != null) {
+            supervisorTab = savedInstanceState.getInt("supervisorTab", 0);
+        }
+        tabs.select(supervisorTab, true);
 
 		if (null != savedInstanceState) {
 			return;
@@ -161,6 +192,12 @@ public class SupervisorMainActivity extends Activity implements OnClickListener,
 					(String) getIntent().getExtras().get(OpeningActivity.USERNAME_KEY),
 					(String) getIntent().getExtras().get(OpeningActivity.PASSWORD_KEY)));
 		}
+		else if (tag.equals("btnQrScan")) {
+			org.openhds.mobile.utilities.ConfigQr.scan(this);
+		}
+		else if (tag.equals("btnQrConfig")) {
+			org.openhds.mobile.utilities.ConfigQr.show(this);
+		}
 		else if (tag.equals("btnGetForms")) {
 			startActivity(org.openhds.mobile.forms.BlankFormsActivity.intent(this,
 					(String) getIntent().getExtras().get(OpeningActivity.USERNAME_KEY),
@@ -168,8 +205,48 @@ public class SupervisorMainActivity extends Activity implements OnClickListener,
 		}
 	}
 	
+	private int supervisorTab = 0;
+
+	@Override
+	protected void onSaveInstanceState(Bundle out) {
+		super.onSaveInstanceState(out);
+		out.putInt("supervisorTab", supervisorTab);
+	}
+
+	@Override
+	protected void onActivityResult(int requestCode, int resultCode, android.content.Intent data) {
+		if (org.openhds.mobile.utilities.ConfigQr.handleResult(this, requestCode, resultCode, data)) {
+			return;
+		}
+		super.onActivityResult(requestCode, resultCode, data);
+	}
+
+	/** Gives each supervisor button an icon that matches what it does. */
+	private void decorateButtons(android.view.ViewGroup group) {
+		for (int i = 0; i < group.getChildCount(); i++) {
+			android.view.View v = group.getChildAt(i);
+			if (v instanceof android.widget.Button && v.getTag() != null) {
+				String tag = v.getTag().toString();
+				int icon = 0;
+				if (tag.equals(getString(R.string.sync_database_name))) icon = R.drawable.ic_sync;
+				else if (tag.equals(getString(R.string.sync_field_worker_name))) icon = R.drawable.ic_group;
+				else if (tag.equals(getString(R.string.sync_extraforms))) icon = R.drawable.ic_form;
+				else if (tag.equals("btnSendForms")) icon = R.drawable.ic_upload;
+				else if (tag.equals("btnGetForms")) icon = R.drawable.ic_download;
+				else if (tag.equals("btnStats")) icon = R.drawable.ic_chart;
+				else if (tag.equals("btnQrConfig") || tag.equals("btnQrScan")) icon = R.drawable.ic_qr;
+				if (icon != 0) {
+					org.openhds.mobile.utilities.LayoutUtils.setIcon((android.widget.Button) v, icon);
+				}
+			} else if (v instanceof android.view.ViewGroup) {
+				decorateButtons((android.view.ViewGroup) v);
+			}
+		}
+	}
+
 	@Override
 	protected void onResume() {
+		decorateButtons((android.view.ViewGroup) findViewById(android.R.id.content));
 		PreferenceManager.getDefaultSharedPreferences(this).registerOnSharedPreferenceChangeListener(this);
 		
 		displayLastSyncDate();

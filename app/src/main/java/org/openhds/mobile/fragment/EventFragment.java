@@ -165,7 +165,7 @@ public class EventFragment extends Fragment implements OnClickListener {
     	inBaseline = true;
     	
     	if(inMigrationBtn != null){
-    		inMigrationBtn.setText("Baseline");
+    		inMigrationBtn.setText(R.string.baseline_lbl);
     	}
     	if(householdBtn != null){
     		householdBtn.setVisibility(LinearLayout.GONE);

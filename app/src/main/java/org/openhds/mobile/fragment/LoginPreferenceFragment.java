@@ -36,6 +36,38 @@ public class LoginPreferenceFragment extends PreferenceFragment implements
 	}
 
 	@Override
+	public boolean onPreferenceTreeClick(android.preference.PreferenceScreen screen, Preference preference) {
+		if ("qr_scan_settings".equals(preference.getKey())) {
+			org.openhds.mobile.utilities.ConfigQr.scan(this);
+			return true;
+		}
+		if ("qr_show_settings".equals(preference.getKey())) {
+			org.openhds.mobile.utilities.ConfigQr.show(getActivity());
+			return true;
+		}
+		return super.onPreferenceTreeClick(screen, preference);
+	}
+
+	@Override
+	public void onActivityResult(int requestCode, int resultCode, android.content.Intent data) {
+		if (org.openhds.mobile.utilities.ConfigQr.handleResult(getActivity(), requestCode, resultCode, data)) {
+			// Show the scanned values in the server fields.
+			SharedPreferences p = PreferenceManager.getDefaultSharedPreferences(getActivity());
+			int[] keys = { R.string.openhds_server_url_key, R.string.form_server_url_key,
+					R.string.form_server_username_key, R.string.form_server_password_key };
+			for (int k : keys) {
+				Preference pref = findPreference(getString(k));
+				if (pref instanceof android.preference.EditTextPreference) {
+					((android.preference.EditTextPreference) pref).setText(p.getString(getString(k), ""));
+				}
+			}
+			refreshPreferenceSummary(getString(R.string.openhds_server_url_key));
+			return;
+		}
+		super.onActivityResult(requestCode, resultCode, data);
+	}
+
+	@Override
 	public void onResume() {
 		super.onResume();
 

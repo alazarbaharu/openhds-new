@@ -18,12 +18,14 @@
             android:layout_gravity="center"
             android:layout_marginLeft="20dp"
             android:layout_marginTop="10dp"
-            android:text="Events"
+            android:text="@string/events_lbl"
             android:textColor="@color/ohds_primary"
             android:textSize="18sp"
             android:textStyle="bold" />
             
         <Button
+                android:drawableLeft="@drawable/ic_gps"
+                android:drawablePadding="8dp"
             android:id="@+id/findLocationGeoPointBtn"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -33,6 +35,8 @@
             android:text="@string/findLocationGeoPointBtn_lbl" />
 
         <Button
+                android:drawableLeft="@drawable/ic_add"
+                android:drawablePadding="8dp"
             android:id="@+id/createLocationBtn"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -42,6 +46,8 @@
             android:text="@string/createLocationBtn_lbl" />
 
         <Button
+                android:drawableLeft="@drawable/ic_home"
+                android:drawablePadding="8dp"
             android:id="@+id/createVisitBtn"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -51,6 +57,8 @@
             android:text="@string/createVisitBtn_lbl" />
             
 	     <Button
+                android:drawableLeft="@drawable/ic_swap"
+                android:drawablePadding="8dp"
 	        android:id="@+id/changeHouseholdHeadBtn"
 	        android:layout_width="match_parent"
 	        android:layout_height="wrap_content"
@@ -60,6 +68,8 @@
 	        android:enabled="false"  />            
 
         <Button
+                android:drawableLeft="@drawable/ic_clear"
+                android:drawablePadding="8dp"
             android:id="@+id/clearIndividualBtn"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -69,6 +79,8 @@
             android:text="@string/clearIndividualBtn_lbl" />
 
         <Button
+                android:drawableLeft="@drawable/ic_group"
+                android:drawablePadding="8dp"
             android:id="@+id/householdBtn"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -78,6 +90,8 @@
             android:text="@string/householdBtn_lbl" />
 
         <Button
+                android:drawableLeft="@drawable/ic_group"
+                android:drawablePadding="8dp"
             android:id="@+id/membershipBtn"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -87,6 +101,8 @@
             android:text="@string/membershipBtn_lbl" />
 
         <Button
+                android:drawableLeft="@drawable/ic_group"
+                android:drawablePadding="8dp"
             android:id="@+id/relationshipBtn"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -96,6 +112,8 @@
             android:text="@string/relationshipBtn_lbl" />
 
         <Button
+                android:drawableLeft="@drawable/ic_login"
+                android:drawablePadding="8dp"
             android:id="@+id/inMigrationBtn"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -105,6 +123,8 @@
             android:text="@string/inMigrationBtn_lbl" />
 
         <Button
+                android:drawableLeft="@drawable/ic_swap"
+                android:drawablePadding="8dp"
             android:id="@+id/outMigrationBtn"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -114,6 +134,8 @@
             android:text="@string/outMigrationBtn_lbl" />
 
         <Button
+                android:drawableLeft="@drawable/ic_heart"
+                android:drawablePadding="8dp"
             android:id="@+id/pregRegBtn"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -123,6 +145,8 @@
             android:text="@string/pregRegBtn_lbl" />
 
         <Button
+                android:drawableLeft="@drawable/ic_heart"
+                android:drawablePadding="8dp"
             android:id="@+id/birthRegBtn"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -132,6 +156,8 @@
             android:text="@string/birthRegBtn_lbl" />
 
         <Button
+                android:drawableLeft="@drawable/ic_info"
+                android:drawablePadding="8dp"
             android:id="@+id/deathBtn"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -141,6 +167,8 @@
             android:text="@string/deathBtn_lbl" />
 
         <Button
+                android:drawableLeft="@drawable/ic_check"
+                android:drawablePadding="8dp"
             android:id="@+id/finishVisitBtn"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"

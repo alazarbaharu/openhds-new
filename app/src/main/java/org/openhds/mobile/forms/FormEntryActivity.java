@@ -81,6 +81,7 @@ public class FormEntryActivity extends Activity {
 
 	private static final int MENU_SAVE_DRAFT = 1;
 	private static final int MENU_GO_TO = 2;
+	private static final int MENU_LANGUAGE = 3;
 
 	@Override
 	protected void onCreate(Bundle savedInstanceState) {
@@ -217,7 +218,7 @@ public class FormEntryActivity extends Activity {
 				} finally {
 					formIn.close();
 				}
-				session.setLanguageFor(Locale.getDefault().getLanguage());
+				session.applyPreferredLanguage(FormEntryActivity.this);
 				return null;
 			} catch (Exception e) {
 				Log.e(TAG, "Could not load form", e);
@@ -410,6 +411,8 @@ public class FormEntryActivity extends Activity {
 				.setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS | MenuItem.SHOW_AS_ACTION_WITH_TEXT);
 		menu.add(0, MENU_GO_TO, 1, R.string.form_menu_go_to)
 				.setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS | MenuItem.SHOW_AS_ACTION_WITH_TEXT);
+		menu.add(0, MENU_LANGUAGE, 2, R.string.form_menu_language).setIcon(R.drawable.ic_language)
+				.setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS | MenuItem.SHOW_AS_ACTION_WITH_TEXT);
 		return true;
 	}
 
@@ -429,7 +432,33 @@ public class FormEntryActivity extends Activity {
 			showQuestionList();
 			return true;
 		}
+		if (item.getItemId() == MENU_LANGUAGE) {
+			chooseLanguage();
+			return true;
+		}
 		return super.onOptionsItemSelected(item);
+	}
+
+	/** Lets the data collector pick one of the form's translations; the choice is remembered. */
+	private void chooseLanguage() {
+		final String[] langs = session.getLanguages();
+		if (langs.length < 2) {
+			new AlertDialog.Builder(this).setMessage(R.string.form_language_only_one)
+					.setPositiveButton(android.R.string.ok, null).show();
+			return;
+		}
+		int current = java.util.Arrays.asList(langs).indexOf(session.getLanguage());
+		new AlertDialog.Builder(this).setTitle(R.string.form_menu_language)
+				.setSingleChoiceItems(langs, current, new DialogInterface.OnClickListener() {
+					public void onClick(DialogInterface d, int which) {
+						d.dismiss();
+						saveCurrentAnswers(false);
+						session.setLanguage(langs[which]);
+						android.preference.PreferenceManager.getDefaultSharedPreferences(FormEntryActivity.this)
+								.edit().putString(FormSession.PREF_FORM_LANGUAGE, langs[which]).commit();
+						showScreen();
+					}
+				}).setNegativeButton(R.string.cancel_lbl, null).show();
 	}
 
 	/** Lists every question with its answer; tapping one jumps there. */

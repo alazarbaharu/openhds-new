@@ -184,7 +184,7 @@ EventFragment.Listener, SelectionFragment.Listener, ValueFragment.OnlyOneEntryLi
          
          levelNumbers = lhll.size()-1;
         setContentView(R.layout.main);
-        this.setTitle("Baseline");
+        this.setTitle(R.string.baseline_lbl);
         
         FieldWorker fw = (FieldWorker) getIntent().getExtras().getSerializable("fieldWorker");
         locationVisit.setFieldWorker(fw);

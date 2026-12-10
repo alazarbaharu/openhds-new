@@ -81,6 +81,52 @@ public class FormSession {
 		return formDef.getTitle();
 	}
 
+	/** The translations this form has (e.g. "English", "Amharic"); empty if none. */
+	public String[] getLanguages() {
+		if (formDef.getLocalizer() == null || formDef.getLocalizer().getAvailableLocales() == null) {
+			return new String[0];
+		}
+		return formDef.getLocalizer().getAvailableLocales();
+	}
+
+	/** The translation in use, or null. */
+	public String getLanguage() {
+		return formDef.getLocalizer() == null ? null : formDef.getLocalizer().getLocale();
+	}
+
+	/** Switches to one of {@link #getLanguages()}. */
+	public void setLanguage(String language) {
+		for (String l : getLanguages()) {
+			if (l.equals(language)) {
+				controller.setLanguage(l);
+				return;
+			}
+		}
+	}
+
+	public static final String PREF_FORM_LANGUAGE = "form_language";
+
+	/**
+	 * Uses the language the data collector last chose (if this form has it),
+	 * otherwise the translation that matches the tablet's language.
+	 */
+	public void applyPreferredLanguage(android.content.Context context) {
+		String chosen = android.preference.PreferenceManager.getDefaultSharedPreferences(context)
+				.getString(PREF_FORM_LANGUAGE, null);
+		if (chosen != null) {
+			for (String l : getLanguages()) {
+				if (l.equalsIgnoreCase(chosen)) {
+					controller.setLanguage(l);
+					return;
+				}
+			}
+			// Same language under another name, e.g. "am" vs "Amharic".
+			setLanguageFor(chosen.length() >= 2 ? chosen.substring(0, 2) : chosen);
+			return;
+		}
+		setLanguageFor(java.util.Locale.getDefault().getLanguage());
+	}
+
 	/** Picks the form translation that best matches an app language code (e.g. "en", "sw"). */
 	public void setLanguageFor(String langCode) {
 		if (formDef.getLocalizer() == null) {

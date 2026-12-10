@@ -1,9 +1,24 @@
 <?xml version="1.0" encoding="utf-8"?>
 <PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android" >
 
+    <PreferenceCategory android:title="@string/qr_category">
+        <Preference
+            android:key="qr_scan_settings"
+            android:icon="@drawable/ic_qr_teal"
+            android:title="@string/qr_scan_title"
+            android:summary="@string/qr_scan_summary" />
+        <Preference
+            android:key="qr_show_settings"
+            android:icon="@drawable/ic_qr_teal"
+            android:title="@string/qr_show_title"
+            android:summary="@string/qr_show_summary" />
+    </PreferenceCategory>
+
+    <PreferenceCategory android:title="@string/servers_category">
+
     <EditTextPreference
         android:defaultValue="@string/default_openhds_server_url"
-        android:dialogTitle="Enter your OpenHDS Server URL"
+        android:dialogTitle="@string/openhds_server_url_title"
         android:inputType="textUri"
         android:key="@string/openhds_server_url_key"
         android:summary="@string/openhds_server_url_default_summary"
@@ -26,8 +41,10 @@
         android:key="@string/form_server_password_key"
         android:title="@string/form_server_password_title" />
 
-  	<ListPreference   android:title="Language"
-                      android:summary="Select the display language"
+    </PreferenceCategory>
+
+  	<ListPreference   android:title="@string/display_language_title"
+                      android:summary="@string/display_language_summary"
                       android:key="displayLanguage"
                       android:defaultValue="en"
                       android:entries="@array/listArray"

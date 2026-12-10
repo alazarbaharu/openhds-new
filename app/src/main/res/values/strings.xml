@@ -214,7 +214,7 @@
     <string name="update_unfinish_neg_button">Edit form</string>
     <string name="update_xform_not_found_msg">This form is not on the tablet yet, and it could not be downloaded. Check the form server URL in Preferences and the connection, then ask a supervisor to tap Get forms from server.</string>
     <string name="visit_lbl">Visit</string>
-    <string name="update_finish_not_all_visited_msg">Not all individuals have an event. Do do still want to finish the visit? This will set the visited flag for all individuals in this location.</string>
+    <string name="update_finish_not_all_visited_msg">Not all individuals have an event. Do you still want to finish the visit? This will set the visited flag for all individuals in this location.</string>
     <string name="update_finish_visit_msg">Did you capture all events and want to finish the visit?</string>
     <string name="cancel_lbl">Cancel</string>
     <string name="socialgroup_lbl">Socialgroup</string>
@@ -449,6 +449,37 @@
         <item quantity="one">Delete %d blank form from this tablet? You can download it again later.</item>
         <item quantity="other">Delete %d blank forms from this tablet? You can download them again later.</item>
     </plurals>
+    <string name="list_filter_hint">Filter by name or ID</string>
+    <string name="form_menu_language">Language</string>
+    <string name="form_language_only_one">This form has only one language.</string>
+    <string name="review_tab_ready">Ready</string>
+    <string name="review_tab_drafts">Drafts</string>
+    <string name="review_tab_sent">Sent</string>
+    <string name="review_tab_failed">Failed</string>
+    <string name="review_tab_all">All</string>
+    <string name="supervisor_tab_sync">Sync</string>
+    <string name="supervisor_tab_forms">Forms</string>
+    <string name="supervisor_tab_tools">Tools</string>
+    <string name="qr_category">Quick setup</string>
+    <string name="servers_category">Servers</string>
+    <string name="qr_scan_title">Scan settings QR code</string>
+    <string name="qr_scan_summary">Set the OpenHDS server and the form server (address, username, password) by scanning a QR code</string>
+    <string name="qr_show_title">Show settings QR code</string>
+    <string name="qr_show_summary">Show this tablet\'s server settings as a QR code so other tablets can scan it</string>
+    <string name="qr_scan_prompt">Point the camera at the settings QR code</string>
+    <string name="qr_applied">Settings saved:</string>
+    <string name="qr_not_settings">This QR code does not contain OpenHDS or ODK settings.</string>
+    <string name="qr_set_openhds">OpenHDS server: %s</string>
+    <string name="qr_set_forms">Form server: %s</string>
+    <string name="qr_set_username">Form server username: %s</string>
+    <string name="qr_set_password">Form server password: saved</string>
+    <string name="qr_show_password_question">Put the form server password in the QR code? Anyone who sees the code can read it.</string>
+    <string name="qr_with_password">Include password</string>
+    <string name="qr_without_password">Without password</string>
+    <string name="qr_show_note">Scan this on another tablet: Preferences, then Scan settings QR code. The form server password is not included.</string>
+    <string name="qr_show_note_password">Scan this on another tablet: Preferences, then Scan settings QR code. It includes the form server password, so don\'t share a photo of it.</string>
+    <string name="display_language_title">App language</string>
+    <string name="display_language_summary">Language of the app\'s buttons and messages. Forms have their own Language button.</string>
     <string name="form_server_missing">Set the form server URL in Preferences first.</string>
     <string name="send_forms_name">Review and send forms</string>
     <string name="send_forms_description">See the data collected on this tablet for each form, send all or selected forms to the form server, or delete saved forms</string>
@@ -459,4 +490,10 @@
     <string name="get_forms_description">Choose which forms to download from the form server, or delete blank forms from this tablet</string>
     <string name="get_forms_progress">Downloading forms…</string>
     <string name="get_forms_result">Downloaded: %1$d. Failed: %2$d.</string>
+    <string name="dob_lbl">Date of birth:</string>
+    <string name="events_lbl">Events</string>
+    <string name="extid_lbl">ExtId:</string>
+    <string name="search_socialgroup_lbl">Search for social group</string>
+    <string name="socialgroup_id_lbl">Social group ID</string>
+    <string name="socialgroup_name_lbl">Social group name</string>
 </resources>

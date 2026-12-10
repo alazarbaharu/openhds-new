@@ -50,7 +50,7 @@ public class OpenHDSApplication extends Application {
         Configuration config = getBaseContext().getResources().getConfiguration();
         if (!"".equals(lang) && !config.locale.getLanguage().equals(lang)) {
             Editor ed = PreferenceManager.getDefaultSharedPreferences(this).edit();
-            ed.clear();
+            // Only the language changes; keep server addresses and passwords.
             ed.putString(getString(R.string.locale_lang), lang);
             ed.commit();
 
