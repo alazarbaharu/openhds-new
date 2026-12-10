@@ -146,7 +146,9 @@ public class OdkGeneratedFormLoadTask extends AsyncTask<Void, Void, Boolean> {
             if (n.getNodeType() == Node.ELEMENT_NODE) {
                 String name = n.getNodeName();
 
-                if (params.contains(name)) {
+                if (filledForm.getExtraValues().containsKey(name) && !n.hasChildNodes()) {
+                    sbuilder.append("<" + name + ">" + escape(filledForm.getExtraValues().get(name)) + "</" + name + ">\r\n");
+                } else if (params.contains(name)) {
                     if (name.equals(FilledParams.visitId)) {
                         sbuilder.append(filledForm.getVisitExtId() == null ? "<visitId />" + "\r\n" : "<visitId>"
                                 + filledForm.getVisitExtId() + "</visitId>" + "\r\n");
@@ -358,6 +360,10 @@ public class OdkGeneratedFormLoadTask extends AsyncTask<Void, Void, Boolean> {
             }
         }
         sbuilder.append("</" + node.getNodeName() + ">" + "\r\n");
+    }
+
+    private static String escape(String v) {
+        return v.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;");
     }
 
     private File saveFile(String xml, String jrFormId) {

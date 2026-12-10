@@ -37,6 +37,9 @@ public class LocationUpdate implements Updatable {
         cv.put(OpenHDS.Locations.COLUMN_LOCATION_LATITUDE, location.getLatitude());
         cv.put(OpenHDS.Locations.COLUMN_LOCATION_LONGITUDE, location.getLongitude());        
 
+        // A reopened form is applied again: replace the row instead of adding a second one.
+        resolver.delete(OpenHDS.Locations.CONTENT_ID_URI_BASE, OpenHDS.Locations.COLUMN_LOCATION_EXTID + "=?",
+                new String[] { location.getExtId() });
         resolver.insert(OpenHDS.Locations.CONTENT_ID_URI_BASE, cv);
     }
 

@@ -1,0 +1,123 @@
+<?xml version="1.0"?>
+<h:html xmlns="http://www.w3.org/2002/xforms" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:h="http://www.w3.org/1999/xhtml" xmlns:jr="http://openrosa.org/javarosa" xmlns:orx="http://openrosa.org/xforms" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+  <h:head>
+    <h:title>Location correction</h:title>
+    <model>
+      <itext>
+        <translation lang="English" default="true()">
+          <text id="/location_correction/openhds:label">
+            <value>Record being corrected</value>
+          </text>
+          <text id="/location_correction/openhds/fieldWorkerId:label">
+            <value>Field worker ID</value>
+          </text>
+          <text id="/location_correction/openhds/locationId:label">
+            <value>House ID</value>
+          </text>
+          <text id="/location_correction/openhds/hierarchyId:label">
+            <value>Village ID</value>
+          </text>
+          <text id="/location_correction/locationName:label">
+            <value>House name</value>
+          </text>
+          <text id="/location_correction/gps:label">
+            <value>GPS position of the house</value>
+          </text>
+          <text id="/location_correction/gps:hint">
+            <value>Record again only if the saved position is wrong</value>
+          </text>
+          <text id="/location_correction/reason:label">
+            <value>Reason for the correction</value>
+          </text>
+          <text id="/location_correction/reason:hint">
+            <value>What was wrong, and who confirmed the right value</value>
+          </text>
+        </translation>
+        <translation lang="Amharic">
+          <text id="/location_correction/openhds:label">
+            <value>የሚታረመው መዝገብ</value>
+          </text>
+          <text id="/location_correction/openhds/fieldWorkerId:label">
+            <value>የመረጃ ሰብሳቢ መለያ</value>
+          </text>
+          <text id="/location_correction/openhds/locationId:label">
+            <value>የቤት መለያ</value>
+          </text>
+          <text id="/location_correction/openhds/hierarchyId:label">
+            <value>የመንደር መለያ</value>
+          </text>
+          <text id="/location_correction/locationName:label">
+            <value>የቤቱ ስም</value>
+          </text>
+          <text id="/location_correction/gps:label">
+            <value>የቤቱ የጂፒኤስ ቦታ</value>
+          </text>
+          <text id="/location_correction/gps:hint">
+            <value>የተቀመጠው ቦታ ስህተት ከሆነ ብቻ እንደገና ይቅዱ</value>
+          </text>
+          <text id="/location_correction/reason:label">
+            <value>የእርማቱ ምክንያት</value>
+          </text>
+          <text id="/location_correction/reason:hint">
+            <value>ምን ስህተት እንደነበረ እና ትክክለኛውን ማን እንዳረጋገጠ</value>
+          </text>
+        </translation>
+      </itext>
+      <instance>
+        <location_correction id="location_correction">
+          <start/>
+          <end/>
+          <deviceid/>
+          <openhds>
+            <fieldWorkerId/>
+            <locationId/>
+            <hierarchyId/>
+          </openhds>
+          <locationName/>
+          <gps/>
+          <reason/>
+          <processedByMirth/>
+          <meta>
+            <instanceID/>
+          </meta>
+        </location_correction>
+      </instance>
+      <bind jr:preload="timestamp" jr:preloadParams="start" nodeset="/location_correction/start" type="dateTime"/>
+      <bind jr:preload="timestamp" jr:preloadParams="end" nodeset="/location_correction/end" readonly="true()" type="dateTime"/>
+      <bind jr:preload="property" jr:preloadParams="deviceid" nodeset="/location_correction/deviceid" readonly="true()" type="string"/>
+      <bind nodeset="/location_correction/openhds/fieldWorkerId" readonly="true()" required="true()" type="string"/>
+      <bind nodeset="/location_correction/openhds/locationId" readonly="true()" required="true()" type="string"/>
+      <bind nodeset="/location_correction/openhds/hierarchyId" readonly="true()" type="string"/>
+      <bind nodeset="/location_correction/locationName" required="true()" type="string"/>
+      <bind nodeset="/location_correction/gps" type="geopoint"/>
+      <bind nodeset="/location_correction/reason" required="true()" type="string"/>
+      <bind nodeset="/location_correction/processedByMirth" readonly="true()" type="int"/>
+      <bind calculate="concat('uuid:', uuid())" nodeset="/location_correction/meta/instanceID" readonly="true()" type="string"/>
+    </model>
+  </h:head>
+  <h:body>
+    <group appearance="field-list" ref="/location_correction/openhds">
+      <label ref="jr:itext('/location_correction/openhds:label')"/>
+      <input ref="/location_correction/openhds/fieldWorkerId">
+        <label ref="jr:itext('/location_correction/openhds/fieldWorkerId:label')"/>
+      </input>
+      <input ref="/location_correction/openhds/locationId">
+        <label ref="jr:itext('/location_correction/openhds/locationId:label')"/>
+      </input>
+      <input ref="/location_correction/openhds/hierarchyId">
+        <label ref="jr:itext('/location_correction/openhds/hierarchyId:label')"/>
+      </input>
+    </group>
+    <input ref="/location_correction/locationName">
+      <label ref="jr:itext('/location_correction/locationName:label')"/>
+    </input>
+    <input ref="/location_correction/gps">
+      <label ref="jr:itext('/location_correction/gps:label')"/>
+      <hint ref="jr:itext('/location_correction/gps:hint')"/>
+    </input>
+    <input ref="/location_correction/reason">
+      <label ref="jr:itext('/location_correction/reason:label')"/>
+      <hint ref="jr:itext('/location_correction/reason:hint')"/>
+    </input>
+  </h:body>
+</h:html>

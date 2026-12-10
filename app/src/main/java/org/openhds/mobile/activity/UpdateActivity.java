@@ -51,6 +51,7 @@ import org.openhds.mobile.model.Round;
 import org.openhds.mobile.model.Settings;
 import org.openhds.mobile.model.SocialGroup;
 import org.openhds.mobile.model.StateMachine;
+import org.openhds.mobile.model.UpdateEvent;
 import org.openhds.mobile.model.Visit;
 import org.openhds.mobile.task.OdkGeneratedFormLoadTask;
 
@@ -148,6 +149,8 @@ public class UpdateActivity extends Activity implements ValueFragment.ValueListe
     private int levelNumbers;
     private String parentExtId;
     private boolean hhCreation;
+    /** A correction form is open: after it, stay where the data collector was. */
+    private boolean correctionInProgress;
     private boolean deathCreation;
     private boolean inChangeHoH;
     private boolean outMigration;
@@ -316,6 +319,8 @@ public class UpdateActivity extends Activity implements ValueFragment.ValueListe
         menu.add(0, MENU_NEARBY, 5, R.string.findLocationGeoPointBtn_lbl);
         menu.add(0, MENU_DASHBOARD, 6, R.string.dashboard_title);
         menu.add(0, MENU_TRANSFER, 7, R.string.transfer_title);
+        menu.add(0, MENU_CORRECT, 1, R.string.correct_menu)
+                .setShowAsAction(MenuItem.SHOW_AS_ACTION_IF_ROOM | MenuItem.SHOW_AS_ACTION_WITH_TEXT);
         super.onCreateOptionsMenu(menu);
         return true;
 	}
@@ -325,6 +330,11 @@ public class UpdateActivity extends Activity implements ValueFragment.ValueListe
         MenuItem nav = menu.findItem(MENU_NAVIGATE);
         if (nav != null) {
             nav.setVisible(selectedLocationCoords() != null);
+        }
+        MenuItem correct = menu.findItem(MENU_CORRECT);
+        if (correct != null) {
+            correct.setVisible(locationVisit != null && locationVisit.getFieldWorker() != null
+                    && (locationVisit.getLocation() != null || locationVisit.getSelectedIndividual() != null));
         }
         return super.onPrepareOptionsMenu(menu);
     }
@@ -387,6 +397,10 @@ public class UpdateActivity extends Activity implements ValueFragment.ValueListe
 				dash.putExtra(DashboardActivity.EXTRA_AREA, locationVisit.getLatestLevelExtId());
 			}
 			startActivityForResult(dash, LOCATION_GEOPOINT);
+			return true;
+		}
+		if (itemId == MENU_CORRECT) {
+			showCorrectionChooser();
 			return true;
 		}
 		if (itemId == MENU_TRANSFER) {
@@ -763,6 +777,12 @@ public class UpdateActivity extends Activity implements ValueFragment.ValueListe
             new CheckFormStatus(getContentResolver(), contentUri).execute();
         } else {
             Toast.makeText(this, getString(R.string.odk_problem_lbl), Toast.LENGTH_LONG).show();
+            correctionInProgress = false;
+            if (hhCreation) {
+                // A social group is required here: ask again.
+                hhCreation = false;
+                checkHousehold(null);
+            }
     		deathCreation = false;
     		extInm= false;
     		updatable = null;
@@ -894,6 +914,11 @@ public class UpdateActivity extends Activity implements ValueFragment.ValueListe
         @Override
         protected void onPostExecute(Boolean result) {
             hideProgressFragment();
+            if (correctionInProgress) {
+                correctionInProgress = false;
+                afterCorrection(result);
+                return;
+            }
             
             if (result) {
             	if (stateMachine.getState()=="Inmigration") {
@@ -1270,6 +1295,120 @@ public class UpdateActivity extends Activity implements ValueFragment.ValueListe
     private static final int MENU_NEARBY = 9105;
     private static final int MENU_DASHBOARD = 9106;
     private static final int MENU_TRANSFER = 9107;
+    private static final int MENU_CORRECT = 9108;
+
+    // ---------------- corrections ----------------
+
+    /** What can be corrected here: the house, its social groups, the selected person or another resident. */
+    private void showCorrectionChooser() {
+        final List<CharSequence> labels = new ArrayList<CharSequence>();
+        final List<Runnable> actions = new ArrayList<Runnable>();
+        final Location loc = locationVisit.getLocation() == null ? null
+                : fresh(locationVisit.getLocation());
+        if (loc != null) {
+            labels.add(getString(R.string.correct_location, loc.getName() == null ? "" : loc.getName(), loc.getExtId()));
+            actions.add(new Runnable() {
+                public void run() {
+                    startCorrection(formFiller.fillLocationCorrection(locationVisit, loc));
+                }
+            });
+            Cursor sgc = getContentResolver().query(OpenHDS.SocialGroups.CONTENT_LOCATION_ID_URI_BASE.buildUpon()
+                    .appendPath(loc.getExtId()).build(), null, null, null, null);
+            if (sgc != null) {
+                for (final SocialGroup sg : Converter.toSocialGroupList(sgc)) {
+                    labels.add(getString(R.string.correct_social_group, sg.getGroupName(), sg.getExtId()));
+                    actions.add(new Runnable() {
+                        public void run() {
+                            startCorrection(formFiller.fillSocialGroupCorrection(locationVisit, sg));
+                        }
+                    });
+                }
+            }
+        }
+        final Individual selected = locationVisit.getSelectedIndividual();
+        if (selected != null) {
+            labels.add(getString(R.string.correct_person, personLabel(selected)));
+            actions.add(new Runnable() {
+                public void run() {
+                    startCorrection(formFiller.fillIndividualCorrection(locationVisit, freshIndividual(selected.getExtId())));
+                }
+            });
+        }
+        if (loc != null) {
+            labels.add(getString(R.string.correct_other_person));
+            actions.add(new Runnable() {
+                public void run() {
+                    pickResidentToCorrect(loc.getExtId());
+                }
+            });
+        }
+        new AlertDialog.Builder(this).setTitle(R.string.correct_menu)
+                .setItems(labels.toArray(new CharSequence[labels.size()]), new DialogInterface.OnClickListener() {
+                    public void onClick(DialogInterface dialog, int which) {
+                        actions.get(which).run();
+                    }
+                }).setNegativeButton(R.string.cancel_lbl, null).show();
+    }
+
+    private void pickResidentToCorrect(String locationExtId) {
+        java.util.LinkedHashMap<String, Individual> unique = new java.util.LinkedHashMap<String, Individual>();
+        for (Individual i : Converter.toIndividualList(
+                Queries.getActiveIndividualsByResidency(getContentResolver(), locationExtId))) {
+            unique.put(i.getExtId(), i);
+        }
+        final List<Individual> people = new ArrayList<Individual>(unique.values());
+        if (people.isEmpty()) {
+            Toast.makeText(this, R.string.no_individuals_found, Toast.LENGTH_LONG).show();
+            return;
+        }
+        CharSequence[] labels = new CharSequence[people.size()];
+        for (int i = 0; i < people.size(); i++) {
+            labels[i] = personLabel(people.get(i));
+        }
+        new AlertDialog.Builder(this).setTitle(R.string.correct_pick_person)
+                .setItems(labels, new DialogInterface.OnClickListener() {
+                    public void onClick(DialogInterface dialog, int which) {
+                        startCorrection(formFiller.fillIndividualCorrection(locationVisit,
+                                freshIndividual(people.get(which).getExtId())));
+                    }
+                }).setNegativeButton(R.string.cancel_lbl, null).show();
+    }
+
+    private void startCorrection(FilledForm form) {
+        filledForm = form;
+        updatable = new org.openhds.mobile.database.CorrectionUpdate();
+        correctionInProgress = true;
+        loadForm(SELECTED_XFORM);
+    }
+
+    private Location fresh(Location l) {
+        Cursor c = Queries.getLocationByExtId(getContentResolver(), l.getExtId());
+        Location f = Converter.toLocation(c);
+        return f.getExtId() == null ? l : f;
+    }
+
+    private Individual freshIndividual(String extId) {
+        return Converter.toIndividual(Queries.getIndividualByExtId(getContentResolver(), extId));
+    }
+
+    /** After a correction: show the new values everywhere and stay on the same screen. */
+    private void afterCorrection(boolean saved) {
+        if (!saved) {
+            createUnfinishedFormDialog();
+            return;
+        }
+        if (locationVisit.getLocation() != null) {
+            locationVisit.setLocation(fresh(locationVisit.getLocation()));
+        }
+        if (locationVisit.getSelectedIndividual() != null) {
+            Individual f = freshIndividual(locationVisit.getSelectedIndividual().getExtId());
+            if (f.getExtId() != null) {
+                locationVisit.setSelectedIndividual(f);
+            }
+        }
+        Toast.makeText(this, R.string.correct_saved, Toast.LENGTH_LONG).show();
+        restoreState();
+    }
 
     /**
      * Lists everyone recorded as dead at the selected location, including
@@ -1451,7 +1590,9 @@ public class UpdateActivity extends Activity implements ValueFragment.ValueListe
     }
 
     private void startPregnancyForm(Individual mother, boolean outcome) {
+        internalSelection = true;
         onIndividualSelected(mother);
+        internalSelection = false;
         if (outcome) {
             onPregnancyOutcome();
         } else {
@@ -1523,12 +1664,23 @@ public class UpdateActivity extends Activity implements ValueFragment.ValueListe
                                 pickPersonFor(hasSocialGroup ? noMembership : all, !hasSocialGroup);
                             }
                         })
-                .setNegativeButton(whenComplete != null ? R.string.check_finish_anyway : R.string.check_later,
-                        new DialogInterface.OnClickListener() {
-                            public void onClick(DialogInterface dialog, int which) {
-                                if (whenComplete != null) whenComplete.run();
-                            }
-                        });
+                ;
+        if (whenComplete != null) {
+            b.setNegativeButton(R.string.check_finish_anyway, new DialogInterface.OnClickListener() {
+                public void onClick(DialogInterface dialog, int which) {
+                    whenComplete.run();
+                }
+            });
+        } else if (hasSocialGroup) {
+            b.setNegativeButton(R.string.check_later, null);
+        } else {
+            // Every house with residents needs a social group before anything else is recorded.
+            b.setNegativeButton(R.string.finishVisitBtn_lbl, new DialogInterface.OnClickListener() {
+                public void onClick(DialogInterface dialog, int which) {
+                    onFinishVisit();
+                }
+            });
+        }
         b.show();
     }
 
@@ -1548,14 +1700,20 @@ public class UpdateActivity extends Activity implements ValueFragment.ValueListe
                 .setTitle(socialGroup ? R.string.check_pick_head : R.string.check_pick_member)
                 .setItems(labels, new DialogInterface.OnClickListener() {
                     public void onClick(DialogInterface dialog, int which) {
+                        internalSelection = true;
                         onIndividualSelected(people.get(which));
+                        internalSelection = false;
                         if (socialGroup) {
                             onHousehold();
                         } else {
                             onMembership();
                         }
                     }
-                }).setNegativeButton(R.string.cancel_lbl, null).show();
+                }).setNegativeButton(R.string.cancel_lbl, socialGroup ? new DialogInterface.OnClickListener() {
+                    public void onClick(DialogInterface dialog, int which) {
+                        checkHousehold(null); // the social group is still required
+                    }
+                } : null).setCancelable(!socialGroup).show();
     }
 
     private class CreateVisitTask extends AsyncTask<Void, Void, Void> {
@@ -2166,7 +2324,155 @@ public class UpdateActivity extends Activity implements ValueFragment.ValueListe
         }
     }
 
+    /**
+     * Opens the form in {@code filledForm}. For an event about one person, first
+     * looks for the same form already filled for that person on this tablet
+     * and asks whether to reopen it or fill a new one, so events are not
+     * recorded twice by mistake.
+     */
     public void loadForm(final int requestCode) {
+        if (filledForm != null && !correctionInProgress) {
+            List<String[]> earlier = findEarlierForms(filledForm);
+            if (!earlier.isEmpty()) {
+                askReopenOrNew(earlier, requestCode);
+                return;
+            }
+        }
+        loadNewForm(requestCode);
+    }
+
+    /** Forms that are not "an event about this person": never checked for duplicates. */
+    private static boolean isPersonEvent(String formName) {
+        if (formName == null) {
+            return false;
+        }
+        String f = formName.toUpperCase(java.util.Locale.US);
+        return !(f.startsWith(UpdateEvent.VISIT) || f.startsWith(UpdateEvent.LOCATION)
+                || f.startsWith(UpdateEvent.BASELINE) || f.endsWith("_CORRECTION"));
+    }
+
+    /** {row id, status, jrFormId, date, display name} of earlier forms of this kind for the same person. */
+    private List<String[]> findEarlierForms(FilledForm form) {
+        List<String[]> out = new ArrayList<String[]>();
+        if (!isPersonEvent(form.getFormName())) {
+            return out;
+        }
+        List<String> where = new ArrayList<String>();
+        List<String> args = new ArrayList<String>();
+        args.add(form.getFormName() + "%");
+        if (form.getIndividualExtId() != null && form.getIndividualExtId().length() > 0) {
+            where.add(org.openhds.mobile.forms.FormsDatabaseHelper.INSTANCE_XML + " LIKE ?");
+            args.add("%<individualId>" + form.getIndividualExtId() + "</individualId>%");
+        }
+        if (form.getMotherExtId() != null && form.getMotherExtId().length() > 0) {
+            where.add(org.openhds.mobile.forms.FormsDatabaseHelper.INSTANCE_XML + " LIKE ?");
+            args.add("%<motherId>" + form.getMotherExtId() + "</motherId>%");
+        }
+        if (where.isEmpty()) {
+            return out;
+        }
+        Cursor c = getContentResolver().query(InstanceProviderAPI.InstanceColumns.CONTENT_URI,
+                new String[] { InstanceProviderAPI.InstanceColumns._ID, InstanceProviderAPI.InstanceColumns.STATUS,
+                        InstanceProviderAPI.InstanceColumns.JR_FORM_ID,
+                        InstanceProviderAPI.InstanceColumns.LAST_STATUS_CHANGE_DATE,
+                        InstanceProviderAPI.InstanceColumns.DISPLAY_NAME },
+                InstanceProviderAPI.InstanceColumns.JR_FORM_ID + " LIKE ? AND ("
+                        + android.text.TextUtils.join(" OR ", where) + ") AND "
+                        + InstanceProviderAPI.InstanceColumns.DELETED_DATE + " IS NULL",
+                args.toArray(new String[args.size()]), InstanceProviderAPI.InstanceColumns._ID + " DESC");
+        if (c == null) {
+            return out;
+        }
+        try {
+            while (c.moveToNext()) {
+                out.add(new String[] { c.getString(0), c.getString(1), c.getString(2), c.getString(3),
+                        c.getString(4) });
+            }
+        } finally {
+            c.close();
+        }
+        return out;
+    }
+
+    private String statusLabel(String status) {
+        if (InstanceProviderAPI.STATUS_SUBMITTED.equals(status)) {
+            return getString(R.string.earlier_form_sent);
+        }
+        if (InstanceProviderAPI.STATUS_INCOMPLETE.equals(status)) {
+            return getString(R.string.earlier_form_draft);
+        }
+        return getString(R.string.earlier_form_finished);
+    }
+
+    private void askReopenOrNew(final List<String[]> earlier, final int requestCode) {
+        Individual who = locationVisit.getSelectedIndividual();
+        String person = who != null ? personLabel(who)
+                : filledForm.getIndividualExtId() != null ? filledForm.getIndividualExtId() : filledForm.getMotherExtId();
+        final List<CharSequence> items = new ArrayList<CharSequence>();
+        java.text.DateFormat df = java.text.DateFormat.getDateTimeInstance(java.text.DateFormat.MEDIUM,
+                java.text.DateFormat.SHORT);
+        for (String[] e : earlier) {
+            String when = "";
+            try {
+                when = df.format(new java.util.Date(Long.parseLong(e[3])));
+            } catch (RuntimeException ex) {
+                // no date stored
+            }
+            items.add(getString(R.string.earlier_form_item, statusLabel(e[1]), when));
+        }
+        items.add(getString(R.string.earlier_form_new));
+        new AlertDialog.Builder(this)
+                .setTitle(getString(R.string.earlier_form_title, person))
+                .setItems(items.toArray(new CharSequence[items.size()]), new DialogInterface.OnClickListener() {
+                    public void onClick(DialogInterface dialog, int which) {
+                        if (which == earlier.size()) {
+                            confirmNewForm(requestCode);
+                            return;
+                        }
+                        String[] e = earlier.get(which);
+                        if (InstanceProviderAPI.STATUS_SUBMITTED.equals(e[1])) {
+                            new AlertDialog.Builder(UpdateActivity.this).setMessage(R.string.earlier_form_already_sent)
+                                    .setPositiveButton(android.R.string.ok, null).show();
+                            return;
+                        }
+                        jrFormId = e[2];
+                        contentUri = android.content.ContentUris.withAppendedId(
+                                InstanceProviderAPI.InstanceColumns.CONTENT_URI, Long.parseLong(e[0]));
+                        startActivityForResult(org.openhds.mobile.forms.FormEntryActivity
+                                .editIntent(UpdateActivity.this, contentUri), requestCode);
+                    }
+                }).setNegativeButton(R.string.cancel_lbl, new DialogInterface.OnClickListener() {
+                    public void onClick(DialogInterface dialog, int which) {
+                        resetEventFlags();
+                    }
+                }).show();
+    }
+
+    /** A second form of the same kind for the same person is usually a mistake: ask once more. */
+    private void confirmNewForm(final int requestCode) {
+        new AlertDialog.Builder(this).setTitle(R.string.earlier_form_new_confirm_title)
+                .setMessage(R.string.earlier_form_new_confirm)
+                .setPositiveButton(R.string.earlier_form_new, new DialogInterface.OnClickListener() {
+                    public void onClick(DialogInterface dialog, int which) {
+                        loadNewForm(requestCode);
+                    }
+                }).setNegativeButton(R.string.cancel_lbl, new DialogInterface.OnClickListener() {
+                    public void onClick(DialogInterface dialog, int which) {
+                        resetEventFlags();
+                    }
+                }).show();
+    }
+
+    private void resetEventFlags() {
+        updatable = null;
+        deathCreation = false;
+        extInm = false;
+        outMigration = false;
+        membershipCreation = false;
+        hhCreation = false;
+    }
+
+    private void loadNewForm(final int requestCode) {
         new OdkGeneratedFormLoadTask(getBaseContext(), filledForm, new OdkFormLoadListener() {
             public void onOdkFormLoadSuccess(Uri contentUri) {
             	Cursor cursor = getCursorForFormsProvider(filledForm.getFormName());
@@ -2545,7 +2851,11 @@ public class UpdateActivity extends Activity implements ValueFragment.ValueListe
     public void onLocationSelected(Location location) {
         locationVisit.setLocation(location);
         stateMachine.transitionTo("Create Visit");
+        invalidateOptionsMenu();
     }
+
+    /** True while the app itself picks a person (household check, mother), not the data collector's tap. */
+    private boolean internalSelection;
 
     public void onIndividualSelected(Individual individual) {
         locationVisit.setSelectedIndividual(individual);
@@ -2554,6 +2864,37 @@ public class UpdateActivity extends Activity implements ValueFragment.ValueListe
         if(this.menuItemForm != null) {
         	this.menuItemForm.setVisible(true);
         }
+        invalidateOptionsMenu();
+        if (!internalSelection) {
+            offerMembershipIfMissing(individual);
+        }
+    }
+
+    /** A resident with no membership in this house's social group: offer to record it now. */
+    private void offerMembershipIfMissing(final Individual individual) {
+        if (locationVisit.getLocation() == null || locationVisit.getVisit() == null || individual == null) {
+            return;
+        }
+        Cursor sgc = getContentResolver().query(OpenHDS.SocialGroups.CONTENT_LOCATION_ID_URI_BASE.buildUpon()
+                .appendPath(locationVisit.getLocation().getExtId()).build(), null, null, null, null);
+        boolean houseHasGroup = sgc != null && sgc.getCount() > 0;
+        if (sgc != null) sgc.close();
+        if (!houseHasGroup) {
+            return;
+        }
+        Cursor c = Queries.getSocialGroupsByIndividualExtId(getContentResolver(), individual.getExtId());
+        boolean member = c != null && c.getCount() > 0;
+        if (c != null) c.close();
+        if (member) {
+            return;
+        }
+        new AlertDialog.Builder(this).setTitle(R.string.check_title)
+                .setMessage(getString(R.string.member_missing_msg, personLabel(individual)))
+                .setPositiveButton(R.string.check_add_membership, new DialogInterface.OnClickListener() {
+                    public void onClick(DialogInterface dialog, int which) {
+                        onMembership();
+                    }
+                }).setNegativeButton(R.string.check_later, null).show();
     }
 
     public Loader<Cursor> onCreateLoader(int id, Bundle args) {	

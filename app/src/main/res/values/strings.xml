@@ -599,4 +599,33 @@
         <item quantity="one">%d resident</item>
         <item quantity="other">%d residents</item>
     </plurals>
+    <string name="earlier_form_sent">sent</string>
+    <string name="earlier_form_draft">draft</string>
+    <string name="earlier_form_finished">finished, not sent yet</string>
+    <string name="earlier_form_item">Reopen the earlier form (%1$s, %2$s)</string>
+    <string name="earlier_form_new">Fill a new form</string>
+    <string name="earlier_form_title">This form was already filled for %s</string>
+    <string name="earlier_form_already_sent">This form was already sent to the server, so it can\'t be changed on the tablet. To fix the person\'s details use Correct data, or tell your supervisor.</string>
+    <string name="earlier_form_new_confirm_title">Fill another one?</string>
+    <string name="earlier_form_new_confirm">A form of this kind already exists for this person. Fill a new one only if this is really a second event (for example a new pregnancy). To fix a mistake, reopen the earlier form instead.</string>
+    <string name="correct_menu">Correct data</string>
+    <string name="correct_location">House: %1$s (%2$s)</string>
+    <string name="correct_social_group">Social group: %1$s (%2$s)</string>
+    <string name="correct_person">Person: %s</string>
+    <string name="correct_other_person">Another person in this house…</string>
+    <string name="correct_pick_person">Who needs a correction?</string>
+    <string name="correct_saved">Correction saved on the tablet. It will be sent with the other forms.</string>
+    <string name="member_missing_msg">%s is not a member of a social group in this house yet.</string>
+    <string name="list_social_group">Social group: %s</string>
+    <string name="list_no_social_group">No social group yet</string>
+    <plurals name="list_residents">
+        <item quantity="one">%d resident</item>
+        <item quantity="other">%d residents</item>
+    </plurals>
+    <string name="list_age">Age %d</string>
+    <string name="list_age_months">Age %d months</string>
+    <string name="list_male">Male</string>
+    <string name="list_female">Female</string>
+    <string name="list_member_of">Member of %s</string>
+    <string name="list_not_member">Not a member of a social group</string>
 </resources>

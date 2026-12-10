@@ -58,6 +58,11 @@ public class PregnancyOutcomeUpdate implements Updatable {
                 cv.put(OpenHDS.Individuals.COLUMN_RESIDENCE_END_TYPE, "NA");
                 cv.put(OpenHDS.Individuals.COLUMN_INDIVIDUAL_VISITED, "Yes");
                 
+    // A reopened form is applied again: replace the row instead of adding a second one.
+                resolver.delete(OpenHDS.Individuals.CONTENT_ID_URI_BASE, OpenHDS.Individuals.COLUMN_INDIVIDUAL_EXTID + "=?",
+                        new String[] { child.getExtId() });
+                resolver.delete(OpenHDS.IndividualGroups.CONTENT_ID_URI_BASE, OpenHDS.IndividualGroups.COLUMN_INDIVIDUALUUID + "=?",
+                        new String[] { child.getExtId() });
                 resolver.insert(OpenHDS.Individuals.CONTENT_ID_URI_BASE, cv);
                 
                 // now the membership

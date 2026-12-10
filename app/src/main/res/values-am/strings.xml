@@ -571,4 +571,33 @@
         <item quantity="one">%d ነዋሪ</item>
         <item quantity="other">%d ነዋሪዎች</item>
     </plurals>
+    <string name="earlier_form_sent">ተልኳል</string>
+    <string name="earlier_form_draft">ረቂቅ</string>
+    <string name="earlier_form_finished">ተጠናቋል፣ ገና አልተላከም</string>
+    <string name="earlier_form_item">የቀድሞውን ቅጽ እንደገና ክፈት (%1$s፣ %2$s)</string>
+    <string name="earlier_form_new">አዲስ ቅጽ ሙላ</string>
+    <string name="earlier_form_title">ይህ ቅጽ ለ%s አስቀድሞ ተሞልቷል</string>
+    <string name="earlier_form_already_sent">ይህ ቅጽ አስቀድሞ ወደ ሰርቨሩ ተልኳል፣ ስለዚህ በታብሌቱ ላይ ሊቀየር አይችልም። የግለሰቡን መረጃ ለማስተካከል መረጃ አርም ይጠቀሙ ወይም ለተቆጣጣሪዎ ይንገሩ።</string>
+    <string name="earlier_form_new_confirm_title">ሌላ ይሞላ?</string>
+    <string name="earlier_form_new_confirm">ለዚህ ሰው የዚህ ዓይነት ቅጽ አስቀድሞ አለ። አዲስ የሚሞሉት በእርግጥ ሁለተኛ ክስተት ከሆነ ብቻ ነው (ለምሳሌ አዲስ እርግዝና)። ስህተት ለማስተካከል የቀድሞውን ቅጽ እንደገና ይክፈቱ።</string>
+    <string name="correct_menu">መረጃ አርም</string>
+    <string name="correct_location">ቤት፦ %1$s (%2$s)</string>
+    <string name="correct_social_group">ቤተሰብ፦ %1$s (%2$s)</string>
+    <string name="correct_person">ግለሰብ፦ %s</string>
+    <string name="correct_other_person">በዚህ ቤት ያለ ሌላ ሰው…</string>
+    <string name="correct_pick_person">እርማት የሚያስፈልገው ማን ነው?</string>
+    <string name="correct_saved">እርማቱ በታብሌቱ ላይ ተቀምጧል። ከሌሎቹ ቅጾች ጋር ይላካል።</string>
+    <string name="member_missing_msg">%s በዚህ ቤት ውስጥ የአንድ ቤተሰብ አባል ገና አይደለም።</string>
+    <string name="list_social_group">ቤተሰብ፦ %s</string>
+    <string name="list_no_social_group">ገና ቤተሰብ የለም</string>
+    <plurals name="list_residents">
+        <item quantity="one">%d ነዋሪ</item>
+        <item quantity="other">%d ነዋሪዎች</item>
+    </plurals>
+    <string name="list_age">ዕድሜ %d</string>
+    <string name="list_age_months">ዕድሜ %d ወር</string>
+    <string name="list_male">ወንድ</string>
+    <string name="list_female">ሴት</string>
+    <string name="list_member_of">የ%s አባል</string>
+    <string name="list_not_member">የቤተሰብ አባል አይደለም</string>
 </resources>

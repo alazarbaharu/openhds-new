@@ -30,6 +30,10 @@ public class RelationshipUpdate implements Updatable {
             cv.put(OpenHDS.Relationships.COLUMN_RELATIONSHIP_INDIVIDUAL_A, rel.getIndividualA());
             cv.put(OpenHDS.Relationships.COLUMN_RELATIONSHIP_INDIVIDUAL_B, rel.getIndividualB());
             cv.put(OpenHDS.Relationships.COLUMN_RELATIONSHIP_STARTDATE, rel.getStartDate());
+            // A reopened form is applied again: replace the row instead of adding a second one.
+            resolver.delete(OpenHDS.Relationships.CONTENT_ID_URI_BASE, OpenHDS.Relationships.COLUMN_RELATIONSHIP_INDIVIDUAL_A
+                    + "=? AND " + OpenHDS.Relationships.COLUMN_RELATIONSHIP_INDIVIDUAL_B + "=?",
+                    new String[] { rel.getIndividualA(), rel.getIndividualB() });
             resolver.insert(OpenHDS.Relationships.CONTENT_ID_URI_BASE, cv);
             
             cv.clear();

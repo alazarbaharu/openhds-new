@@ -36,6 +36,9 @@ public class ExternalInMigrationUpdate implements Updatable {
             cv.put(OpenHDS.Individuals.COLUMN_INDIVIDUAL_VISITED, "Yes");
 
             
+            // A reopened form is applied again: replace the row instead of adding a second one.
+            resolver.delete(OpenHDS.Individuals.CONTENT_ID_URI_BASE, OpenHDS.Individuals.COLUMN_INDIVIDUAL_EXTID + "=?",
+                    new String[] { individual.getExtId() });
             resolver.insert(OpenHDS.Individuals.CONTENT_ID_URI_BASE, cv);
         } catch (FileNotFoundException e) {
             Log.e(ExternalInMigrationUpdate.class.getName(), "Could not read In Migration XML file");

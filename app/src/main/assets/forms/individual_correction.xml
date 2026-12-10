@@ -1,0 +1,216 @@
+<?xml version="1.0"?>
+<h:html xmlns="http://www.w3.org/2002/xforms" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:h="http://www.w3.org/1999/xhtml" xmlns:jr="http://openrosa.org/javarosa" xmlns:orx="http://openrosa.org/xforms" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+  <h:head>
+    <h:title>Individual correction</h:title>
+    <model>
+      <itext>
+        <translation lang="English" default="true()">
+          <text id="/individual_correction/openhds:label">
+            <value>Record being corrected</value>
+          </text>
+          <text id="/individual_correction/openhds/fieldWorkerId:label">
+            <value>Field worker ID</value>
+          </text>
+          <text id="/individual_correction/openhds/individualId:label">
+            <value>Individual ID</value>
+          </text>
+          <text id="/individual_correction/openhds/locationId:label">
+            <value>House ID</value>
+          </text>
+          <text id="/individual_correction/openhds/visitId:label">
+            <value>Visit ID</value>
+          </text>
+          <text id="/individual_correction/firstName:label">
+            <value>First name</value>
+          </text>
+          <text id="/individual_correction/middleName:label">
+            <value>Middle name</value>
+          </text>
+          <text id="/individual_correction/lastName:label">
+            <value>Last name</value>
+          </text>
+          <text id="/individual_correction/gender:label">
+            <value>Sex</value>
+          </text>
+          <text id="/individual_correction/gender/M:label">
+            <value>Male</value>
+          </text>
+          <text id="/individual_correction/gender/F:label">
+            <value>Female</value>
+          </text>
+          <text id="/individual_correction/dateOfBirth:label">
+            <value>Date of birth</value>
+          </text>
+          <text id="/individual_correction/motherId:label">
+            <value>Mother ID</value>
+          </text>
+          <text id="/individual_correction/motherId:hint">
+            <value>UNK if not known</value>
+          </text>
+          <text id="/individual_correction/fatherId:label">
+            <value>Father ID</value>
+          </text>
+          <text id="/individual_correction/fatherId:hint">
+            <value>UNK if not known</value>
+          </text>
+          <text id="/individual_correction/reason:label">
+            <value>Reason for the correction</value>
+          </text>
+          <text id="/individual_correction/reason:hint">
+            <value>What was wrong, and who confirmed the right value</value>
+          </text>
+        </translation>
+        <translation lang="Amharic">
+          <text id="/individual_correction/openhds:label">
+            <value>የሚታረመው መዝገብ</value>
+          </text>
+          <text id="/individual_correction/openhds/fieldWorkerId:label">
+            <value>የመረጃ ሰብሳቢ መለያ</value>
+          </text>
+          <text id="/individual_correction/openhds/individualId:label">
+            <value>የግለሰብ መለያ</value>
+          </text>
+          <text id="/individual_correction/openhds/locationId:label">
+            <value>የቤት መለያ</value>
+          </text>
+          <text id="/individual_correction/openhds/visitId:label">
+            <value>የጉብኝት መለያ</value>
+          </text>
+          <text id="/individual_correction/firstName:label">
+            <value>ስም</value>
+          </text>
+          <text id="/individual_correction/middleName:label">
+            <value>የአባት ስም</value>
+          </text>
+          <text id="/individual_correction/lastName:label">
+            <value>የአያት ስም</value>
+          </text>
+          <text id="/individual_correction/gender:label">
+            <value>ጾታ</value>
+          </text>
+          <text id="/individual_correction/gender/M:label">
+            <value>ወንድ</value>
+          </text>
+          <text id="/individual_correction/gender/F:label">
+            <value>ሴት</value>
+          </text>
+          <text id="/individual_correction/dateOfBirth:label">
+            <value>የትውልድ ቀን</value>
+          </text>
+          <text id="/individual_correction/motherId:label">
+            <value>የእናት መለያ</value>
+          </text>
+          <text id="/individual_correction/motherId:hint">
+            <value>ካልታወቀ UNK</value>
+          </text>
+          <text id="/individual_correction/fatherId:label">
+            <value>የአባት መለያ</value>
+          </text>
+          <text id="/individual_correction/fatherId:hint">
+            <value>ካልታወቀ UNK</value>
+          </text>
+          <text id="/individual_correction/reason:label">
+            <value>የእርማቱ ምክንያት</value>
+          </text>
+          <text id="/individual_correction/reason:hint">
+            <value>ምን ስህተት እንደነበረ እና ትክክለኛውን ማን እንዳረጋገጠ</value>
+          </text>
+        </translation>
+      </itext>
+      <instance>
+        <individual_correction id="individual_correction">
+          <start/>
+          <end/>
+          <deviceid/>
+          <openhds>
+            <fieldWorkerId/>
+            <individualId/>
+            <locationId/>
+            <visitId/>
+          </openhds>
+          <firstName/>
+          <middleName/>
+          <lastName/>
+          <gender/>
+          <dateOfBirth/>
+          <motherId/>
+          <fatherId/>
+          <reason/>
+          <processedByMirth/>
+          <meta>
+            <instanceID/>
+          </meta>
+        </individual_correction>
+      </instance>
+      <bind jr:preload="timestamp" jr:preloadParams="start" nodeset="/individual_correction/start" type="dateTime"/>
+      <bind jr:preload="timestamp" jr:preloadParams="end" nodeset="/individual_correction/end" readonly="true()" type="dateTime"/>
+      <bind jr:preload="property" jr:preloadParams="deviceid" nodeset="/individual_correction/deviceid" readonly="true()" type="string"/>
+      <bind nodeset="/individual_correction/openhds/fieldWorkerId" readonly="true()" required="true()" type="string"/>
+      <bind nodeset="/individual_correction/openhds/individualId" readonly="true()" required="true()" type="string"/>
+      <bind nodeset="/individual_correction/openhds/locationId" readonly="true()" type="string"/>
+      <bind nodeset="/individual_correction/openhds/visitId" readonly="true()" type="string"/>
+      <bind nodeset="/individual_correction/firstName" required="true()" type="string"/>
+      <bind nodeset="/individual_correction/middleName" type="string"/>
+      <bind nodeset="/individual_correction/lastName" required="true()" type="string"/>
+      <bind nodeset="/individual_correction/gender" required="true()" type="select1"/>
+      <bind constraint=". &lt;= today()" nodeset="/individual_correction/dateOfBirth" required="true()" type="date"/>
+      <bind nodeset="/individual_correction/motherId" type="string"/>
+      <bind nodeset="/individual_correction/fatherId" type="string"/>
+      <bind nodeset="/individual_correction/reason" required="true()" type="string"/>
+      <bind nodeset="/individual_correction/processedByMirth" readonly="true()" type="int"/>
+      <bind calculate="concat('uuid:', uuid())" nodeset="/individual_correction/meta/instanceID" readonly="true()" type="string"/>
+    </model>
+  </h:head>
+  <h:body>
+    <group appearance="field-list" ref="/individual_correction/openhds">
+      <label ref="jr:itext('/individual_correction/openhds:label')"/>
+      <input ref="/individual_correction/openhds/fieldWorkerId">
+        <label ref="jr:itext('/individual_correction/openhds/fieldWorkerId:label')"/>
+      </input>
+      <input ref="/individual_correction/openhds/individualId">
+        <label ref="jr:itext('/individual_correction/openhds/individualId:label')"/>
+      </input>
+      <input ref="/individual_correction/openhds/locationId">
+        <label ref="jr:itext('/individual_correction/openhds/locationId:label')"/>
+      </input>
+      <input ref="/individual_correction/openhds/visitId">
+        <label ref="jr:itext('/individual_correction/openhds/visitId:label')"/>
+      </input>
+    </group>
+    <input ref="/individual_correction/firstName">
+      <label ref="jr:itext('/individual_correction/firstName:label')"/>
+    </input>
+    <input ref="/individual_correction/middleName">
+      <label ref="jr:itext('/individual_correction/middleName:label')"/>
+    </input>
+    <input ref="/individual_correction/lastName">
+      <label ref="jr:itext('/individual_correction/lastName:label')"/>
+    </input>
+    <select1 ref="/individual_correction/gender">
+      <label ref="jr:itext('/individual_correction/gender:label')"/>
+      <item>
+        <label ref="jr:itext('/individual_correction/gender/M:label')"/>
+        <value>M</value>
+      </item>
+      <item>
+        <label ref="jr:itext('/individual_correction/gender/F:label')"/>
+        <value>F</value>
+      </item>
+    </select1>
+    <input ref="/individual_correction/dateOfBirth">
+      <label ref="jr:itext('/individual_correction/dateOfBirth:label')"/>
+    </input>
+    <input ref="/individual_correction/motherId">
+      <label ref="jr:itext('/individual_correction/motherId:label')"/>
+      <hint ref="jr:itext('/individual_correction/motherId:hint')"/>
+    </input>
+    <input ref="/individual_correction/fatherId">
+      <label ref="jr:itext('/individual_correction/fatherId:label')"/>
+      <hint ref="jr:itext('/individual_correction/fatherId:hint')"/>
+    </input>
+    <input ref="/individual_correction/reason">
+      <label ref="jr:itext('/individual_correction/reason:label')"/>
+      <hint ref="jr:itext('/individual_correction/reason:hint')"/>
+    </input>
+  </h:body>
+</h:html>
