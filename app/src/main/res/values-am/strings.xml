@@ -577,7 +577,6 @@
     <string name="earlier_form_item">የቀድሞውን ቅጽ እንደገና ክፈት (%1$s፣ %2$s)</string>
     <string name="earlier_form_new">አዲስ ቅጽ ሙላ</string>
     <string name="earlier_form_title">ይህ ቅጽ ለ%s አስቀድሞ ተሞልቷል</string>
-    <string name="earlier_form_already_sent">ይህ ቅጽ አስቀድሞ ወደ ሰርቨሩ ተልኳል፣ ስለዚህ በታብሌቱ ላይ ሊቀየር አይችልም። የግለሰቡን መረጃ ለማስተካከል መረጃ አርም ይጠቀሙ ወይም ለተቆጣጣሪዎ ይንገሩ።</string>
     <string name="earlier_form_new_confirm_title">ሌላ ይሞላ?</string>
     <string name="earlier_form_new_confirm">ለዚህ ሰው የዚህ ዓይነት ቅጽ አስቀድሞ አለ። አዲስ የሚሞሉት በእርግጥ ሁለተኛ ክስተት ከሆነ ብቻ ነው (ለምሳሌ አዲስ እርግዝና)። ስህተት ለማስተካከል የቀድሞውን ቅጽ እንደገና ይክፈቱ።</string>
     <string name="correct_menu">መረጃ አርም</string>

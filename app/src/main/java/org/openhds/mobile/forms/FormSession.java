@@ -355,6 +355,33 @@ public class FormSession {
 		return v == null || v.trim().length() == 0 ? null : v.trim();
 	}
 
+	/**
+	 * For a form that was already sent: gives it a new meta/instanceID and keeps the old one in
+	 * meta/deprecatedID, the OpenRosa way to send an edited submission (the server then knows it
+	 * replaces the earlier one instead of rejecting it as a duplicate).
+	 */
+	public void renewInstanceId(String sentId) {
+		TreeElement meta = formDef.getMainInstance().getRoot().getChild("meta", 0);
+		if (meta == null) {
+			return;
+		}
+		TreeElement id = meta.getChild("instanceID", 0);
+		if (id == null || (sentId == null && id.getValue() == null)) {
+			return;
+		}
+		String old = sentId != null ? sentId : id.getValue().uncast().getString();
+		if (old == null || old.trim().length() == 0) {
+			return;
+		}
+		TreeElement dep = meta.getChild("deprecatedID", 0);
+		if (dep == null) {
+			dep = new TreeElement("deprecatedID");
+			meta.addChild(dep);
+		}
+		dep.setValue(new org.javarosa.core.model.data.StringData(old.trim()));
+		id.setValue(new org.javarosa.core.model.data.StringData("uuid:" + java.util.UUID.randomUUID()));
+	}
+
 	public byte[] serialize() throws IOException {
 		return new XFormSerializingVisitor().serializeInstance(formDef.getMainInstance());
 	}

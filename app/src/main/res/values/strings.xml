@@ -605,7 +605,6 @@
     <string name="earlier_form_item">Reopen the earlier form (%1$s, %2$s)</string>
     <string name="earlier_form_new">Fill a new form</string>
     <string name="earlier_form_title">This form was already filled for %s</string>
-    <string name="earlier_form_already_sent">This form was already sent to the server, so it can\'t be changed on the tablet. To fix the person\'s details use Correct data, or tell your supervisor.</string>
     <string name="earlier_form_new_confirm_title">Fill another one?</string>
     <string name="earlier_form_new_confirm">A form of this kind already exists for this person. Fill a new one only if this is really a second event (for example a new pregnancy). To fix a mistake, reopen the earlier form instead.</string>
     <string name="correct_menu">Correct data</string>

@@ -1239,7 +1239,8 @@ public class UpdateActivity extends Activity implements ValueFragment.ValueListe
         Cursor c = getContentResolver().query(InstanceProviderAPI.InstanceColumns.CONTENT_URI,
                 new String[] { InstanceProviderAPI.InstanceColumns._ID, InstanceProviderAPI.InstanceColumns.STATUS,
                         InstanceProviderAPI.InstanceColumns.JR_FORM_ID },
-                org.openhds.mobile.forms.FormsDatabaseHelper.INSTANCE_XML + " LIKE ?",
+                org.openhds.mobile.forms.FormsDatabaseHelper.INSTANCE_XML + " LIKE ? AND "
+                        + InstanceProviderAPI.InstanceColumns.DELETED_DATE + " IS NULL",
                 new String[] { "%<visitId>" + visitExtId + "</visitId>%" },
                 InstanceProviderAPI.InstanceColumns._ID + " DESC");
         if (c == null) {
@@ -1254,8 +1255,7 @@ public class UpdateActivity extends Activity implements ValueFragment.ValueListe
 
     private void showReopenVisitDialog(final Visit existing) {
         final String[] instance = findVisitFormInstance(existing.getExtId());
-        final boolean canEdit = instance != null
-                && !InstanceProviderAPI.STATUS_SUBMITTED.equals(instance[1]);
+        final boolean canEdit = instance != null;
         List<CharSequence> options = new ArrayList<CharSequence>();
         options.add(getString(R.string.reopen_visit_continue));
         if (canEdit) {
@@ -2430,11 +2430,6 @@ public class UpdateActivity extends Activity implements ValueFragment.ValueListe
                             return;
                         }
                         String[] e = earlier.get(which);
-                        if (InstanceProviderAPI.STATUS_SUBMITTED.equals(e[1])) {
-                            new AlertDialog.Builder(UpdateActivity.this).setMessage(R.string.earlier_form_already_sent)
-                                    .setPositiveButton(android.R.string.ok, null).show();
-                            return;
-                        }
                         jrFormId = e[2];
                         contentUri = android.content.ContentUris.withAppendedId(
                                 InstanceProviderAPI.InstanceColumns.CONTENT_URI, Long.parseLong(e[0]));

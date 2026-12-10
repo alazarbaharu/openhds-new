@@ -69,6 +69,10 @@ public class FormEntryActivity extends Activity {
 	private Uri instanceUri;
 	private File instanceFile;
 	private FormSession session;
+	/** True when this form was already sent; its next save gets a new instanceID. */
+	private boolean wasSubmitted;
+	/** The instanceID the server already has for this form. */
+	private String sentInstanceId;
 
 	private TextView titleView;
 	private LinearLayout questionsView;
@@ -188,13 +192,15 @@ public class FormEntryActivity extends Activity {
 			try {
 				FormStorage.init(FormEntryActivity.this);
 				Cursor c = getContentResolver().query(instanceUri, new String[] { InstanceColumns.JR_FORM_ID,
-						InstanceColumns.INSTANCE_FILE_PATH, FormsDatabaseHelper.INSTANCE_XML }, null, null, null);
+						InstanceColumns.INSTANCE_FILE_PATH, FormsDatabaseHelper.INSTANCE_XML, InstanceColumns.STATUS },
+						null, null, null);
 				if (c == null || !c.moveToFirst()) {
 					return getString(R.string.form_instance_missing);
 				}
 				String jrFormId = c.getString(0);
 				instanceFile = new File(c.getString(1));
 				String savedXml = c.getString(2);
+				wasSubmitted = InstanceProviderAPI.STATUS_SUBMITTED.equals(c.getString(3));
 				c.close();
 
 				String formPath = findFormPath(jrFormId);
@@ -208,6 +214,11 @@ public class FormEntryActivity extends Activity {
 					in.close();
 				} else if (savedXml != null) {
 					data = savedXml.getBytes("UTF-8");
+				}
+				if (wasSubmitted && data != null) {
+					java.util.regex.Matcher m = java.util.regex.Pattern
+							.compile("<instanceID>\\s*([^<\\s]+)\\s*</instanceID>").matcher(new String(data, "UTF-8"));
+					sentInstanceId = m.find() ? m.group(1) : null;
 				}
 				// The first time a form is opened, run its preloads (start time, device ID).
 				boolean isNew = savedXml == null;
@@ -616,6 +627,10 @@ public class FormEntryActivity extends Activity {
 	/** Writes the answers to the instance file and SQLite. */
 	private boolean save(boolean complete) {
 		try {
+			if (wasSubmitted) {
+				session.renewInstanceId(sentInstanceId);
+				wasSubmitted = false;
+			}
 			byte[] xml = session.serialize();
 			instanceFile.getParentFile().mkdirs();
 			FileOutputStream out = new FileOutputStream(instanceFile);
