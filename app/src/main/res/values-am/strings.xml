@@ -268,6 +268,7 @@
     <string name="sync_task_socialgroups"> ማህበራዊ ቡድኖች።</string>
     <string name="sync_task_visits"> ጉብኝቶች።</string>
     <string name="sync_task_settings"> ቅንብሮች።</string>
+    <string name="sync_task_events"> ፍልሰት፣ ሞት እና እርግዝና።</string>
     <string name="sync_task_saved"> ተቀምጧል </string>
     <string name="sync_task_items"> ንጥሎች</string>
     <string name="sync_task_extraforms"> ተጨማሪ ቅፆች።</string>

@@ -40,7 +40,7 @@ public class OpenHDSProvider extends ContentProvider {
     private static final String DATABASE_SHARED_PREF = "openhds-provider";
     
     private static final String DATABASE_NAME = "openhds.db";
-    private static final int DATABASE_VERSION = 12;
+    private static final int DATABASE_VERSION = 13;
 
     private static HashMap<String, String> individualsProjectionMap;
     private static HashMap<String, String> locationsProjectionMap;
@@ -82,6 +82,7 @@ public class OpenHDSProvider extends ContentProvider {
     private static final int INDIVIDUALGROUP_ID = 18;
     private static final int FORMS = 22;
     private static final int SETTINGS = 25;
+    private static final int EVENTS = 40;
 
     private static final UriMatcher sUriMatcher;
 
@@ -122,6 +123,7 @@ public class OpenHDSProvider extends ContentProvider {
         sUriMatcher.addURI(OpenHDS.AUTHORITY, "individualgroups/#", INDIVIDUALGROUP_ID);
         sUriMatcher.addURI(OpenHDS.AUTHORITY, "forms/", FORMS);
         sUriMatcher.addURI(OpenHDS.AUTHORITY, "settings", SETTINGS);
+        sUriMatcher.addURI(OpenHDS.AUTHORITY, "events", EVENTS);
 
 
         individualsProjectionMap = new HashMap<String, String>();
@@ -412,7 +414,20 @@ public class OpenHDSProvider extends ContentProvider {
                     + " INTEGER PRIMARY KEY," + OpenHDS.Settings.COLUMN_SETTINGS_NAME + " TEXT NOT NULL,"
                     + OpenHDS.Settings.COLUMN_SETTINGS_VALUE + " TEXT NOT NULL);" 
                     + " CREATE UNIQUE INDEX IDX_SETTINGS_NAME ON " +  OpenHDS.Settings.TABLE_NAME
-                    + "(" +  OpenHDS.Settings.COLUMN_SETTINGS_NAME + ")");            
+                    + "(" +  OpenHDS.Settings.COLUMN_SETTINGS_NAME + ")");
+
+            createEventsTable(db);
+        }
+
+        private void createEventsTable(SQLiteDatabase db) {
+            db.execSQL("CREATE TABLE IF NOT EXISTS " + OpenHDS.Events.TABLE_NAME + " (" + OpenHDS.Events._ID + " INTEGER PRIMARY KEY,"
+                    + OpenHDS.Events.COLUMN_TYPE + " TEXT NOT NULL," + OpenHDS.Events.COLUMN_UUID + " TEXT,"
+                    + OpenHDS.Events.COLUMN_INDIVIDUAL + " TEXT," + OpenHDS.Events.COLUMN_OTHER_INDIVIDUAL + " TEXT,"
+                    + OpenHDS.Events.COLUMN_LOCATION + " TEXT," + OpenHDS.Events.COLUMN_VISIT + " TEXT,"
+                    + OpenHDS.Events.COLUMN_DATE + " TEXT," + OpenHDS.Events.COLUMN_DATE2 + " TEXT,"
+                    + OpenHDS.Events.COLUMN_DETAIL + " TEXT," + OpenHDS.Events.COLUMN_DETAIL2 + " TEXT," + OpenHDS.Events.COLUMN_PARENT + " TEXT)");
+            db.execSQL("CREATE INDEX IF NOT EXISTS IDX_EVENTS_INDIVIDUAL ON " + OpenHDS.Events.TABLE_NAME
+                    + "(" + OpenHDS.Events.COLUMN_INDIVIDUAL + "," + OpenHDS.Events.COLUMN_TYPE + ")");
         }
 
         @Override
@@ -431,6 +446,7 @@ public class OpenHDSProvider extends ContentProvider {
             db.execSQL("DROP TABLE IF EXISTS " + OpenHDS.Locations.TABLE_NAME);
             db.execSQL("DROP TABLE IF EXISTS " + OpenHDS.Forms.TABLE_NAME);
             db.execSQL("DROP TABLE IF EXISTS " + OpenHDS.Settings.TABLE_NAME);
+            db.execSQL("DROP TABLE IF EXISTS " + OpenHDS.Events.TABLE_NAME);
             onCreate(db);
         }
     }
@@ -622,6 +638,9 @@ public class OpenHDSProvider extends ContentProvider {
         case SETTINGS:
             qb.setTables(OpenHDS.Settings.TABLE_NAME);
             qb.setProjectionMap(settingsProjectionMap);
+            break;
+        case EVENTS:
+            qb.setTables(OpenHDS.Events.TABLE_NAME);
             break;            
         default:
             throw new IllegalArgumentException("Unknown URI " + uri);
@@ -733,7 +752,9 @@ public class OpenHDSProvider extends ContentProvider {
         case FORMS:
             return OpenHDS.Forms.CONTENT_ITEM_TYPE;
         case SETTINGS:
-            return OpenHDS.Settings.CONTENT_ITEM_TYPE;            
+            return OpenHDS.Settings.CONTENT_ITEM_TYPE;
+        case EVENTS:
+            return OpenHDS.Events.CONTENT_TYPE;            
         default:
             throw new IllegalArgumentException("Unknown URI " + uri);
         }
@@ -792,6 +813,10 @@ public class OpenHDSProvider extends ContentProvider {
         case SETTINGS:
             table = OpenHDS.Settings.TABLE_NAME;
             contentUriBase = OpenHDS.Settings.CONTENT_ID_URI_BASE;
+            break;
+        case EVENTS:
+            table = OpenHDS.Events.TABLE_NAME;
+            contentUriBase = OpenHDS.Events.CONTENT_ID_URI_BASE;
             break;            
         default:
             throw new IllegalArgumentException("Unknown URI " + uri);
@@ -897,6 +922,9 @@ public class OpenHDSProvider extends ContentProvider {
             break;
         case SETTINGS:
             count = db.delete(OpenHDS.Settings.TABLE_NAME, where, whereArgs);
+            break;
+        case EVENTS:
+            count = db.delete(OpenHDS.Events.TABLE_NAME, where, whereArgs);
             break;            
         default:
             throw new IllegalArgumentException("Unknown URI " + uri);
@@ -1065,6 +1093,10 @@ public class OpenHDSProvider extends ContentProvider {
         case SETTINGS:
             table = OpenHDS.Settings.TABLE_NAME;
             contentUriBase = OpenHDS.Settings.CONTENT_ID_URI_BASE;
+            break;
+        case EVENTS:
+            table = OpenHDS.Events.TABLE_NAME;
+            contentUriBase = OpenHDS.Events.CONTENT_ID_URI_BASE;
             break;            
         default:
             throw new IllegalArgumentException("Unknown URI " + uri);

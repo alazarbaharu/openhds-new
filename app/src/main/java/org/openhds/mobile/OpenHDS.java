@@ -275,6 +275,50 @@ public class OpenHDS {
         public static final String COLUMN_FORM_GENDER = "gender";
     }
     
+    /**
+     * Demographic events downloaded from the server (in/out migrations, deaths,
+     * pregnancy observations, pregnancy outcomes and their children), used to
+     * validate data collection. One row per event; COLUMN_TYPE says which kind.
+     */
+    public static final class Events implements BaseColumns {
+        public static final String TABLE_NAME = "events";
+        private static final String SCHEME = "content://";
+
+        public static final int ID_PATH_POSITION = 1;
+
+        public static final Uri CONTENT_URI = Uri.parse(SCHEME + AUTHORITY + "/events");
+        public static final Uri CONTENT_ID_URI_BASE = Uri.parse(SCHEME + AUTHORITY + "/events/");
+
+        public static final String CONTENT_TYPE = "vnd.android.cursor.dir/vnd.openhds.events";
+        public static final String CONTENT_ITEM_TYPE = "vnd.android.cursor.item/vnd.openhds.events";
+
+        public static final String TYPE_INMIGRATION = "inmigration";
+        public static final String TYPE_OUTMIGRATION = "outmigration";
+        public static final String TYPE_DEATH = "death";
+        public static final String TYPE_PREGNANCY_OBSERVATION = "pregnancyobservation";
+        public static final String TYPE_PREGNANCY_OUTCOME = "pregnancyoutcome";
+        /** A child of a pregnancy outcome; COLUMN_PARENT holds the outcome uuid. */
+        public static final String TYPE_OUTCOME_CHILD = "outcome";
+
+        public static final String COLUMN_TYPE = "type";
+        public static final String COLUMN_UUID = "uuid";
+        /** individual extId; the mother for pregnancy events, the child for outcome children */
+        public static final String COLUMN_INDIVIDUAL = "individual";
+        /** father extId for pregnancy outcomes */
+        public static final String COLUMN_OTHER_INDIVIDUAL = "otherIndividual";
+        public static final String COLUMN_LOCATION = "location";
+        public static final String COLUMN_VISIT = "visit";
+        /** yyyy-MM-dd: recorded date, death date or outcome date */
+        public static final String COLUMN_DATE = "date";
+        /** expected delivery date for observations */
+        public static final String COLUMN_DATE2 = "date2";
+        /** migration type, destination, death place, outcome type (LBR, SBR...) */
+        public static final String COLUMN_DETAIL = "detail";
+        /** origin or reason of a migration, age at death, live births of an outcome */
+        public static final String COLUMN_DETAIL2 = "detail2";
+        public static final String COLUMN_PARENT = "parent";
+    }
+
     public static final class Settings implements BaseColumns {
         public static final String TABLE_NAME = "settings";
         private static final String SCHEME = "content://";
