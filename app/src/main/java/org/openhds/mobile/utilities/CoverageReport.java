@@ -62,127 +62,220 @@ public class CoverageReport {
 	public int visitsInRound;
 	public String villageLevel, kebeleLevel;
 
-	private static class Item {
-		String name, parent, level;
+	/** One hierarchy item (region, kebele, village...) with its children. */
+	public static class Node {
+		public String extId, name, level, parent;
+		public final List<Node> children = new ArrayList<Node>();
+
+		public boolean isLeaf() {
+			return children.isEmpty();
+		}
+
+		@Override
+		public String toString() {
+			return name == null ? String.valueOf(extId) : name;
+		}
 	}
 
-	public static CoverageReport build(ContentResolver r, Round round) {
-		CoverageReport rep = new CoverageReport();
-		rep.round = round;
-		String roundNumber = round == null ? null : round.getRoundNumber();
+	/** The location hierarchy on this tablet. Small, so it is read whole. */
+	public static class Hierarchy {
+		public final Map<String, Node> byId = new HashMap<String, Node>();
+		public final List<Node> roots = new ArrayList<Node>();
+	}
 
-		Map<String, Item> items = new HashMap<String, Item>();
+	public static Hierarchy loadHierarchy(ContentResolver r) {
+		Hierarchy h = new Hierarchy();
 		Cursor c = r.query(OpenHDS.HierarchyItems.CONTENT_ID_URI_BASE, null, null, null, null);
 		if (c != null) {
 			try {
 				while (c.moveToNext()) {
-					Item it = new Item();
-					it.name = str(c, OpenHDS.HierarchyItems.COLUMN_HIERARCHY_NAME);
-					it.parent = str(c, OpenHDS.HierarchyItems.COLUMN_HIERARCHY_PARENT);
-					it.level = str(c, OpenHDS.HierarchyItems.COLUMN_HIERARCHY_LEVEL);
-					items.put(str(c, OpenHDS.HierarchyItems.COLUMN_HIERARCHY_EXTID), it);
-				}
-			} finally {
-				c.close();
-			}
-		}
-
-		// Residents per house: people whose residency has not ended.
-		Map<String, Integer> residents = new HashMap<String, Integer>();
-		c = r.query(OpenHDS.Individuals.CONTENT_ID_URI_BASE, new String[] {
-				OpenHDS.Individuals.COLUMN_INDIVIDUAL_RESIDENCE, OpenHDS.Individuals.COLUMN_RESIDENCE_END_TYPE }, null,
-				null, null);
-		if (c != null) {
-			try {
-				while (c.moveToNext()) {
-					String loc = c.getString(0);
-					String end = c.getString(1);
-					if (loc == null || !(end == null || end.length() == 0 || "NA".equals(end))) {
-						continue;
-					}
-					Integer n = residents.get(loc);
-					residents.put(loc, n == null ? 1 : n + 1);
-				}
-			} finally {
-				c.close();
-			}
-		}
-
-		Set<String> visited = new HashSet<String>();
-		c = r.query(OpenHDS.Visits.CONTENT_ID_URI_BASE, new String[] { OpenHDS.Visits.COLUMN_VISIT_LOCATION,
-				OpenHDS.Visits.COLUMN_VISIT_ROUND }, null, null, null);
-		if (c != null) {
-			try {
-				while (c.moveToNext()) {
-					if (roundNumber == null || roundNumber.equals(c.getString(1))) {
-						visited.add(c.getString(0));
-						rep.visitsInRound++;
+					Node n = new Node();
+					n.extId = str(c, OpenHDS.HierarchyItems.COLUMN_HIERARCHY_EXTID);
+					n.name = str(c, OpenHDS.HierarchyItems.COLUMN_HIERARCHY_NAME);
+					n.parent = str(c, OpenHDS.HierarchyItems.COLUMN_HIERARCHY_PARENT);
+					n.level = str(c, OpenHDS.HierarchyItems.COLUMN_HIERARCHY_LEVEL);
+					if (n.extId != null) {
+						h.byId.put(n.extId, n);
 					}
 				}
 			} finally {
 				c.close();
 			}
 		}
+		for (Node n : h.byId.values()) {
+			Node p = n.parent == null || n.parent.equals(n.extId) ? null : h.byId.get(n.parent);
+			if (p == null) {
+				h.roots.add(n);
+			} else {
+				p.children.add(n);
+			}
+		}
+		Comparator<Node> byName = new Comparator<Node>() {
+			public int compare(Node a, Node b) {
+				return a.toString().compareToIgnoreCase(b.toString());
+			}
+		};
+		Collections.sort(h.roots, byName);
+		for (Node n : h.byId.values()) {
+			Collections.sort(n.children, byName);
+		}
+		return h;
+	}
 
-		Map<String, Area> villages = new LinkedHashMap<String, Area>();
-		Map<String, Area> kebeles = new LinkedHashMap<String, Area>();
-		c = r.query(OpenHDS.Locations.CONTENT_ID_URI_BASE, null, null, null, null);
-		if (c != null) {
+	private static void leaves(Node n, List<Node> out) {
+		if (n.isLeaf()) {
+			out.add(n);
+		} else {
+			for (Node c : n.children) {
+				leaves(c, out);
+			}
+		}
+	}
+
+	/** SQLite allows at most 999 arguments; stay well below that. */
+	private static final int CHUNK = 400;
+
+	private static String in(String column, int n) {
+		StringBuilder b = new StringBuilder(column).append(" IN (");
+		for (int i = 0; i < n; i++) {
+			b.append(i == 0 ? "?" : ",?");
+		}
+		return b.append(')').toString();
+	}
+
+	/**
+	 * Coverage for the villages under {@code scope} only (the village itself
+	 * when it is one), so only the houses, residents and visits of those
+	 * villages are read from the database.
+	 */
+	public static CoverageReport build(ContentResolver r, Round round, Hierarchy hierarchy, Node scope) {
+		CoverageReport rep = new CoverageReport();
+		rep.round = round;
+		String roundNumber = round == null ? null : round.getRoundNumber();
+
+		List<Node> villageNodes = new ArrayList<Node>();
+		leaves(scope, villageNodes);
+		List<String> villageIds = new ArrayList<String>();
+		for (Node v : villageNodes) {
+			villageIds.add(v.extId);
+		}
+
+		// Houses in those villages.
+		List<House> houses = new ArrayList<House>();
+		Map<String, String> houseVillage = new HashMap<String, String>();
+		for (int i = 0; i < villageIds.size(); i += CHUNK) {
+			List<String> part = villageIds.subList(i, Math.min(villageIds.size(), i + CHUNK));
+			Cursor c = r.query(OpenHDS.Locations.CONTENT_ID_URI_BASE, new String[] {
+					OpenHDS.Locations.COLUMN_LOCATION_EXTID, OpenHDS.Locations.COLUMN_LOCATION_NAME,
+					OpenHDS.Locations.COLUMN_LOCATION_HIERARCHY, OpenHDS.Locations.COLUMN_LOCATION_LATITUDE,
+					OpenHDS.Locations.COLUMN_LOCATION_LONGITUDE }, in(OpenHDS.Locations.COLUMN_LOCATION_HIERARCHY,
+					part.size()), part.toArray(new String[0]), null);
+			if (c == null) {
+				continue;
+			}
 			try {
 				while (c.moveToNext()) {
 					House h = new House();
-					h.extId = str(c, OpenHDS.Locations.COLUMN_LOCATION_EXTID);
-					h.name = str(c, OpenHDS.Locations.COLUMN_LOCATION_NAME);
-					String villageId = str(c, OpenHDS.Locations.COLUMN_LOCATION_HIERARCHY);
-					h.lat = num(str(c, OpenHDS.Locations.COLUMN_LOCATION_LATITUDE));
-					h.lon = num(str(c, OpenHDS.Locations.COLUMN_LOCATION_LONGITUDE));
-					Integer n = residents.get(h.extId);
-					h.residents = n == null ? 0 : n;
-					h.visited = visited.contains(h.extId);
-
-					Area village = villages.get(villageId);
-					if (village == null) {
-						village = area(villageId, items.get(villageId));
-						villages.put(villageId, village);
-						Item vi = items.get(villageId);
-						String kebeleId = vi == null ? null : vi.parent;
-						Area kebele = kebeles.get(kebeleId);
-						if (kebele == null) {
-							kebele = area(kebeleId, kebeleId == null ? null : items.get(kebeleId));
-							kebeles.put(kebeleId, kebele);
-						}
-						kebele.children.add(village);
-						if (rep.villageLevel == null && vi != null) {
-							rep.villageLevel = vi.level;
-						}
-						if (rep.kebeleLevel == null && kebele.level != null) {
-							rep.kebeleLevel = kebele.level;
-						}
-					}
-					h.village = village.name;
-					if (h.residents == 0) {
-						village.empty++;
-						continue;
-					}
-					village.withResidents++;
-					if (h.visited) {
-						village.visited++;
-					} else {
-						rep.notVisited.add(h);
-					}
+					h.extId = c.getString(0);
+					h.name = c.getString(1);
+					houseVillage.put(h.extId, c.getString(2));
+					h.lat = num(c.getString(3));
+					h.lon = num(c.getString(4));
+					houses.add(h);
 				}
 			} finally {
 				c.close();
 			}
 		}
+		List<String> houseIds = new ArrayList<String>(houseVillage.keySet());
 
-		Comparator<Area> byName = new Comparator<Area>() {
-			public int compare(Area a, Area b) {
-				return String.valueOf(a.name).compareToIgnoreCase(String.valueOf(b.name));
+		// Residents per house: people whose residency has not ended.
+		Map<String, Integer> residents = new HashMap<String, Integer>();
+		Set<String> visited = new HashSet<String>();
+		for (int i = 0; i < houseIds.size(); i += CHUNK) {
+			String[] part = houseIds.subList(i, Math.min(houseIds.size(), i + CHUNK)).toArray(new String[0]);
+			Cursor c = r.query(OpenHDS.Individuals.CONTENT_ID_URI_BASE, new String[] {
+					OpenHDS.Individuals.COLUMN_INDIVIDUAL_RESIDENCE, OpenHDS.Individuals.COLUMN_RESIDENCE_END_TYPE },
+					in(OpenHDS.Individuals.COLUMN_INDIVIDUAL_RESIDENCE, part.length), part, null);
+			if (c != null) {
+				try {
+					while (c.moveToNext()) {
+						String loc = c.getString(0);
+						String end = c.getString(1);
+						if (loc == null || !(end == null || end.length() == 0 || "NA".equals(end))) {
+							continue;
+						}
+						Integer n = residents.get(loc);
+						residents.put(loc, n == null ? 1 : n + 1);
+					}
+				} finally {
+					c.close();
+				}
 			}
-		};
+			c = r.query(OpenHDS.Visits.CONTENT_ID_URI_BASE, new String[] { OpenHDS.Visits.COLUMN_VISIT_LOCATION,
+					OpenHDS.Visits.COLUMN_VISIT_ROUND }, in(OpenHDS.Visits.COLUMN_VISIT_LOCATION, part.length), part,
+					null);
+			if (c != null) {
+				try {
+					while (c.moveToNext()) {
+						if (roundNumber == null || roundNumber.equals(c.getString(1))) {
+							visited.add(c.getString(0));
+							rep.visitsInRound++;
+						}
+					}
+				} finally {
+					c.close();
+				}
+			}
+		}
+
+		// Group villages under their parent (kebele), in hierarchy order.
+		Map<String, Area> villages = new LinkedHashMap<String, Area>();
+		Map<String, Area> kebeles = new LinkedHashMap<String, Area>();
+		for (Node v : villageNodes) {
+			Area village = area(v);
+			villages.put(v.extId, village);
+			Node k = v.parent == null ? null : hierarchy.byId.get(v.parent);
+			String kid = k == null ? null : k.extId;
+			Area kebele = kebeles.get(kid);
+			if (kebele == null) {
+				kebele = k == null ? new Area() : area(k);
+				if (k == null) {
+					kebele.name = "?";
+				}
+				kebeles.put(kid, kebele);
+			}
+			kebele.children.add(village);
+			if (rep.villageLevel == null) {
+				rep.villageLevel = v.level;
+			}
+			if (rep.kebeleLevel == null && k != null) {
+				rep.kebeleLevel = k.level;
+			}
+		}
+
+		for (House h : houses) {
+			Area village = villages.get(houseVillage.get(h.extId));
+			Integer n = residents.get(h.extId);
+			h.residents = n == null ? 0 : n;
+			h.visited = visited.contains(h.extId);
+			h.village = village == null ? null : village.name;
+			if (village == null) {
+				continue;
+			}
+			if (h.residents == 0) {
+				village.empty++;
+				continue;
+			}
+			village.withResidents++;
+			if (h.visited) {
+				village.visited++;
+			} else {
+				rep.notVisited.add(h);
+			}
+		}
+
 		for (Area k : kebeles.values()) {
-			Collections.sort(k.children, byName);
 			for (Area v : k.children) {
 				k.withResidents += v.withResidents;
 				k.visited += v.visited;
@@ -193,7 +286,6 @@ public class CoverageReport {
 			rep.total.empty += k.empty;
 			rep.kebeles.add(k);
 		}
-		Collections.sort(rep.kebeles, byName);
 		Collections.sort(rep.notVisited, new Comparator<House>() {
 			public int compare(House a, House b) {
 				int v = String.valueOf(a.village).compareToIgnoreCase(String.valueOf(b.village));
@@ -264,11 +356,11 @@ public class CoverageReport {
 		});
 	}
 
-	private static Area area(String id, Item it) {
+	private static Area area(Node n) {
 		Area a = new Area();
-		a.extId = id;
-		a.name = it == null ? (id == null ? "?" : id) : it.name;
-		a.level = it == null ? null : it.level;
+		a.extId = n.extId;
+		a.name = n.toString();
+		a.level = n.level;
 		return a;
 	}
 

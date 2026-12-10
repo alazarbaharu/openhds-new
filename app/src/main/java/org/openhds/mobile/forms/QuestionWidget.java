@@ -21,8 +21,6 @@ import org.javarosa.core.model.data.helper.Selection;
 import org.javarosa.form.api.FormEntryPrompt;
 import org.openhds.mobile.R;
 
-import android.app.DatePickerDialog;
-import android.app.TimePickerDialog;
 import android.content.Context;
 import android.graphics.Color;
 import android.graphics.Typeface;
@@ -253,39 +251,78 @@ public abstract class QuestionWidget extends LinearLayout {
 			if (value == null) {
 				button.setText(R.string.form_choose_date);
 			} else {
-				DateFormat f = withTime ? DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT)
-						: DateFormat.getDateInstance(DateFormat.MEDIUM);
-				button.setText(f.format(value));
+				button.setText(format(value));
 			}
 		}
 
+		/**
+		 * Shows a date (and time) picker in a plain dialog. The calendar style of
+		 * DatePickerDialog needs an extra tap on OK that some tablets hide or that
+		 * users miss, so the date was not kept; spinners show the chosen date at
+		 * once and the dialog keeps its OK button on screen.
+		 */
 		private void pickDate() {
 			final Calendar cal = Calendar.getInstance();
 			if (value != null) {
 				cal.setTime(value);
 			}
-			new DatePickerDialog(getContext(), new DatePickerDialog.OnDateSetListener() {
-				public void onDateSet(DatePicker view, int y, int m, int d) {
-					cal.set(y, m, d, withTime ? cal.get(Calendar.HOUR_OF_DAY) : 12, withTime ? cal.get(Calendar.MINUTE) : 0, 0);
-					cal.set(Calendar.MILLISECOND, 0);
-					value = cal.getTime();
-					refresh();
-					if (withTime) {
-						pickTime(cal);
-					}
+			View v = View.inflate(getContext(), R.layout.form_date_picker, null);
+			final DatePicker dp = (DatePicker) v.findViewById(R.id.date_picker);
+			final TimePicker tp = (TimePicker) v.findViewById(R.id.time_picker);
+			final TextView preview = (TextView) v.findViewById(R.id.date_preview);
+			final Runnable update = new Runnable() {
+				public void run() {
+					preview.setText(format(read(dp, tp)));
 				}
-			}, cal.get(Calendar.YEAR), cal.get(Calendar.MONTH), cal.get(Calendar.DAY_OF_MONTH)).show();
+			};
+			dp.init(cal.get(Calendar.YEAR), cal.get(Calendar.MONTH), cal.get(Calendar.DAY_OF_MONTH),
+					new DatePicker.OnDateChangedListener() {
+						public void onDateChanged(DatePicker view, int y, int m, int d) {
+							update.run();
+						}
+					});
+			if (withTime) {
+				tp.setVisibility(VISIBLE);
+				tp.setIs24HourView(true);
+				tp.setCurrentHour(cal.get(Calendar.HOUR_OF_DAY));
+				tp.setCurrentMinute(cal.get(Calendar.MINUTE));
+				tp.setOnTimeChangedListener(new TimePicker.OnTimeChangedListener() {
+					public void onTimeChanged(TimePicker view, int h, int m) {
+						update.run();
+					}
+				});
+			}
+			update.run();
+			new android.app.AlertDialog.Builder(getContext())
+					.setTitle(R.string.form_choose_date)
+					.setView(v)
+					.setPositiveButton(android.R.string.ok, new android.content.DialogInterface.OnClickListener() {
+						public void onClick(android.content.DialogInterface d, int which) {
+							dp.clearFocus(); // commits a value typed into a spinner
+							tp.clearFocus();
+							value = read(dp, tp);
+							refresh();
+						}
+					})
+					.setNegativeButton(android.R.string.cancel, null)
+					.show();
 		}
 
-		private void pickTime(final Calendar cal) {
-			new TimePickerDialog(getContext(), new TimePickerDialog.OnTimeSetListener() {
-				public void onTimeSet(TimePicker view, int h, int min) {
-					cal.set(Calendar.HOUR_OF_DAY, h);
-					cal.set(Calendar.MINUTE, min);
-					value = cal.getTime();
-					refresh();
-				}
-			}, cal.get(Calendar.HOUR_OF_DAY), cal.get(Calendar.MINUTE), true).show();
+		private Date read(DatePicker dp, TimePicker tp) {
+			Calendar c = Calendar.getInstance();
+			c.clear();
+			if (withTime) {
+				c.set(dp.getYear(), dp.getMonth(), dp.getDayOfMonth(), tp.getCurrentHour(), tp.getCurrentMinute(), 0);
+			} else {
+				c.set(dp.getYear(), dp.getMonth(), dp.getDayOfMonth(), 12, 0, 0);
+			}
+			return c.getTime();
+		}
+
+		private String format(Date d) {
+			DateFormat f = withTime ? DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT)
+					: DateFormat.getDateInstance(DateFormat.MEDIUM);
+			return f.format(d);
 		}
 
 		@Override

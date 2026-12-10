@@ -509,6 +509,10 @@
     <string name="time_check_message">የታብሌቱ ቀንና ሰዓት %1$s ነው፤ ይህ በታብሌቱ ላይ ካሉት ዙሮች ሁሉ ውጭ ነው። ትክክለኛውን ቀንና ሰዓት ያስተካክሉ (ከተቻለ ራስ-ሰር ቀንና ሰዓትን ያብሩ)፣ ከዚያ እንደገና ይግቡ።\n\nዙሮች፡</string>
     <string name="time_check_round_line">ዙር %1$s፡ ከ%2$s እስከ %3$s</string>
     <string name="time_check_open_settings">የቀን ቅንብሮችን ክፈት</string>
+    <string name="dashboard_area">አካባቢ</string>
+    <string name="dashboard_choose_level">%1$s ምረጥ…</string>
+    <string name="dashboard_all_in">በ%1$s ያሉ ሁሉም (%2$d)</string>
+    <string name="dashboard_choose_area_hint">ከላይኛው ደረጃ ጀምሮ እስከ መንደሩ ድረስ አካባቢውን ምረጥ። ሽፋኑ ለተመረጠው መንደር ብቻ ስለሚቆጠር በፍጥነት ይጫናል።</string>
     <string name="dashboard_title">የሽፋን ዳሽቦርድ</string>
     <string name="dashboard_summary">የተጎበኙና ያልተጎበኙ ቤቶች፣ ሽፋን እና በዚህ ዙር የተሰበሰቡ ቅጾች</string>
     <string name="dashboard_tab_coverage">ሽፋን</string>
@@ -533,7 +537,7 @@
     <string name="dashboard_drafts">ረቂቆች</string>
     <string name="dashboard_total">ጠቅላላ</string>
     <string name="dashboard_no_events">በዚህ ዙር በዚህ ታብሌት ላይ እስካሁን የተሰበሰበ ቅጽ የለም።</string>
-    <string name="dashboard_events_note">በዙሩ መጀመሪያና መጨረሻ ቀናት መካከል በዚህ ታብሌት ላይ የተቀመጡ ቅጾችን ይቆጥራል።</string>
+    <string name="dashboard_events_note">በዙሩ መጀመሪያና መጨረሻ ቀናት መካከል በዚህ ታብሌት ላይ የተቀመጡ ቅጾችን በሁሉም አካባቢዎች ይቆጥራል።</string>
     <string name="transfer_title">ዳታ አጋራ</string>
     <string name="transfer_summary">በዚህ ታብሌት ላይ ያለውን ዳታ ሁሉ ወደ ሌላ ታብሌት ይላኩ ወይም ከሌላ ታብሌት ያስገቡ</string>
     <string name="transfer_send_title">የዚህን ታብሌት ዳታ ላክ</string>

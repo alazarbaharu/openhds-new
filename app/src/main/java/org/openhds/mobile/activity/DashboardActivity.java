@@ -10,6 +10,7 @@ import org.openhds.mobile.utilities.CoverageReport;
 import org.openhds.mobile.utilities.CoverageReport.Area;
 import org.openhds.mobile.utilities.CoverageReport.FormCount;
 import org.openhds.mobile.utilities.CoverageReport.House;
+import org.openhds.mobile.utilities.CoverageReport.Node;
 import org.openhds.mobile.utilities.DeviceTimeCheck;
 import org.openhds.mobile.utilities.MapNavigation;
 import org.openhds.mobile.utilities.TabStrip;
@@ -30,6 +31,10 @@ import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.AdapterView;
+import android.widget.ArrayAdapter;
+import android.widget.Spinner;
+import android.content.SharedPreferences;
+import android.text.TextUtils;
 import android.widget.BaseAdapter;
 import android.widget.EditText;
 import android.widget.FrameLayout;
@@ -49,6 +54,19 @@ import android.widget.TextView;
 public class DashboardActivity extends Activity {
 
 	public static final String EXTRA_CAN_SELECT = "canSelect";
+	/** Optional hierarchy extId to open the dashboard on (the field worker's current area). */
+	public static final String EXTRA_AREA = "area";
+	private static final String PREFS = "dashboard";
+	private static final String PREF_PATH = "areaPath";
+	private static final String PREF_ALL = "areaAll";
+
+	private CoverageReport.Hierarchy hierarchy;
+	/** Chosen hierarchy items, from the top level down. */
+	private final List<Node> path = new ArrayList<Node>();
+	/** "All villages" chosen under the last item of path. */
+	private boolean allUnderLast;
+	private LinearLayout areaBox;
+	private int loadSeq;
 
 	private List<Round> rounds;
 	private Round round;
@@ -89,6 +107,11 @@ public class DashboardActivity extends Activity {
 			}
 		});
 		root.addView(roundText);
+
+		areaBox = new LinearLayout(this);
+		areaBox.setOrientation(LinearLayout.VERTICAL);
+		areaBox.setPadding(dp(12), 0, dp(12), dp(4));
+		root.addView(areaBox);
 
 		tabs = new TabStrip(this);
 		tabs.addTab(getString(R.string.dashboard_tab_coverage), R.drawable.ic_chart);
@@ -159,7 +182,182 @@ public class DashboardActivity extends Activity {
 		int tab = state == null ? 0 : state.getInt("tab", 0);
 		tabs.select(tab, false);
 		showTab(tab);
-		load();
+		roundText.setText(roundLabel(round) + (rounds != null && rounds.size() > 1 ? "  ▾" : ""));
+		loadHierarchy();
+	}
+
+	// ---- Area (hierarchy) choice ----
+
+	private void loadHierarchy() {
+		loading.setVisibility(View.VISIBLE);
+		new AsyncTask<Void, Void, CoverageReport.Hierarchy>() {
+			@Override
+			protected CoverageReport.Hierarchy doInBackground(Void... v) {
+				return CoverageReport.loadHierarchy(getContentResolver());
+			}
+
+			@Override
+			protected void onPostExecute(CoverageReport.Hierarchy h) {
+				if (isFinishing()) {
+					return;
+				}
+				hierarchy = h;
+				restorePath();
+				buildAreaChoosers();
+				load();
+			}
+		}.execute();
+	}
+
+	/** Opens on the field worker's current area if given, else on the last area used. */
+	private void restorePath() {
+		path.clear();
+		allUnderLast = false;
+		String area = getIntent().getStringExtra(EXTRA_AREA);
+		if (area != null && hierarchy.byId.containsKey(area)) {
+			Node n = hierarchy.byId.get(area);
+			while (n != null && !path.contains(n)) {
+				path.add(0, n);
+				n = n.parent == null ? null : hierarchy.byId.get(n.parent);
+			}
+			// A kebele chosen on the main screen: show all its villages.
+			allUnderLast = !path.isEmpty() && !path.get(path.size() - 1).isLeaf() && allLeaves(path.get(path.size() - 1));
+			if (!path.isEmpty() && (path.get(path.size() - 1).isLeaf() || allUnderLast)) {
+				return;
+			}
+			path.clear();
+			allUnderLast = false;
+		}
+		SharedPreferences p = getSharedPreferences(PREFS, MODE_PRIVATE);
+		String saved = p.getString(PREF_PATH, "");
+		List<Node> options = hierarchy.roots;
+		for (String id : TextUtils.split(saved, "\\|")) {
+			Node found = null;
+			for (Node o : options) {
+				if (o.extId.equals(id)) {
+					found = o;
+				}
+			}
+			if (found == null) {
+				break;
+			}
+			path.add(found);
+			options = found.children;
+		}
+		allUnderLast = p.getBoolean(PREF_ALL, false) && !path.isEmpty() && allLeaves(path.get(path.size() - 1));
+	}
+
+	private void savePath() {
+		List<String> ids = new ArrayList<String>();
+		for (Node n : path) {
+			ids.add(n.extId);
+		}
+		getSharedPreferences(PREFS, MODE_PRIVATE).edit().putString(PREF_PATH, TextUtils.join("|", ids))
+				.putBoolean(PREF_ALL, allUnderLast).apply();
+	}
+
+	private static boolean allLeaves(Node n) {
+		if (n.children.isEmpty()) {
+			return false;
+		}
+		for (Node c : n.children) {
+			if (!c.isLeaf()) {
+				return false;
+			}
+		}
+		return true;
+	}
+
+	/** The area to report on, or null while no village (or "all villages") is chosen yet. */
+	private Node scope() {
+		if (path.isEmpty()) {
+			return null;
+		}
+		Node last = path.get(path.size() - 1);
+		return last.isLeaf() || allUnderLast ? last : null;
+	}
+
+	/** One drop-down per level, from the top of the hierarchy down to the villages. */
+	private void buildAreaChoosers() {
+		areaBox.removeAllViews();
+		List<Node> options = hierarchy.roots;
+		Node parent = null;
+		for (int depth = 0; !options.isEmpty(); depth++) {
+			Node chosen = depth < path.size() ? path.get(depth) : null;
+			addChooser(depth, parent, options, chosen);
+			if (chosen == null || chosen.isLeaf()) {
+				break;
+			}
+			parent = chosen;
+			options = chosen.children;
+		}
+	}
+
+	private void addChooser(final int depth, final Node parent, final List<Node> options, Node chosen) {
+		String level = options.get(0).level;
+		if (level == null || level.length() == 0) {
+			level = getString(R.string.dashboard_area);
+		}
+		final boolean canAll = parent != null && allLeaves(parent);
+		List<String> labels = new ArrayList<String>();
+		labels.add(getString(R.string.dashboard_choose_level, level));
+		if (canAll) {
+			labels.add(getString(R.string.dashboard_all_in, parent.toString(), options.size()));
+		}
+		int selected = 0;
+		for (int i = 0; i < options.size(); i++) {
+			labels.add(options.get(i).toString());
+			if (options.get(i) == chosen) {
+				selected = i + (canAll ? 2 : 1);
+			}
+		}
+		if (canAll && chosen == null && allUnderLast && depth == path.size()) {
+			selected = 1;
+		}
+
+		LinearLayout row = new LinearLayout(this);
+		row.setOrientation(LinearLayout.HORIZONTAL);
+		row.setGravity(Gravity.CENTER_VERTICAL);
+		TextView label = new TextView(this);
+		label.setText(level);
+		label.setTextColor(getResources().getColor(R.color.ohds_text_secondary));
+		label.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
+		row.addView(label, new LinearLayout.LayoutParams(dp(130), ViewGroup.LayoutParams.WRAP_CONTENT));
+		Spinner spinner = new Spinner(this);
+		ArrayAdapter<String> a = new ArrayAdapter<String>(this, android.R.layout.simple_spinner_item, labels);
+		a.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+		spinner.setAdapter(a);
+		spinner.setSelection(selected, false);
+		final int[] current = { selected };
+		spinner.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+			public void onItemSelected(AdapterView<?> p, View v, int pos, long id) {
+				if (pos == current[0]) {
+					return;
+				}
+				current[0] = pos;
+				while (path.size() > depth) {
+					path.remove(path.size() - 1);
+				}
+				allUnderLast = false;
+				if (canAll && pos == 1) {
+					allUnderLast = true;
+				} else if (pos > 0) {
+					path.add(options.get(pos - (canAll ? 2 : 1)));
+				}
+				savePath();
+				areaBox.post(new Runnable() {
+					public void run() {
+						buildAreaChoosers();
+						load();
+					}
+				});
+			}
+
+			public void onNothingSelected(AdapterView<?> p) {
+			}
+		});
+		row.addView(spinner, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
+		areaBox.addView(row);
 	}
 
 	@Override
@@ -229,17 +427,28 @@ public class DashboardActivity extends Activity {
 
 	private void load() {
 		roundText.setText(roundLabel(round) + (rounds != null && rounds.size() > 1 ? "  ▾" : ""));
+		if (hierarchy == null) {
+			return;
+		}
+		final int seq = ++loadSeq;
+		final Node scope = scope();
+		if (scope == null) {
+			loading.setVisibility(View.GONE);
+			report = null;
+			renderChooseArea();
+			return;
+		}
 		loading.setVisibility(View.VISIBLE);
 		new AsyncTask<Void, Void, CoverageReport>() {
 			@Override
 			protected CoverageReport doInBackground(Void... v) {
-				return CoverageReport.build(getContentResolver(), round);
+				return CoverageReport.build(getContentResolver(), round, hierarchy, scope);
 			}
 
 			@Override
 			protected void onPostExecute(CoverageReport r) {
-				if (isFinishing()) {
-					return;
+				if (isFinishing() || seq != loadSeq) {
+					return; // an older load; a newer choice is on its way
 				}
 				report = r;
 				loading.setVisibility(View.GONE);
@@ -255,6 +464,20 @@ public class DashboardActivity extends Activity {
 		renderSummary();
 		applyFilter();
 		renderEvents();
+	}
+
+	/** Shown until a village is chosen: nothing is read yet, so the screen opens at once. */
+	private void renderChooseArea() {
+		tabs.setTitle(1, getString(R.string.dashboard_tab_not_visited));
+		summaryBox.removeAllViews();
+		eventsBox.removeAllViews();
+		shown.clear();
+		adapter.notifyDataSetChanged();
+		String msg = hierarchy.byId.isEmpty() ? getString(R.string.dashboard_no_locations)
+				: getString(R.string.dashboard_choose_area_hint);
+		summaryBox.addView(small(msg));
+		eventsBox.addView(small(msg));
+		emptyNotVisited.setText(msg);
 	}
 
 	private String pct(Area a) {
