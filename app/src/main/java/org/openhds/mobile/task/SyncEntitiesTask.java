@@ -231,9 +231,11 @@ public class SyncEntitiesTask extends
 		} catch (Exception e) {
 			if(e instanceof HttpException && e.getMessage() != null){
 				if(e.getMessage().equalsIgnoreCase(HttpTask.EndResult.NO_CONTENT.name())){
+					abortFastInsert();
 					return HttpTask.EndResult.NO_CONTENT;
 				}
 			}
+			abortFastInsert();
 			Log.e("SyncEntitiesTask", "Sync failed while fetching " + entity, e);
 			lastError = entity + ": " + e.getClass().getSimpleName()
 					+ (e.getMessage() != null ? " - " + e.getMessage() : "");
@@ -489,7 +491,7 @@ public class SyncEntitiesTask extends
 		OpenHDSProvider provider = OpenHDSProvider.CURRENT_PROVIDER;
 		 Log.d("provider-hacking", ""+provider);
 		 
-		 SQLiteDatabase db = provider.openDatabaseForFastInsert();
+		 SQLiteDatabase db = openFastInsert(provider);
 		values.clear();
 		while (notEndOfXmlDoc("locations", parser)) {
 			// skip collected by
@@ -549,7 +551,7 @@ public class SyncEntitiesTask extends
 		}
 
 		//persistLocations();
-		provider.finishDatabaseFastInsert(db);
+		finishFastInsert(provider, db);
 	}
 
 	private void persistLocations() {
@@ -567,7 +569,7 @@ public class SyncEntitiesTask extends
 		OpenHDSProvider provider = OpenHDSProvider.CURRENT_PROVIDER;
 		 Log.d("provider-hacking", ""+provider);
 		 		
-		 SQLiteDatabase db = provider.openDatabaseForFastInsert();
+		 SQLiteDatabase db = openFastInsert(provider);
 		values.clear();
 		List<ContentValues> individualSocialGroups = new ArrayList<ContentValues>();
 		while (notEndOfXmlDoc("individuals", parser)) {
@@ -685,7 +687,7 @@ public class SyncEntitiesTask extends
 			}
 		}
 		//persistParsedIndividuals(individualSocialGroups);
-		provider.finishDatabaseFastInsert(db);
+		finishFastInsert(provider, db);
 	}
 
 	private void persistParsedIndividuals(
@@ -794,7 +796,7 @@ public class SyncEntitiesTask extends
 		Log.d("provider-hacking", ""+provider);
 		int visitsCount = 0;
 		 
-		 SQLiteDatabase db = provider.openDatabaseForFastInsert();
+		 SQLiteDatabase db = openFastInsert(provider);
 		values.clear();
 		while (notEndOfXmlDoc("visits", parser)) {
 			// skip collected by
@@ -837,7 +839,7 @@ public class SyncEntitiesTask extends
 		 			parser.nextTag(); // </visits> or <visit>
 		 		}
 		 
-		 provider.finishDatabaseFastInsert(db);
+		 finishFastInsert(provider, db);
 		 
 		 /*
 		 		if (!values.isEmpty()) {
@@ -855,7 +857,7 @@ public class SyncEntitiesTask extends
 		 OpenHDSProvider provider = OpenHDSProvider.CURRENT_PROVIDER;
 		 Log.d("provider-hacking", ""+provider);
 		 
-		 SQLiteDatabase db = provider.openDatabaseForFastInsert();
+		 SQLiteDatabase db = openFastInsert(provider);
 		values.clear();
 		while (notEndOfXmlDoc("socialGroups", parser)) {
 			ContentValues cv = new ContentValues();
@@ -893,7 +895,7 @@ public class SyncEntitiesTask extends
 		 			parser.nextTag(); // </socialGroups> or <socialGroup>
 		 		}
 		 
-		 provider.finishDatabaseFastInsert(db);
+		 finishFastInsert(provider, db);
 		 
 		 /*
 		 		if (!values.isEmpty()) {
@@ -911,7 +913,7 @@ public class SyncEntitiesTask extends
 		 OpenHDSProvider provider = OpenHDSProvider.CURRENT_PROVIDER;
 		 Log.d("provider-hacking", ""+provider);
 		 
-		 SQLiteDatabase db = provider.openDatabaseForFastInsert();
+		 SQLiteDatabase db = openFastInsert(provider);
 		values.clear();
 		while (notEndOfXmlDoc("relationships", parser)) {
 			ContentValues cv = new ContentValues();
@@ -958,7 +960,7 @@ public class SyncEntitiesTask extends
 		 			parser.nextTag(); // </relationships> or <relationship>
 		 		}
 		 
-		 provider.finishDatabaseFastInsert(db);
+		 finishFastInsert(provider, db);
 		 
 		 /*
 		 		if (!values.isEmpty()) {
@@ -1212,6 +1214,39 @@ public class SyncEntitiesTask extends
 		}
 		if (!tmp.renameTo(target)) {
 			throw new IOException("Could not save " + target);
+		}
+	}
+
+	/** The database of a bulk insert in progress, so a failure can end its transaction. */
+	private SQLiteDatabase fastInsertDb;
+
+	private SQLiteDatabase openFastInsert(OpenHDSProvider provider) {
+		fastInsertDb = provider.openDatabaseForFastInsert();
+		return fastInsertDb;
+	}
+
+	private void finishFastInsert(OpenHDSProvider provider, SQLiteDatabase db) {
+		provider.finishDatabaseFastInsert(db);
+		fastInsertDb = null;
+	}
+
+	/**
+	 * Ends (without committing) a bulk insert that a failure interrupted. Without
+	 * this the open transaction kept the database locked and the next sync hung.
+	 */
+	private void abortFastInsert() {
+		SQLiteDatabase db = fastInsertDb;
+		fastInsertDb = null;
+		if (db == null) {
+			return;
+		}
+		try {
+			if (db.inTransaction()) {
+				db.endTransaction();
+			}
+			db.close();
+		} catch (RuntimeException e) {
+			Log.w("SyncEntitiesTask", "Could not end the interrupted insert", e);
 		}
 	}
 }
