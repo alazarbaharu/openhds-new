@@ -87,6 +87,7 @@ public class FormReviewActivity extends Activity {
 	private CheckBox selectAll;
 	private TextView summary;
 	private Button sendButton;
+	private Button deleteButton;
 	private RowAdapter adapter;
 	private boolean updatingSelectAll;
 
@@ -164,8 +165,12 @@ public class FormReviewActivity extends Activity {
 		list.setEmptyView(empty);
 		root.addView(list, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
 
+		LinearLayout buttons = new LinearLayout(this);
 		sendButton = new Button(this);
-		root.addView(sendButton);
+		buttons.addView(sendButton, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+		deleteButton = new Button(this);
+		buttons.addView(deleteButton, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+		root.addView(buttons);
 		setContentView(root);
 
 		AdapterView.OnItemSelectedListener refilter = new AdapterView.OnItemSelectedListener() {
@@ -184,12 +189,10 @@ public class FormReviewActivity extends Activity {
 					return;
 				}
 				for (Row r : shown) {
-					if (sendable(r)) {
-						if (checked) {
-							selected.add(r.id);
-						} else {
-							selected.remove(r.id);
-						}
+					if (checked) {
+						selected.add(r.id);
+					} else {
+						selected.remove(r.id);
 					}
 				}
 				adapter.notifyDataSetChanged();
@@ -204,6 +207,11 @@ public class FormReviewActivity extends Activity {
 		sendButton.setOnClickListener(new View.OnClickListener() {
 			public void onClick(View v) {
 				sendSelected();
+			}
+		});
+		deleteButton.setOnClickListener(new View.OnClickListener() {
+			public void onClick(View v) {
+				confirmDelete();
 			}
 		});
 	}
@@ -272,12 +280,10 @@ public class FormReviewActivity extends Activity {
 		int pos = keep == null ? 0 : Math.max(0, formFilter.indexOf(keep));
 		formSpinner.setSelection(pos);
 
-		// Forget selections of rows that no longer exist or can't be sent.
+		// Forget selections of rows that no longer exist.
 		Set<Long> valid = new HashSet<Long>();
 		for (Row r : all) {
-			if (sendable(r)) {
-				valid.add(r.id);
-			}
+			valid.add(r.id);
 		}
 		selected.retainAll(valid);
 		applyFilter();
@@ -324,23 +330,33 @@ public class FormReviewActivity extends Activity {
 	}
 
 	private void updateSummary() {
-		int shownSendable = 0;
 		int shownSelected = 0;
 		for (Row r : shown) {
-			if (sendable(r)) {
-				shownSendable++;
-				if (selected.contains(r.id)) {
-					shownSelected++;
-				}
+			if (selected.contains(r.id)) {
+				shownSelected++;
 			}
 		}
+		int sendCount = selectedSendable().size();
 		updatingSelectAll = true;
-		selectAll.setEnabled(shownSendable > 0);
-		selectAll.setChecked(shownSendable > 0 && shownSelected == shownSendable);
+		selectAll.setEnabled(!shown.isEmpty());
+		selectAll.setChecked(!shown.isEmpty() && shownSelected == shown.size());
 		updatingSelectAll = false;
 		summary.setText(getString(R.string.review_selected_count, selected.size()));
-		sendButton.setText(getString(R.string.review_send_selected, selected.size()));
-		sendButton.setEnabled(!selected.isEmpty());
+		sendButton.setText(getString(R.string.review_send_selected, sendCount));
+		sendButton.setEnabled(sendCount > 0);
+		deleteButton.setText(getString(R.string.review_delete_selected, selected.size()));
+		deleteButton.setEnabled(!selected.isEmpty());
+	}
+
+	/** Selected rows that can be sent (finished forms; drafts are left out). */
+	private List<Row> selectedSendable() {
+		List<Row> out = new ArrayList<Row>();
+		for (Row r : all) {
+			if (selected.contains(r.id) && sendable(r)) {
+				out.add(r);
+			}
+		}
+		return out;
 	}
 
 	private String statusLabel(String status) {
@@ -414,7 +430,6 @@ public class FormReviewActivity extends Activity {
 					: Color.GRAY);
 
 			box.setOnCheckedChangeListener(null);
-			box.setEnabled(sendable(r));
 			box.setChecked(selected.contains(r.id));
 			box.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
 				public void onCheckedChanged(CompoundButton b, boolean checked) {
@@ -521,10 +536,12 @@ public class FormReviewActivity extends Activity {
 		}
 		final String fUser = user;
 		final String fPass = pass;
-		final long[] ids = new long[selected.size()];
+		List<Row> toSend = selectedSendable();
+		final int draftsSkipped = selected.size() - toSend.size();
+		final long[] ids = new long[toSend.size()];
 		int i = 0;
-		for (Long id : selected) {
-			ids[i++] = id;
+		for (Row r : toSend) {
+			ids[i++] = r.id;
 		}
 		final ProgressDialog progress = ProgressDialog.show(this, null, getString(R.string.send_forms_progress), true,
 				false);
@@ -540,6 +557,10 @@ public class FormReviewActivity extends Activity {
 				selected.clear();
 				reload();
 				StringBuilder msg = new StringBuilder(getString(R.string.send_forms_result, r.ok, r.failed));
+				if (draftsSkipped > 0) {
+					msg.append("\n\n").append(getResources().getQuantityString(R.plurals.review_drafts_not_sent,
+							draftsSkipped, draftsSkipped));
+				}
 				for (String e : r.errors) {
 					msg.append("\n\n").append(e);
 				}
@@ -547,5 +568,66 @@ public class FormReviewActivity extends Activity {
 						.setPositiveButton(android.R.string.ok, null).show();
 			}
 		}.execute();
+	}
+
+	// ---------------- deleting ----------------
+
+	private void confirmDelete() {
+		final List<Row> rows = new ArrayList<Row>();
+		int unsent = 0;
+		for (Row r : all) {
+			if (selected.contains(r.id)) {
+				rows.add(r);
+				if (!InstanceProviderAPI.STATUS_SUBMITTED.equals(r.status)) {
+					unsent++;
+				}
+			}
+		}
+		if (rows.isEmpty()) {
+			return;
+		}
+		StringBuilder msg = new StringBuilder(
+				getResources().getQuantityString(R.plurals.review_delete_confirm, rows.size(), rows.size()));
+		if (unsent > 0) {
+			msg.append("\n\n").append(getResources().getQuantityString(R.plurals.review_delete_unsent, unsent, unsent));
+		}
+		msg.append("\n\n").append(getString(R.string.review_delete_cannot_undo));
+		new AlertDialog.Builder(this).setTitle(R.string.review_delete_title).setMessage(msg.toString())
+				.setNegativeButton(R.string.cancel_lbl, null)
+				.setPositiveButton(R.string.delete_lbl_forms, new android.content.DialogInterface.OnClickListener() {
+					public void onClick(android.content.DialogInterface d, int which) {
+						deleteRows(rows);
+					}
+				}).show();
+	}
+
+	private void deleteRows(List<Row> rows) {
+		for (Row r : rows) {
+			deleteInstance(this, r.id, r.path);
+			selected.remove(r.id);
+		}
+		reload();
+	}
+
+	/** Removes one saved form: its row and its files on the sd card. */
+	static void deleteInstance(Context context, long id, String path) {
+		if (path != null) {
+			File f = new File(path);
+			File dir = f.getParentFile();
+			f.delete();
+			// Each instance lives in its own folder under instances/ (with any attachments): remove it too.
+			if (dir != null && dir.isDirectory()
+					&& FormStorage.instancesDir().getAbsoluteFile().equals(dir.getParentFile().getAbsoluteFile())) {
+				File[] rest = dir.listFiles();
+				if (rest != null) {
+					for (File x : rest) {
+						x.delete();
+					}
+					dir.delete();
+				}
+			}
+		}
+		context.getContentResolver().delete(
+				android.content.ContentUris.withAppendedId(InstanceColumns.CONTENT_URI, id), null, null);
 	}
 }

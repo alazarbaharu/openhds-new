@@ -30,6 +30,9 @@
         <activity android:name=".forms.FormReviewActivity"
             android:label="@string/review_title"
             android:theme="@android:style/Theme.WithActionBar" />
+        <activity android:name=".forms.BlankFormsActivity"
+            android:label="@string/blank_forms_title"
+            android:theme="@android:style/Theme.WithActionBar" />
         <activity android:name=".forms.FormEntryActivity"
             android:label="@string/app_name"
             android:theme="@android:style/Theme.WithActionBar"

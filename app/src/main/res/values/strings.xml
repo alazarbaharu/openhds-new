@@ -410,14 +410,53 @@
     <string name="deaths_born_on">Born: %s</string>
     <string name="deaths_select_location">Select a location first.</string>
     <string name="deaths_need_visit">Create or reopen the visit for this location first, then choose the person.</string>
+    <string name="review_delete_selected">Delete selected (%d)</string>
+    <string name="review_delete_title">Delete saved forms?</string>
+    <string name="review_delete_cannot_undo">This can\'t be undone.</string>
+    <plurals name="review_delete_confirm">
+        <item quantity="one">Delete %d saved form from this tablet?</item>
+        <item quantity="other">Delete %d saved forms from this tablet?</item>
+    </plurals>
+    <plurals name="review_delete_unsent">
+        <item quantity="one">%d of them has not been sent to the server, so its data will be lost.</item>
+        <item quantity="other">%d of them have not been sent to the server, so their data will be lost.</item>
+    </plurals>
+    <plurals name="review_drafts_not_sent">
+        <item quantity="one">%d draft was not sent. Finish it first.</item>
+        <item quantity="other">%d drafts were not sent. Finish them first.</item>
+    </plurals>
+    <string name="delete_lbl_forms">Delete</string>
+    <string name="blank_forms_title">Blank forms</string>
+    <string name="blank_forms_on_server">On the form server</string>
+    <string name="blank_forms_on_tablet">On this tablet</string>
+    <string name="blank_forms_restore">Restore built-in forms</string>
+    <string name="blank_forms_version">version %s</string>
+    <string name="blank_forms_not_on_tablet">not on tablet</string>
+    <string name="blank_forms_already_on_tablet">already on tablet</string>
+    <string name="blank_forms_server_empty">The form server has no forms.</string>
+    <string name="blank_forms_built_in">Built-in</string>
+    <string name="blank_forms_downloaded">Downloaded</string>
+    <string name="blank_forms_saved_count">%d saved</string>
+    <string name="blank_forms_tablet_empty">No blank forms on this tablet.</string>
+    <string name="blank_forms_loading">Getting the list of forms…</string>
+    <string name="blank_forms_list_failed">Could not get the list of forms: %s</string>
+    <string name="blank_forms_download_selected">Download selected (%d)</string>
+    <string name="blank_forms_delete_selected">Delete selected (%d)</string>
+    <string name="blank_forms_delete_title">Delete blank forms?</string>
+    <string name="blank_forms_delete_keeps_data">Saved data for these forms (%d) is kept. Delete it from Collected forms.</string>
+    <string name="blank_forms_delete_builtin_warning">Some of these are built-in census forms. Visits need them, so bring them back with Restore built-in forms in the menu.</string>
+    <plurals name="blank_forms_delete_confirm">
+        <item quantity="one">Delete %d blank form from this tablet? You can download it again later.</item>
+        <item quantity="other">Delete %d blank forms from this tablet? You can download them again later.</item>
+    </plurals>
     <string name="form_server_missing">Set the form server URL in Preferences first.</string>
     <string name="send_forms_name">Review and send forms</string>
-    <string name="send_forms_description">See the data collected on this tablet for each form, and send all or selected forms to the form server</string>
+    <string name="send_forms_description">See the data collected on this tablet for each form, send all or selected forms to the form server, or delete saved forms</string>
     <string name="send_forms_pending">Finished forms waiting to be sent: %1$d</string>
     <string name="send_forms_progress">Sending finished forms…</string>
     <string name="send_forms_result">Sent: %1$d. Failed: %2$d.</string>
-    <string name="get_forms_name">Get forms from server</string>
-    <string name="get_forms_description">Download the latest blank forms from the form server</string>
+    <string name="get_forms_name">Blank forms</string>
+    <string name="get_forms_description">Choose which forms to download from the form server, or delete blank forms from this tablet</string>
     <string name="get_forms_progress">Downloading forms…</string>
     <string name="get_forms_result">Downloaded: %1$d. Failed: %2$d.</string>
 </resources>

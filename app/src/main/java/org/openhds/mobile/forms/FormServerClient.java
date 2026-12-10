@@ -85,6 +85,25 @@ public class FormServerClient {
 		r.setHeader("Accept-Language", "en");
 	}
 
+	/**
+	 * A client for the form server set in Preferences, or null when no URL is
+	 * set. Without a username in Preferences, the given login is used.
+	 */
+	public static FormServerClient fromPreferences(Context context, String fallbackUser, String fallbackPassword) {
+		android.content.SharedPreferences prefs = android.preference.PreferenceManager.getDefaultSharedPreferences(context);
+		String url = prefs.getString(context.getString(org.openhds.mobile.R.string.form_server_url_key), "");
+		if (url == null || url.trim().length() == 0) {
+			return null;
+		}
+		String user = prefs.getString(context.getString(org.openhds.mobile.R.string.form_server_username_key), "");
+		String pass = prefs.getString(context.getString(org.openhds.mobile.R.string.form_server_password_key), "");
+		if (user == null || user.trim().length() == 0) {
+			user = fallbackUser;
+			pass = fallbackPassword;
+		}
+		return new FormServerClient(url, user, pass);
+	}
+
 	/** A client for the form server set in Preferences, or null when none is set. */
 	public static FormServerClient fromPreferences(Context context) {
 		android.content.SharedPreferences prefs = android.preference.PreferenceManager.getDefaultSharedPreferences(context);
@@ -216,66 +235,92 @@ public class FormServerClient {
 	 */
 	public Result downloadForms(Context context, String onlyPrefix) {
 		Result result = new Result();
+		List<String[]> forms;
 		try {
-			HttpGet get = new HttpGet(baseUrl + "/formList");
-			openRosaHeaders(get);
-			HttpResponse resp = client.execute(get);
-			int status = resp.getStatusLine().getStatusCode();
-			String xml = resp.getEntity() == null ? "" : EntityUtils.toString(resp.getEntity());
-			if (status != 200) {
-				throw new IOException("HTTP " + status + " getting the form list");
-			}
-			List<String[]> forms = parseFormList(xml);
-			FormStorage.init(context);
-			for (String[] f : forms) {
-				String formId = f[0];
-				String url = f[1];
-				if (onlyPrefix != null && !formId.toLowerCase(java.util.Locale.US).startsWith(onlyPrefix.toLowerCase(java.util.Locale.US))) {
-					continue;
-				}
-				try {
-					HttpGet dl = new HttpGet(url);
-					openRosaHeaders(dl);
-					HttpResponse r = client.execute(dl);
-					if (r.getStatusLine().getStatusCode() != 200) {
-						consume(r);
-						throw new IOException("HTTP " + r.getStatusLine().getStatusCode());
-					}
-					File target = new File(FormStorage.importDir(), safeName(formId) + ".xml");
-					InputStream in = r.getEntity().getContent();
-					OutputStream out = new FileOutputStream(target);
-					try {
-						byte[] buf = new byte[8192];
-						int n;
-						while ((n = in.read(buf)) != -1) {
-							out.write(buf, 0, n);
-						}
-					} finally {
-						out.close();
-						in.close();
-					}
-					result.ok++;
-				} catch (Exception e) {
-					result.failed++;
-					result.errors.add(formId + ": " + e.getMessage());
-				}
-			}
-			FormInstaller.installAll(context);
+			forms = listForms();
 		} catch (Exception e) {
 			Log.e(TAG, "Form list failed", e);
 			result.failed++;
+			result.errors.add(e.getMessage());
+			return result;
+		}
+		List<String[]> wanted = new ArrayList<String[]>();
+		for (String[] f : forms) {
+			if (onlyPrefix == null || f[0].toLowerCase(java.util.Locale.US)
+					.startsWith(onlyPrefix.toLowerCase(java.util.Locale.US))) {
+				wanted.add(f);
+			}
+		}
+		return download(context, wanted);
+	}
+
+	/** The server's form list: [formID, downloadUrl, name, version] for each blank form. */
+	public List<String[]> listForms() throws Exception {
+		HttpGet get = new HttpGet(baseUrl + "/formList");
+		openRosaHeaders(get);
+		HttpResponse resp = client.execute(get);
+		int status = resp.getStatusLine().getStatusCode();
+		String xml = resp.getEntity() == null ? "" : EntityUtils.toString(resp.getEntity());
+		if (status == 401 || status == 403) {
+			throw new IOException("The form server refused the username/password (HTTP " + status + ")");
+		}
+		if (status != 200) {
+			throw new IOException("HTTP " + status + " getting the form list");
+		}
+		return parseFormList(xml);
+	}
+
+	/** Downloads and installs the given forms (entries from {@link #listForms()}). */
+	public Result download(Context context, List<String[]> forms) {
+		Result result = new Result();
+		FormStorage.init(context);
+		for (String[] f : forms) {
+			String formId = f[0];
+			String url = f[1];
+			try {
+				HttpGet dl = new HttpGet(url);
+				openRosaHeaders(dl);
+				HttpResponse r = client.execute(dl);
+				if (r.getStatusLine().getStatusCode() != 200) {
+					consume(r);
+					throw new IOException("HTTP " + r.getStatusLine().getStatusCode());
+				}
+				File target = new File(FormStorage.importDir(), safeName(formId) + ".xml");
+				InputStream in = r.getEntity().getContent();
+				OutputStream out = new FileOutputStream(target);
+				try {
+					byte[] buf = new byte[8192];
+					int n;
+					while ((n = in.read(buf)) != -1) {
+						out.write(buf, 0, n);
+					}
+				} finally {
+					out.close();
+					in.close();
+				}
+				result.ok++;
+			} catch (Exception e) {
+				result.failed++;
+				result.errors.add(formId + ": " + e.getMessage());
+			}
+		}
+		try {
+			FormInstaller.installAll(context);
+		} catch (Exception e) {
 			result.errors.add(e.getMessage());
 		}
 		return result;
 	}
 
-	/** Returns [formID, downloadUrl] pairs from an OpenRosa xforms list. */
+	/** Returns [formID, downloadUrl, name, version] entries from an OpenRosa xforms list. */
 	static List<String[]> parseFormList(String xml) throws Exception {
 		List<String[]> list = new ArrayList<String[]>();
 		XmlPullParser p = XmlPullParserFactory.newInstance().newPullParser();
 		p.setInput(new StringReader(xml));
 		String formId = null;
 		String url = null;
+		String name = null;
+		String version = null;
 		String tag = null;
 		for (int e = p.getEventType(); e != XmlPullParser.END_DOCUMENT; e = p.next()) {
 			if (e == XmlPullParser.START_TAG) {
@@ -283,16 +328,22 @@ public class FormServerClient {
 				if ("xform".equals(tag)) {
 					formId = null;
 					url = null;
+					name = null;
+					version = null;
 				}
 			} else if (e == XmlPullParser.TEXT && tag != null) {
 				if ("formID".equals(tag)) {
 					formId = p.getText().trim();
 				} else if ("downloadUrl".equals(tag)) {
 					url = p.getText().trim();
+				} else if ("name".equals(tag)) {
+					name = p.getText().trim();
+				} else if ("version".equals(tag)) {
+					version = p.getText().trim();
 				}
 			} else if (e == XmlPullParser.END_TAG) {
 				if ("xform".equals(p.getName()) && formId != null && url != null) {
-					list.add(new String[] { formId, url });
+					list.add(new String[] { formId, url, name == null || name.length() == 0 ? formId : name, version });
 				}
 				tag = null;
 			}

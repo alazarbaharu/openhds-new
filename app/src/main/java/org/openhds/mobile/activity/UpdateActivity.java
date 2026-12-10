@@ -310,6 +310,8 @@ public class UpdateActivity extends Activity implements ValueFragment.ValueListe
         menu.getItem(0).setVisible(false);
         menu.add(0, MENU_DEATHS, 1, R.string.deaths_menu)
                 .setShowAsAction(MenuItem.SHOW_AS_ACTION_IF_ROOM | MenuItem.SHOW_AS_ACTION_WITH_TEXT);
+        menu.add(0, MENU_COLLECTED_FORMS, 2, R.string.review_title);
+        menu.add(0, MENU_BLANK_FORMS, 3, R.string.blank_forms_title);
         super.onCreateOptionsMenu(menu);
         return true;
 	}
@@ -331,6 +333,14 @@ public class UpdateActivity extends Activity implements ValueFragment.ValueListe
         int itemId = item.getItemId();
 		if (itemId == MENU_DEATHS) {
 			showDeathsAtLocation();
+			return true;
+		}
+		if (itemId == MENU_COLLECTED_FORMS) {
+			startActivity(org.openhds.mobile.forms.FormReviewActivity.intent(this, null, null));
+			return true;
+		}
+		if (itemId == MENU_BLANK_FORMS) {
+			startActivity(org.openhds.mobile.forms.BlankFormsActivity.intent(this, null, null));
 			return true;
 		}
 		if (itemId == R.id.extra_forms) {
@@ -1183,6 +1193,8 @@ public class UpdateActivity extends Activity implements ValueFragment.ValueListe
     // ---------------- deaths at the location (e.g. for verbal autopsy) ----------------
 
     private static final int MENU_DEATHS = 9101;
+    private static final int MENU_COLLECTED_FORMS = 9102;
+    private static final int MENU_BLANK_FORMS = 9103;
 
     /**
      * Lists everyone recorded as dead at the selected location, including

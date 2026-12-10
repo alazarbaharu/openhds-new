@@ -162,7 +162,9 @@ public class SupervisorMainActivity extends Activity implements OnClickListener,
 					(String) getIntent().getExtras().get(OpeningActivity.PASSWORD_KEY)));
 		}
 		else if (tag.equals("btnGetForms")) {
-			runFormServerTask(false);
+			startActivity(org.openhds.mobile.forms.BlankFormsActivity.intent(this,
+					(String) getIntent().getExtras().get(OpeningActivity.USERNAME_KEY),
+					(String) getIntent().getExtras().get(OpeningActivity.PASSWORD_KEY)));
 		}
 	}
 	
