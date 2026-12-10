@@ -66,6 +66,7 @@ public abstract class QuestionWidget extends LinearLayout {
 		}
 		label.setText(prompt.isRequired() && !prompt.isReadOnly() ? text + " *" : text);
 		label.setTextSize(TypedValue.COMPLEX_UNIT_SP, 20);
+		label.setTextColor(context.getResources().getColor(org.openhds.mobile.R.color.ohds_text));
 		label.setTypeface(null, Typeface.BOLD);
 		addView(label);
 
@@ -74,12 +75,13 @@ public abstract class QuestionWidget extends LinearLayout {
 			TextView hv = new TextView(context);
 			hv.setText(hint);
 			hv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
+			hv.setTextColor(context.getResources().getColor(org.openhds.mobile.R.color.ohds_text_secondary));
 			hv.setTypeface(null, Typeface.ITALIC);
 			addView(hv);
 		}
 
 		errorView = new TextView(context);
-		errorView.setTextColor(Color.rgb(0xFF, 0x55, 0x55));
+		errorView.setTextColor(Color.rgb(0xC6, 0x28, 0x28));
 		errorView.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16);
 		errorView.setVisibility(GONE);
 	}

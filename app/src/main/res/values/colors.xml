@@ -1,6 +1,23 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
 
+    <!-- OpenHDS brand palette -->
+    <color name="ohds_primary">#1F6F78</color>
+    <color name="ohds_primary_dark">#14525A</color>
+    <color name="ohds_primary_light">#E3F1F2</color>
+    <color name="ohds_accent">#E8890C</color>
+    <color name="ohds_background">#F2F4F7</color>
+    <color name="ohds_surface">#FFFFFF</color>
+    <color name="ohds_divider">#DDE2E8</color>
+    <color name="ohds_text">#1F2933</color>
+    <color name="ohds_text_secondary">#5F6B7A</color>
+    <color name="ohds_value">#14525A</color>
+    <color name="ohds_disabled_bg">#E4E8EC</color>
+    <color name="ohds_disabled_text">#9AA5B1</color>
+    <color name="ohds_success">#2E7D32</color>
+    <color name="ohds_warning">#C25E00</color>
+    <color name="ohds_error">#C62828</color>
+
     <color name="White">#FFFFFF</color>
     <color name="Ivory">#FFFFF0</color>
     <color name="LightYellow">#FFFFE0</color>

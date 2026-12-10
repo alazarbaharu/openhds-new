@@ -124,25 +124,35 @@ public class FormEntryActivity extends Activity {
 
 		titleView = new TextView(this);
 		titleView.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
-		titleView.setPadding(pad, dp(8), pad, 0);
+		titleView.setTextColor(getResources().getColor(R.color.ohds_primary));
+		titleView.setTypeface(null, android.graphics.Typeface.BOLD);
+		titleView.setPadding(pad, dp(12), pad, 0);
 		root.addView(titleView);
 
 		scroll = new ScrollView(this);
 		questionsView = new LinearLayout(this);
 		questionsView.setOrientation(LinearLayout.VERTICAL);
-		questionsView.setPadding(pad, pad, pad, pad);
-		scroll.addView(questionsView);
+		questionsView.setPadding(dp(20), dp(20), dp(20), dp(20));
+		questionsView.setBackgroundResource(R.drawable.card_bg);
+		android.widget.FrameLayout.LayoutParams cardLp = new android.widget.FrameLayout.LayoutParams(
+				ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+		cardLp.setMargins(pad, dp(10), pad, dp(10));
+		scroll.addView(questionsView, cardLp);
 		root.addView(scroll, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
 
 		LinearLayout nav = new LinearLayout(this);
 		nav.setPadding(pad, dp(4), pad, dp(8));
 		backButton = new Button(this);
 		backButton.setText(R.string.form_back);
+		backButton.setBackgroundResource(R.drawable.btn_secondary);
+		backButton.setTextColor(getResources().getColorStateList(R.color.btn_secondary_text));
 		nextButton = new Button(this);
 		nextButton.setText(R.string.form_next);
 		LinearLayout.LayoutParams half = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
 		nav.addView(backButton, half);
-		nav.addView(nextButton, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+		LinearLayout.LayoutParams nextLp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+		nextLp.leftMargin = dp(12);
+		nav.addView(nextButton, nextLp);
 		root.addView(nav);
 		setContentView(root);
 

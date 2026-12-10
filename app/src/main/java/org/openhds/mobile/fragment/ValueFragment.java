@@ -574,7 +574,7 @@ public class ValueFragment extends ListFragment implements LoaderCallbacks<Curso
 	    	        	              String extId = cursor.getString(extIdIndex);
 	     	        	              if (visited!=null && visited.equalsIgnoreCase("Yes")) {
 	     	        	              TextView indiv = (TextView)view;
-	     	        	              indiv.setTextColor(Color.GREEN);
+	     	        	              indiv.setTextColor(getResources().getColor(R.color.ohds_success));
 	     	        	              indiv.setText(extId);
      	        	              
 	     	        	              }
@@ -594,7 +594,7 @@ public class ValueFragment extends ListFragment implements LoaderCallbacks<Curso
      	        	        	  String residence = cursor.getString(columnIndex);
      	        	        	  TextView t = (TextView) view;
      	        	        	  if ("OMG".equals(endType)) {
-     	        	        		  t.setTextColor(Color.rgb(255, 170, 60));
+     	        	        		  t.setTextColor(getResources().getColor(R.color.ohds_warning));
      	        	        		  t.setText(getString(R.string.individual_out_migrated_from, residence));
      	        	        	  } else {
      	        	        		  t.setTextColor(Color.GRAY);

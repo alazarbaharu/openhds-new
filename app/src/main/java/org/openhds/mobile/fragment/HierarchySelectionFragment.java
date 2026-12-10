@@ -83,7 +83,8 @@ public class HierarchySelectionFragment extends Fragment {
 		if (null == b) {
 			return;
 		}
-		b.setBackgroundColor(isHighlighted ? getResources().getColor(R.color.SommerBlue) : 
-			getResources().getColor(R.color.WolfGray));
+		b.setBackgroundResource(isHighlighted ? R.drawable.btn_primary : R.drawable.btn_secondary);
+		b.setTextColor(getResources().getColorStateList(
+				isHighlighted ? R.color.btn_primary_text : R.color.btn_secondary_text));
 	}
 }

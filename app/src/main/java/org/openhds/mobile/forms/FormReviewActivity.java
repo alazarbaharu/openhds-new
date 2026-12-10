@@ -169,7 +169,11 @@ public class FormReviewActivity extends Activity {
 		sendButton = new Button(this);
 		buttons.addView(sendButton, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
 		deleteButton = new Button(this);
-		buttons.addView(deleteButton, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+		deleteButton.setBackgroundResource(R.drawable.btn_secondary);
+		deleteButton.setTextColor(getResources().getColorStateList(R.color.btn_secondary_text));
+		LinearLayout.LayoutParams dlp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+		dlp.leftMargin = dp(8);
+		buttons.addView(deleteButton, dlp);
 		root.addView(buttons);
 		setContentView(root);
 
@@ -401,6 +405,7 @@ public class FormReviewActivity extends Activity {
 				texts.setOrientation(LinearLayout.VERTICAL);
 				t1 = new TextView(FormReviewActivity.this);
 				t1.setTextSize(TypedValue.COMPLEX_UNIT_SP, 18);
+				t1.setTextColor(getResources().getColor(R.color.ohds_text));
 				t2 = new TextView(FormReviewActivity.this);
 				t2.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
 				texts.addView(t1);
@@ -426,7 +431,7 @@ public class FormReviewActivity extends Activity {
 				sub.append("\n").append(r.error);
 			}
 			t2.setText(sub.toString());
-			t2.setTextColor(InstanceProviderAPI.STATUS_SUBMISSION_FAILED.equals(r.status) ? Color.rgb(230, 90, 80)
+			t2.setTextColor(InstanceProviderAPI.STATUS_SUBMISSION_FAILED.equals(r.status) ? Color.rgb(0xC6, 0x28, 0x28)
 					: Color.GRAY);
 
 			box.setOnCheckedChangeListener(null);

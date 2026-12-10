@@ -340,6 +340,10 @@ public class BlankFormsActivity extends Activity {
 		actionButton.setText(getString(mode() == MODE_SERVER ? R.string.blank_forms_download_selected
 				: R.string.blank_forms_delete_selected, selected.size()));
 		actionButton.setEnabled(!selected.isEmpty());
+		boolean download = mode() == MODE_SERVER;
+		actionButton.setBackgroundResource(download ? R.drawable.btn_primary : R.drawable.btn_secondary);
+		actionButton.setTextColor(getResources().getColorStateList(
+				download ? R.color.btn_primary_text : R.color.btn_secondary_text));
 	}
 
 	private class RowAdapter extends BaseAdapter {
@@ -369,6 +373,7 @@ public class BlankFormsActivity extends Activity {
 				texts.setOrientation(LinearLayout.VERTICAL);
 				TextView t1 = new TextView(BlankFormsActivity.this);
 				t1.setTextSize(TypedValue.COMPLEX_UNIT_SP, 18);
+				t1.setTextColor(getResources().getColor(R.color.ohds_text));
 				TextView t2 = new TextView(BlankFormsActivity.this);
 				t2.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
 				t2.setTextColor(Color.GRAY);

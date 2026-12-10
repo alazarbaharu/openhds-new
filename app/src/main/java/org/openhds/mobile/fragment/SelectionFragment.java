@@ -489,7 +489,7 @@ public class SelectionFragment extends Fragment implements OnClickListener {
         stateMachine.registerListener("Create Visit", new StateListener() {
             public void onEnterState() {
             	locationBtn.setEnabled(true);
-            	locationBtn.setBackgroundColor(Color.LTGRAY);
+            	styleStep(locationBtn, true);
             }
 
             public void onExitState() {
@@ -503,16 +503,23 @@ public class SelectionFragment extends Fragment implements OnClickListener {
                 hierarchy8Btn.setEnabled(false);
                 roundBtn.setEnabled(false);
                 locationBtn.setEnabled(false);
-                locationBtn.setBackgroundColor(Color.DKGRAY);
+                styleStep(locationBtn, false);
                 searchlBtn.setVisibility(8);
             }
         });
     }
     
+    /** The step the field worker is on is a filled button; finished or later steps are outlined. */
+    private void styleStep(android.widget.Button b, boolean current) {
+        b.setBackgroundResource(current ? R.drawable.btn_primary : R.drawable.btn_secondary);
+        b.setTextColor(getResources().getColorStateList(
+                current ? R.color.btn_primary_text : R.color.btn_secondary_text));
+    }
+
     private void hideIndividualInfo(){
         individualBtn.setVisibility(View.GONE);
         individualBtn.setEnabled(false);
-        individualBtn.setBackgroundColor(Color.DKGRAY);
+        styleStep(individualBtn, false);
         
         individualExtIdText.setVisibility(View.GONE);
         individualFirstNameText.setVisibility(View.GONE);
@@ -528,7 +535,7 @@ public class SelectionFragment extends Fragment implements OnClickListener {
     private void unhideIndividualInfo(){
         individualBtn.setVisibility(View.VISIBLE);
         individualBtn.setEnabled(true);
-        individualBtn.setBackgroundColor(Color.LTGRAY);
+        styleStep(individualBtn, true);
         
         individualExtIdText.setVisibility(View.VISIBLE);
         individualFirstNameText.setVisibility(View.VISIBLE);
@@ -546,13 +553,13 @@ public class SelectionFragment extends Fragment implements OnClickListener {
             public void onEnterState() {
                 setIndividual();
 //                individualBtn.setEnabled(true);
-//                individualBtn.setBackgroundColor(Color.LTGRAY);
+//                styleStep(individualBtn, true);
                 unhideIndividualInfo();
             }
 
             public void onExitState() {
 //                individualBtn.setEnabled(false);
-//                individualBtn.setBackgroundColor(Color.DKGRAY);
+//                styleStep(individualBtn, false);
             	hideIndividualInfo();
             }
         });
@@ -564,14 +571,14 @@ public class SelectionFragment extends Fragment implements OnClickListener {
                 resetToDefaultState(5, false);
                 locationBtn.setEnabled(true);
                 searchlBtn.setVisibility(1);
-                locationBtn.setBackgroundColor(Color.LTGRAY);
+                styleStep(locationBtn, true);
             }
 
             public void onExitState() {
                 setLocation();
                 searchlBtn.setVisibility(8);
                 locationBtn.setEnabled(false);
-                locationBtn.setBackgroundColor(Color.DKGRAY);
+                styleStep(locationBtn, false);
             }
         });
     }
@@ -581,12 +588,12 @@ public class SelectionFragment extends Fragment implements OnClickListener {
             public void onEnterState() {
                 resetToDefaultState(4, false);
                 roundBtn.setEnabled(true);
-                roundBtn.setBackgroundColor(Color.LTGRAY);
+                styleStep(roundBtn, true);
             }
 
             public void onExitState() {
                 setRound();
-                roundBtn.setBackgroundColor(Color.DKGRAY);
+                styleStep(roundBtn, false);
             }
         });
     }
@@ -596,12 +603,12 @@ public class SelectionFragment extends Fragment implements OnClickListener {
             public void onEnterState() {
                 resetToDefaultState(10, false);
                 hierarchy8Btn.setEnabled(true);
-                hierarchy8Btn.setBackgroundColor(Color.LTGRAY);
+                styleStep(hierarchy8Btn, true);
             }
 
             public void onExitState() {
                 setHierarchy8();
-                hierarchy8Btn.setBackgroundColor(Color.DKGRAY);
+                styleStep(hierarchy8Btn, false);
             }
         });
     }
@@ -611,12 +618,12 @@ public class SelectionFragment extends Fragment implements OnClickListener {
             public void onEnterState() {
                 resetToDefaultState(9, false);
                 hierarchy7Btn.setEnabled(true);
-                hierarchy7Btn.setBackgroundColor(Color.LTGRAY);
+                styleStep(hierarchy7Btn, true);
             }
 
             public void onExitState() {
                 setHierarchy7();
-                hierarchy7Btn.setBackgroundColor(Color.DKGRAY);
+                styleStep(hierarchy7Btn, false);
             }
         });
     }
@@ -626,12 +633,12 @@ public class SelectionFragment extends Fragment implements OnClickListener {
             public void onEnterState() {
                 resetToDefaultState(8, false);
                 hierarchy6Btn.setEnabled(true);
-                hierarchy6Btn.setBackgroundColor(Color.LTGRAY);
+                styleStep(hierarchy6Btn, true);
             }
 
             public void onExitState() {
                 setHierarchy6();
-                hierarchy6Btn.setBackgroundColor(Color.DKGRAY);
+                styleStep(hierarchy6Btn, false);
             }
         });
     }
@@ -641,12 +648,12 @@ public class SelectionFragment extends Fragment implements OnClickListener {
             public void onEnterState() {
                 resetToDefaultState(7, false);
                 hierarchy5Btn.setEnabled(true);
-                hierarchy5Btn.setBackgroundColor(Color.LTGRAY);
+                styleStep(hierarchy5Btn, true);
             }
 
             public void onExitState() {
                 setHierarchy5();
-                hierarchy5Btn.setBackgroundColor(Color.DKGRAY);
+                styleStep(hierarchy5Btn, false);
             }
         });
     }
@@ -656,12 +663,12 @@ public class SelectionFragment extends Fragment implements OnClickListener {
             public void onEnterState() {
                 resetToDefaultState(3, false);
                 hierarchy4Btn.setEnabled(true);
-                hierarchy4Btn.setBackgroundColor(Color.LTGRAY);
+                styleStep(hierarchy4Btn, true);
             }
 
             public void onExitState() {
                 setHierarchy4();
-                hierarchy4Btn.setBackgroundColor(Color.DKGRAY);
+                styleStep(hierarchy4Btn, false);
             }
         });
     }
@@ -671,12 +678,12 @@ public class SelectionFragment extends Fragment implements OnClickListener {
             public void onEnterState() {
                 resetToDefaultState(2, false);
                 hierarchy3Btn.setEnabled(true);
-                hierarchy3Btn.setBackgroundColor(Color.LTGRAY);
+                styleStep(hierarchy3Btn, true);
             }
 
             public void onExitState() {
                 setHierarchy3();
-                hierarchy3Btn.setBackgroundColor(Color.DKGRAY);
+                styleStep(hierarchy3Btn, false);
             }
         });
     }
@@ -686,12 +693,12 @@ public class SelectionFragment extends Fragment implements OnClickListener {
             public void onEnterState() {
                 resetToDefaultState(1, false);
                 hierarchy2Btn.setEnabled(true);
-                hierarchy2Btn.setBackgroundColor(Color.LTGRAY);
+                styleStep(hierarchy2Btn, true);
             }
 
             public void onExitState() {
                 setHierarchy2();
-                hierarchy2Btn.setBackgroundColor(Color.DKGRAY);
+                styleStep(hierarchy2Btn, false);
             }
         });
     }
@@ -701,12 +708,12 @@ public class SelectionFragment extends Fragment implements OnClickListener {
             public void onEnterState() {
                 resetToDefaultState(0, false);
                 hierarchy1Btn.setEnabled(true);
-                hierarchy1Btn.setBackgroundColor(Color.LTGRAY);
+                styleStep(hierarchy1Btn, true);
             }
 
             public void onExitState() {
                 setHierarchy1();
-                hierarchy1Btn.setBackgroundColor(Color.DKGRAY);
+                styleStep(hierarchy1Btn, false);
             }
         });
     }
