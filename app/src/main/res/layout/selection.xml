@@ -18,8 +18,10 @@
 	        android:textAppearance="?android:attr/textAppearanceSmall"  />
 	   
 	    <Button
+	        style="@style/Widget.OpenHDS.Button.Secondary"
 	        android:id="@+id/hierarchy1Btn"
-	        android:layout_width="182dp"
+	        android:layout_width="match_parent"
+	        android:layout_marginRight="10dp"
 	        android:layout_height="wrap_content"
 	        android:layout_marginLeft="10dp"
 	        android:text="@string/select_hierarchy1_lbl" />
@@ -31,7 +33,7 @@
 	            <TextView
 			        android:layout_width="wrap_content"
 			        android:layout_height="wrap_content"
-			        android:layout_marginLeft="5dp"
+			        android:layout_marginLeft="10dp"
 			        android:text="@string/hierarchy1_lbl"
 			        android:textAppearance="?android:attr/textAppearanceSmall"  />
 	
@@ -39,15 +41,14 @@
 			        android:id="@+id/hierarchy1Name"
 			        android:layout_width="wrap_content"
 			        android:layout_height="wrap_content"
-			        android:layout_marginLeft="5dp"
-			        android:inputType="text"
+			        android:layout_marginLeft="10dp"
 			        android:textAppearance="?android:attr/textAppearanceSmall"  />
 	        </TableRow>
 	        <TableRow>
 	            <TextView
 			        android:layout_width="wrap_content"
 			        android:layout_height="wrap_content"
-			        android:layout_marginLeft="5dp"
+			        android:layout_marginLeft="10dp"
 			        android:text="ExtId:"
 			        android:textAppearance="?android:attr/textAppearanceSmall"  />
 		    
@@ -55,17 +56,18 @@
 			        android:id="@+id/hierarchy1ExtId"
 			        android:layout_width="wrap_content"
 			        android:layout_height="wrap_content"
-			        android:layout_marginLeft="5dp"
+			        android:layout_marginLeft="10dp"
 			        android:paddingBottom="5dp"
-			        android:inputType="text"
 			        android:textAppearance="?android:attr/textAppearanceSmall"  />
 	        </TableRow> 
 		</TableLayout>
 	   
 	    	
 	    <Button
+	        style="@style/Widget.OpenHDS.Button.Secondary"
 	        android:id="@+id/hierarchy2Btn"
-	        android:layout_width="182dp"
+	        android:layout_width="match_parent"
+	        android:layout_marginRight="10dp"
 	        android:layout_height="wrap_content"
 	        android:layout_marginTop="5dp"
 	        android:layout_marginLeft="10dp"
@@ -78,7 +80,7 @@
 	            <TextView
 			        android:layout_width="wrap_content"
 			        android:layout_height="wrap_content"
-			        android:layout_marginLeft="5dp"
+			        android:layout_marginLeft="10dp"
 			        android:text="@string/hierarchy2_lbl"
 			        android:textAppearance="?android:attr/textAppearanceSmall"  />
 	
@@ -86,15 +88,14 @@
 			        android:id="@+id/hierarchy2Name"
 			        android:layout_width="wrap_content"
 			        android:layout_height="wrap_content"
-			        android:layout_marginLeft="5dp"
-			        android:inputType="text"
+			        android:layout_marginLeft="10dp"
 			        android:textAppearance="?android:attr/textAppearanceSmall"  />
 	        </TableRow>
 	        <TableRow>
 	            <TextView
 			        android:layout_width="wrap_content"
 			        android:layout_height="wrap_content"
-			        android:layout_marginLeft="5dp"
+			        android:layout_marginLeft="10dp"
 			        android:text="ExtId:"
 			        android:textAppearance="?android:attr/textAppearanceSmall"  />
 		    
@@ -102,16 +103,17 @@
 			        android:id="@+id/hierarchy2ExtId"
 			        android:layout_width="wrap_content"
 			        android:layout_height="wrap_content"
-			        android:layout_marginLeft="5dp"
+			        android:layout_marginLeft="10dp"
 			        android:paddingBottom="5dp"
-			        android:inputType="text"
 			        android:textAppearance="?android:attr/textAppearanceSmall"  />
 	        </TableRow> 
 		</TableLayout>
 		    
 	    <Button
+	        style="@style/Widget.OpenHDS.Button.Secondary"
 	        android:id="@+id/hierarchy3Btn"
-	        android:layout_width="182dp"
+	        android:layout_width="match_parent"
+	        android:layout_marginRight="10dp"
 	        android:layout_height="wrap_content"
 	        android:layout_marginLeft="10dp"
 	        android:text="@string/select_hierarchy3_lbl" />
@@ -132,7 +134,6 @@
 			        android:layout_width="wrap_content"
 			        android:layout_height="wrap_content"
 			        android:layout_marginLeft="1dp"
-			        android:inputType="text"
 			        android:textAppearance="?android:attr/textAppearanceSmall"  />
 	        </TableRow>
 	        <TableRow>
@@ -149,14 +150,15 @@
 			        android:layout_height="wrap_content"
 			        android:layout_marginLeft="1dp"
 			        android:paddingBottom="5dp"
-			        android:inputType="text"
 			        android:textAppearance="?android:attr/textAppearanceSmall"  />
 	        </TableRow> 
 		</TableLayout>
 
         <Button
+	        style="@style/Widget.OpenHDS.Button.Secondary"
             android:id="@+id/hierarchy4Btn"
-            android:layout_width="182dp"
+            android:layout_width="match_parent"
+	        android:layout_marginRight="10dp"
             android:layout_height="wrap_content"
             android:layout_marginLeft="10dp"
             android:text="@string/select_hierarchy4_lbl" />
@@ -168,7 +170,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginLeft="5dp"
+                    android:layout_marginLeft="10dp"
                     android:text="@string/hierarchy4_lbl"
                     android:textAppearance="?android:attr/textAppearanceSmall"  />
     
@@ -176,15 +178,14 @@
                     android:id="@+id/hierarchy4Name"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginLeft="5dp"
-                    android:inputType="text"
+                    android:layout_marginLeft="10dp"
                     android:textAppearance="?android:attr/textAppearanceSmall"  />
             </TableRow>
             <TableRow>
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginLeft="5dp"
+                    android:layout_marginLeft="10dp"
                     android:text="ExtId:"
                     android:textAppearance="?android:attr/textAppearanceSmall"  />
             
@@ -192,9 +193,8 @@
                     android:id="@+id/hierarchy4ExtId"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginLeft="5dp"
+                    android:layout_marginLeft="10dp"
                     android:paddingBottom="5dp"
-                    android:inputType="text"
                     android:textAppearance="?android:attr/textAppearanceSmall"  />
             </TableRow> 
         </TableLayout>         
@@ -202,8 +202,10 @@
 	   
 
       <Button
+	        style="@style/Widget.OpenHDS.Button.Secondary"
           android:id="@+id/roundBtn"
-          android:layout_width="182dp"
+          android:layout_width="match_parent"
+	        android:layout_marginRight="10dp"
           android:layout_height="wrap_content"
           android:layout_marginLeft="10dp"
           android:text="Select Round" />
@@ -216,7 +218,7 @@
               android:id="@+id/roundNumber"
               android:layout_width="wrap_content"
               android:layout_height="wrap_content"
-              android:layout_marginLeft="5dp"
+              android:layout_marginLeft="10dp"
               android:text="Round Number:"
               android:textAppearance="?android:attr/textAppearanceSmall"  />
   
@@ -224,8 +226,7 @@
               android:id="@+id/roundNumberText"
               android:layout_width="wrap_content"
               android:layout_height="wrap_content"
-              android:layout_marginLeft="5dp"
-              android:inputType="text"
+              android:layout_marginLeft="10dp"
               android:textAppearance="?android:attr/textAppearanceSmall"  />
           </TableRow>
           <TableRow>
@@ -233,7 +234,7 @@
               android:id="@+id/roundStartDate"
               android:layout_width="wrap_content"
               android:layout_height="wrap_content"
-              android:layout_marginLeft="5dp"
+              android:layout_marginLeft="10dp"
               android:text="Start Date:"
               android:textAppearance="?android:attr/textAppearanceSmall"  />
         
@@ -242,7 +243,6 @@
               android:layout_width="wrap_content"
               android:layout_height="wrap_content"
               android:layout_marginLeft="10dp"
-              android:inputType="text"
               android:textAppearance="?android:attr/textAppearanceSmall"  />
         </TableRow> 
         <TableRow>
@@ -250,7 +250,7 @@
               android:id="@+id/roundEndDate"
               android:layout_width="wrap_content"
               android:layout_height="wrap_content"
-              android:layout_marginLeft="5dp"
+              android:layout_marginLeft="10dp"
               android:text="End Date:"
               android:textAppearance="?android:attr/textAppearanceSmall"  />
         
@@ -258,16 +258,17 @@
               android:id="@+id/roundEndDateText"
               android:layout_width="wrap_content"
               android:layout_height="wrap_content"
-              android:layout_marginLeft="5dp"
+              android:layout_marginLeft="10dp"
               android:paddingBottom="5dp"
-              android:inputType="text"
               android:textAppearance="?android:attr/textAppearanceSmall"  />
         </TableRow> 
     </TableLayout>       
        	    	        
 	    <Button
+	        style="@style/Widget.OpenHDS.Button.Secondary"
 	        android:id="@+id/locationBtn"
-	        android:layout_width="182dp"
+	        android:layout_width="match_parent"
+	        android:layout_marginRight="10dp"
 	        android:layout_height="wrap_content"
 	        android:layout_marginLeft="10dp"
 	        android:text="Select Location" />
@@ -280,7 +281,7 @@
 			        android:id="@+id/locationExtId"
 			        android:layout_width="wrap_content"
 			        android:layout_height="wrap_content"
-			        android:layout_marginLeft="5dp"
+			        android:layout_marginLeft="10dp"
 			        android:text="ExtId:"
 			        android:textAppearance="?android:attr/textAppearanceSmall"  />
 	
@@ -288,8 +289,7 @@
 			        android:id="@+id/locationExtIdText"
 			        android:layout_width="wrap_content"
 			        android:layout_height="wrap_content"
-			        android:layout_marginLeft="5dp"
-			        android:inputType="text"
+			        android:layout_marginLeft="10dp"
 			        android:textAppearance="?android:attr/textAppearanceSmall"  />
 	       	</TableRow>
 	        <TableRow>
@@ -297,7 +297,7 @@
 			        android:id="@+id/locationName"
 			        android:layout_width="wrap_content"
 			        android:layout_height="wrap_content"
-			        android:layout_marginLeft="5dp"
+			        android:layout_marginLeft="10dp"
 			        android:text="Name:"
 			        android:textAppearance="?android:attr/textAppearanceSmall"  />
 		    
@@ -305,8 +305,7 @@
 			        android:id="@+id/locationNameText"
 			        android:layout_width="wrap_content"
 			        android:layout_height="wrap_content"
-			        android:layout_marginLeft="5dp"
-			        android:inputType="text"
+			        android:layout_marginLeft="10dp"
 			        android:textAppearance="?android:attr/textAppearanceSmall"  />
 	    	</TableRow> 
 	    	<TableRow>
@@ -314,7 +313,7 @@
 			        android:id="@+id/locationLatitude"
 			        android:layout_width="wrap_content"
 			        android:layout_height="wrap_content"
-			        android:layout_marginLeft="5dp"
+			        android:layout_marginLeft="10dp"
 			        android:text="Latitude:"
 			        android:textAppearance="?android:attr/textAppearanceSmall"  />
 		    
@@ -322,8 +321,7 @@
 			        android:id="@+id/locationLatitudeText"
 			        android:layout_width="wrap_content"
 			        android:layout_height="wrap_content"
-			        android:layout_marginLeft="5dp"
-			        android:inputType="text"
+			        android:layout_marginLeft="10dp"
 			        android:textAppearance="?android:attr/textAppearanceSmall"  />
 	    	</TableRow> 
 	    	<TableRow>
@@ -331,7 +329,7 @@
 			        android:id="@+id/locationLongitude"
 			        android:layout_width="wrap_content"
 			        android:layout_height="wrap_content"
-			        android:layout_marginLeft="5dp"
+			        android:layout_marginLeft="10dp"
 			        android:text="Longitude:"
 			        android:textAppearance="?android:attr/textAppearanceSmall"  />
 		    
@@ -339,9 +337,8 @@
 			        android:id="@+id/locationLongitudeText"
 			        android:layout_width="wrap_content"
 			        android:layout_height="wrap_content"
-			        android:layout_marginLeft="5dp"
+			        android:layout_marginLeft="10dp"
 			        android:paddingBottom="5dp"
-			        android:inputType="text"
 			        android:textAppearance="?android:attr/textAppearanceSmall"  />
 	    	</TableRow> 
 		</TableLayout>
@@ -352,8 +349,10 @@
 	        android:layout_marginLeft="10dp"
 	        android:text="Filter Location" />
 	    <Button
+	        style="@style/Widget.OpenHDS.Button.Secondary"
 	        android:id="@+id/individualBtn"
-	        android:layout_width="182dp"
+	        android:layout_width="match_parent"
+	        android:layout_marginRight="10dp"
 	        android:layout_height="wrap_content"
 	        android:layout_marginLeft="10dp"
 	        android:text="Select Individual" />
@@ -366,7 +365,7 @@
 			        android:id="@+id/individualExtId"
 			        android:layout_width="wrap_content"
 			        android:layout_height="wrap_content"
-			        android:layout_marginLeft="5dp"
+			        android:layout_marginLeft="10dp"
 			        android:text="ExtId:"
 			        android:textAppearance="?android:attr/textAppearanceSmall"  />
 	
@@ -374,8 +373,7 @@
 			        android:id="@+id/individualExtIdText"
 			        android:layout_width="wrap_content"
 			        android:layout_height="wrap_content"
-			        android:layout_marginLeft="5dp"
-			        android:inputType="text"
+			        android:layout_marginLeft="10dp"
 			        android:textAppearance="?android:attr/textAppearanceSmall"  />
 	       	</TableRow>
 	        <TableRow>
@@ -383,7 +381,7 @@
 			        android:id="@+id/individualFirstName"
 			        android:layout_width="wrap_content"
 			        android:layout_height="wrap_content"
-			        android:layout_marginLeft="5dp"
+			        android:layout_marginLeft="10dp"
 			        android:text="First Name:"
 			        android:textAppearance="?android:attr/textAppearanceSmall"  />
 		    
@@ -391,8 +389,7 @@
 			        android:id="@+id/individualFirstNameText"
 			        android:layout_width="wrap_content"
 			        android:layout_height="wrap_content"
-			        android:layout_marginLeft="5dp"
-			        android:inputType="text"
+			        android:layout_marginLeft="10dp"
 			        android:textAppearance="?android:attr/textAppearanceSmall"  />
 	    	</TableRow> 
 	    	<TableRow>
@@ -400,7 +397,7 @@
 			        android:id="@+id/individualLastName"
 			        android:layout_width="wrap_content"
 			        android:layout_height="wrap_content"
-			        android:layout_marginLeft="5dp"
+			        android:layout_marginLeft="10dp"
 			        android:text="Last Name:"
 			        android:textAppearance="?android:attr/textAppearanceSmall"  />
 		    
@@ -408,8 +405,7 @@
 			        android:id="@+id/individualLastNameText"
 			        android:layout_width="wrap_content"
 			        android:layout_height="wrap_content"
-			        android:layout_marginLeft="5dp"
-			        android:inputType="text"
+			        android:layout_marginLeft="10dp"
 			        android:textAppearance="?android:attr/textAppearanceSmall"  />
 	    	</TableRow> 
 	    	<TableRow>
@@ -417,7 +413,7 @@
 			        android:id="@+id/individualDob"
 			        android:layout_width="wrap_content"
 			        android:layout_height="wrap_content"
-			        android:layout_marginLeft="5dp"
+			        android:layout_marginLeft="10dp"
 			        android:text="Dob:"
 			        android:textAppearance="?android:attr/textAppearanceSmall"  />
 		    
@@ -425,9 +421,8 @@
 			        android:id="@+id/individualDobText"
 			        android:layout_width="wrap_content"
 			        android:layout_height="wrap_content"
-			        android:layout_marginLeft="5dp"
+			        android:layout_marginLeft="10dp"
 			        android:paddingBottom="5dp"
-			        android:inputType="text"
 			        android:textAppearance="?android:attr/textAppearanceSmall"  />
 	    	</TableRow> 
 	    	<TableRow>
@@ -435,7 +430,7 @@
 			        android:id="@+id/individualHHid"
 			        android:layout_width="wrap_content"
 			        android:layout_height="wrap_content"
-			        android:layout_marginLeft="5dp"
+			        android:layout_marginLeft="10dp"
 			        android:text="HHid"
 			        android:textAppearance="?android:attr/textAppearanceSmall"  />
 		    
@@ -443,9 +438,8 @@
 			        android:id="@+id/individualHHidText"
 			        android:layout_width="wrap_content"
 			        android:layout_height="wrap_content"
-			        android:layout_marginLeft="5dp"
+			        android:layout_marginLeft="10dp"
 			        android:paddingBottom="5dp"
-			        android:inputType="text"
 			        android:textAppearance="?android:attr/textAppearanceSmall"  />
 	    	</TableRow> 	    	
 		</TableLayout>

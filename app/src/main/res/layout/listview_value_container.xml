@@ -12,7 +12,9 @@
         android:layout_height="wrap_content"
         android:layout_alignParentTop="true"
         android:paddingLeft="15dp"
-        android:textAppearance="?android:attr/textAppearanceLargeInverse"
+        android:textAppearance="?android:attr/textAppearanceMedium"
+        android:textColor="@color/ohds_text"
+        android:paddingTop="12dp"
         android:text="Bob Bobson"/>
 
     <TextView
@@ -21,7 +23,9 @@
         android:layout_height="wrap_content" 
         android:layout_below="@id/name_text"
         android:paddingLeft="15dp"
-        android:textAppearance="?android:attr/textAppearanceMediumInverse"
+        android:textAppearance="?android:attr/textAppearanceSmall"
+        android:textColor="@color/ohds_text_secondary"
+        android:paddingBottom="12dp"
         android:text="b12345"/>
 
 </RelativeLayout>

@@ -1,8 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
-    android:layout_height="match_parent" 
+    android:layout_height="wrap_content" 
     android:id="@+id/generic_login_fragment"
+    style="@style/OpenHDSCard"
 >
 
     <TextView
@@ -12,7 +13,8 @@
         android:layout_alignParentLeft="true"
         android:layout_alignParentRight="true"
         android:layout_alignParentTop="true"
-        android:textAppearance="?android:attr/textAppearanceLarge" />
+        android:textAppearance="@style/TextAppearance.OpenHDS.Title"
+        android:paddingBottom="12dp" />
 
     <EditText
         android:id="@+id/usernameEditText"
@@ -38,11 +40,12 @@
 
     <Button
         android:id="@+id/loginButton"
-        android:layout_width="wrap_content"
+        android:layout_width="match_parent"
+        android:layout_marginTop="16dp"
         android:layout_height="wrap_content"
         android:layout_alignParentLeft="true"
         android:layout_below="@+id/passwordEditText"
         android:text="@string/login_btn"
-        android:textAppearance="?android:attr/textAppearanceLarge" />.
+        android:textAppearance="?android:attr/textAppearanceLarge" />
 
 </RelativeLayout>

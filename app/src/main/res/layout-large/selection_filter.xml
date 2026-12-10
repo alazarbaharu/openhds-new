@@ -309,7 +309,9 @@
 
             <Button
                 android:id="@+id/clearFilterBtn"
-                android:layout_width="150dp"
+                android:layout_width="0dp"
+                android:layout_weight="1"
+                style="@style/Widget.OpenHDS.Button.Secondary"
                 android:layout_height="wrap_content"
                 android:layout_marginLeft="20dp"
                 android:text="@string/clear_lbl"
@@ -317,7 +319,9 @@
 
             <Button
                 android:id="@+id/searchFilterBtn"
-                android:layout_width="150dp"
+                android:layout_width="0dp"
+                android:layout_weight="1"
+                android:layout_marginRight="20dp"
                 android:layout_height="wrap_content"
                 android:layout_marginLeft="20dp"
                 android:text="@string/search_lbl"

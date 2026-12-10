@@ -9,7 +9,7 @@
         android:layout_width="0px"
         android:layout_height="match_parent"
         android:layout_weight="4"
-        android:background="#303030" />
+        android:background="@color/ohds_background" />
     <!-- android:paddingTop="20dp" -->
 
     <FrameLayout
@@ -17,7 +17,7 @@
         android:layout_width="0px"
         android:layout_height="match_parent"
         android:layout_weight="5"
-        android:background="#222222"
+        android:background="@color/ohds_surface"
         android:paddingTop="20dp" />
 
     <FrameLayout
@@ -25,7 +25,7 @@
         android:layout_width="0px"
         android:layout_height="match_parent"
         android:layout_weight="4"
-        android:background="#303030"
+        android:background="@color/ohds_background"
         android:paddingTop="20dp" >
     </FrameLayout>
 
