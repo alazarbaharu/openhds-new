@@ -37,11 +37,11 @@ public final class FormEngine {
 		initialized = true;
 	}
 
-	/** Parses a blank form definition (XForm XML). */
+	/** Parses a blank form definition (XForm XML), with the server's custom fields added. */
 	public static FormDef loadForm(InputStream xml) throws IOException {
 		init();
 		try {
-			return XFormUtils.getFormFromInputStream(xml);
+			return XFormUtils.getFormFromInputStream(CustomFieldInjector.inject(xml));
 		} catch (org.javarosa.xform.parse.XFormParser.ParseException e) {
 			throw new IOException("Invalid form: " + e.getMessage(), e);
 		}

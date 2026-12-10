@@ -95,7 +95,7 @@ public class FormSessionTest {
 	}
 
 	/** Answers every editable question with a valid-looking value. Returns screens visited. */
-	private static int fillAll(FormSession s) {
+	static int fillAll(FormSession s) {
 		int screens = 0;
 		int event = s.step(true);
 		while (event != FormEntryController.EVENT_END_OF_FORM && screens < 300) {

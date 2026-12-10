@@ -89,7 +89,7 @@ public class SyncEntitiesTask extends
 	}
 
 	private enum Entity {
-		LOCATION_HIERARCHY, LOCATION, ROUND, VISIT, RELATIONSHIP, INDIVIDUAL, SOCIALGROUP, LOCATION_HIERARCHY_LEVELS, SETTINGS
+		LOCATION_HIERARCHY, LOCATION, ROUND, VISIT, RELATIONSHIP, INDIVIDUAL, SOCIALGROUP, LOCATION_HIERARCHY_LEVELS, SETTINGS, EVENTS
 	}
 
 	private Context mContext;
@@ -151,6 +151,9 @@ public class SyncEntitiesTask extends
 			break;
 		case SETTINGS:
 			builder.append(mContext.getString(R.string.sync_task_settings));
+			break;
+		case EVENTS:
+			builder.append(mContext.getString(R.string.sync_task_events));
 			break;			
 		}
 
@@ -208,13 +211,31 @@ public class SyncEntitiesTask extends
 			processUrl(baseurl + API_PATH + "/individuals/zipped");
 
 			entity = Entity.SOCIALGROUP;
-			processUrl(baseurl + API_PATH + "/socialgroups/zipped");	
+			processUrl(baseurl + API_PATH + "/socialgroups/zipped");
+
+			// migrations, deaths and pregnancies, used to validate data collection.
+			// Servers without the Events task (or before it has run) answer 404: skip it then.
+			entity = Entity.EVENTS;
+			try {
+				processUrl(baseurl + API_PATH + "/events/zipped");
+			} catch (RuntimeException e) {
+				if (e.getMessage() == null || !e.getMessage().startsWith("404")) {
+					throw e;
+				}
+				Log.w("SyncEntitiesTask", "Server has no events file yet; skipped");
+			}
+
+			// custom fields added on the server; the forms add them as questions
+			entity = Entity.SETTINGS;
+			downloadCustomFields();
 		} catch (Exception e) {
 			if(e instanceof HttpException && e.getMessage() != null){
 				if(e.getMessage().equalsIgnoreCase(HttpTask.EndResult.NO_CONTENT.name())){
+					abortFastInsert();
 					return HttpTask.EndResult.NO_CONTENT;
 				}
 			}
+			abortFastInsert();
 			Log.e("SyncEntitiesTask", "Sync failed while fetching " + entity, e);
 			lastError = entity + ": " + e.getClass().getSimpleName()
 					+ (e.getMessage() != null ? " - " + e.getMessage() : "");
@@ -238,6 +259,7 @@ public class SyncEntitiesTask extends
 		resolver.delete(OpenHDS.Individuals.CONTENT_ID_URI_BASE, null, null);
 		resolver.delete(OpenHDS.Locations.CONTENT_ID_URI_BASE, null, null);
 		resolver.delete(OpenHDS.Settings.CONTENT_ID_URI_BASE, null, null);
+		resolver.delete(OpenHDS.Events.CONTENT_ID_URI_BASE, null, null);
 	}
 
 
@@ -404,6 +426,8 @@ public class SyncEntitiesTask extends
 					processRelationshipParams(parser);
 				} else if(name.equalsIgnoreCase("generalSettings")) {
 					processSettingsParams(parser);
+				} else if (name.equalsIgnoreCase("events")) {
+					processEvents(parser);
 				}
 				break;
 			}		
@@ -467,7 +491,7 @@ public class SyncEntitiesTask extends
 		OpenHDSProvider provider = OpenHDSProvider.CURRENT_PROVIDER;
 		 Log.d("provider-hacking", ""+provider);
 		 
-		 SQLiteDatabase db = provider.openDatabaseForFastInsert();
+		 SQLiteDatabase db = openFastInsert(provider);
 		values.clear();
 		while (notEndOfXmlDoc("locations", parser)) {
 			// skip collected by
@@ -527,7 +551,7 @@ public class SyncEntitiesTask extends
 		}
 
 		//persistLocations();
-		provider.finishDatabaseFastInsert(db);
+		finishFastInsert(provider, db);
 	}
 
 	private void persistLocations() {
@@ -545,7 +569,7 @@ public class SyncEntitiesTask extends
 		OpenHDSProvider provider = OpenHDSProvider.CURRENT_PROVIDER;
 		 Log.d("provider-hacking", ""+provider);
 		 		
-		 SQLiteDatabase db = provider.openDatabaseForFastInsert();
+		 SQLiteDatabase db = openFastInsert(provider);
 		values.clear();
 		List<ContentValues> individualSocialGroups = new ArrayList<ContentValues>();
 		while (notEndOfXmlDoc("individuals", parser)) {
@@ -663,7 +687,7 @@ public class SyncEntitiesTask extends
 			}
 		}
 		//persistParsedIndividuals(individualSocialGroups);
-		provider.finishDatabaseFastInsert(db);
+		finishFastInsert(provider, db);
 	}
 
 	private void persistParsedIndividuals(
@@ -772,7 +796,7 @@ public class SyncEntitiesTask extends
 		Log.d("provider-hacking", ""+provider);
 		int visitsCount = 0;
 		 
-		 SQLiteDatabase db = provider.openDatabaseForFastInsert();
+		 SQLiteDatabase db = openFastInsert(provider);
 		values.clear();
 		while (notEndOfXmlDoc("visits", parser)) {
 			// skip collected by
@@ -815,7 +839,7 @@ public class SyncEntitiesTask extends
 		 			parser.nextTag(); // </visits> or <visit>
 		 		}
 		 
-		 provider.finishDatabaseFastInsert(db);
+		 finishFastInsert(provider, db);
 		 
 		 /*
 		 		if (!values.isEmpty()) {
@@ -833,7 +857,7 @@ public class SyncEntitiesTask extends
 		 OpenHDSProvider provider = OpenHDSProvider.CURRENT_PROVIDER;
 		 Log.d("provider-hacking", ""+provider);
 		 
-		 SQLiteDatabase db = provider.openDatabaseForFastInsert();
+		 SQLiteDatabase db = openFastInsert(provider);
 		values.clear();
 		while (notEndOfXmlDoc("socialGroups", parser)) {
 			ContentValues cv = new ContentValues();
@@ -871,7 +895,7 @@ public class SyncEntitiesTask extends
 		 			parser.nextTag(); // </socialGroups> or <socialGroup>
 		 		}
 		 
-		 provider.finishDatabaseFastInsert(db);
+		 finishFastInsert(provider, db);
 		 
 		 /*
 		 		if (!values.isEmpty()) {
@@ -889,7 +913,7 @@ public class SyncEntitiesTask extends
 		 OpenHDSProvider provider = OpenHDSProvider.CURRENT_PROVIDER;
 		 Log.d("provider-hacking", ""+provider);
 		 
-		 SQLiteDatabase db = provider.openDatabaseForFastInsert();
+		 SQLiteDatabase db = openFastInsert(provider);
 		values.clear();
 		while (notEndOfXmlDoc("relationships", parser)) {
 			ContentValues cv = new ContentValues();
@@ -936,7 +960,7 @@ public class SyncEntitiesTask extends
 		 			parser.nextTag(); // </relationships> or <relationship>
 		 		}
 		 
-		 provider.finishDatabaseFastInsert(db);
+		 finishFastInsert(provider, db);
 		 
 		 /*
 		 		if (!values.isEmpty()) {
@@ -1072,5 +1096,157 @@ public class SyncEntitiesTask extends
 
 	protected void onPostExecute(HttpTask.EndResult result) {
 		listener.collectionComplete(result);
+	}
+
+	/**
+	 * Reads events.xml from the server: one empty element per event with its
+	 * fields as attributes; pregnancy outcomes hold one &lt;outcome&gt; per child.
+	 */
+	private void processEvents(XmlPullParser parser) throws XmlPullParserException, IOException {
+		values.clear();
+		String currentOutcome = null;
+		int saved = 0;
+		int eventType = parser.next();
+		while (eventType != XmlPullParser.END_DOCUMENT && !isCancelled()) {
+			if (eventType == XmlPullParser.END_TAG && "events".equalsIgnoreCase(parser.getName())) {
+				break;
+			}
+			if (eventType == XmlPullParser.START_TAG) {
+				String name = parser.getName();
+				ContentValues cv = null;
+				if (OpenHDS.Events.TYPE_INMIGRATION.equals(name) || OpenHDS.Events.TYPE_OUTMIGRATION.equals(name)) {
+					cv = event(parser, name, "individual");
+					cv.put(OpenHDS.Events.COLUMN_LOCATION, parser.getAttributeValue(null, "location"));
+					if (OpenHDS.Events.TYPE_INMIGRATION.equals(name)) {
+						cv.put(OpenHDS.Events.COLUMN_DETAIL, parser.getAttributeValue(null, "type"));
+						cv.put(OpenHDS.Events.COLUMN_DETAIL2, parser.getAttributeValue(null, "origin"));
+					} else {
+						cv.put(OpenHDS.Events.COLUMN_DETAIL, parser.getAttributeValue(null, "destination"));
+						cv.put(OpenHDS.Events.COLUMN_DETAIL2, parser.getAttributeValue(null, "reason"));
+					}
+				} else if (OpenHDS.Events.TYPE_DEATH.equals(name)) {
+					cv = event(parser, name, "individual");
+					cv.put(OpenHDS.Events.COLUMN_DETAIL, parser.getAttributeValue(null, "place"));
+					cv.put(OpenHDS.Events.COLUMN_DETAIL2, parser.getAttributeValue(null, "ageAtDeath"));
+				} else if (OpenHDS.Events.TYPE_PREGNANCY_OBSERVATION.equals(name)) {
+					cv = event(parser, name, "mother");
+					cv.put(OpenHDS.Events.COLUMN_DATE2, parser.getAttributeValue(null, "expectedDeliveryDate"));
+				} else if (OpenHDS.Events.TYPE_PREGNANCY_OUTCOME.equals(name)) {
+					cv = event(parser, name, "mother");
+					currentOutcome = parser.getAttributeValue(null, "uuid");
+					cv.put(OpenHDS.Events.COLUMN_OTHER_INDIVIDUAL, parser.getAttributeValue(null, "father"));
+					cv.put(OpenHDS.Events.COLUMN_DETAIL, parser.getAttributeValue(null, "childEverBorn"));
+					cv.put(OpenHDS.Events.COLUMN_DETAIL2, parser.getAttributeValue(null, "liveBirths"));
+				} else if ("value".equals(name)) {
+					cv = new ContentValues();
+					cv.put(OpenHDS.Events.COLUMN_TYPE, OpenHDS.Events.TYPE_CUSTOM_VALUE);
+					cv.put(OpenHDS.Events.COLUMN_OTHER_INDIVIDUAL, parser.getAttributeValue(null, "entity"));
+					cv.put(OpenHDS.Events.COLUMN_INDIVIDUAL, parser.getAttributeValue(null, "key"));
+					cv.put(OpenHDS.Events.COLUMN_DETAIL, parser.getAttributeValue(null, "field"));
+					cv.put(OpenHDS.Events.COLUMN_DETAIL2, parser.getAttributeValue(null, "value"));
+				} else if (OpenHDS.Events.TYPE_OUTCOME_CHILD.equals(name)) {
+					cv = new ContentValues();
+					cv.put(OpenHDS.Events.COLUMN_TYPE, OpenHDS.Events.TYPE_OUTCOME_CHILD);
+					cv.put(OpenHDS.Events.COLUMN_INDIVIDUAL, parser.getAttributeValue(null, "child"));
+					cv.put(OpenHDS.Events.COLUMN_DETAIL, parser.getAttributeValue(null, "type"));
+					cv.put(OpenHDS.Events.COLUMN_PARENT, currentOutcome);
+				}
+				if (cv != null) {
+					values.add(cv);
+					saved++;
+					if (values.size() >= 500) {
+						resolver.bulkInsert(OpenHDS.Events.CONTENT_ID_URI_BASE, values.toArray(emptyArray));
+						values.clear();
+						publishProgress(saved);
+					}
+				}
+			}
+			eventType = parser.next();
+		}
+		if (!values.isEmpty()) {
+			resolver.bulkInsert(OpenHDS.Events.CONTENT_ID_URI_BASE, values.toArray(emptyArray));
+			values.clear();
+		}
+		publishProgress(saved);
+	}
+
+	private static ContentValues event(XmlPullParser parser, String type, String individualAttribute) {
+		ContentValues cv = new ContentValues();
+		cv.put(OpenHDS.Events.COLUMN_TYPE, type);
+		cv.put(OpenHDS.Events.COLUMN_UUID, parser.getAttributeValue(null, "uuid"));
+		cv.put(OpenHDS.Events.COLUMN_INDIVIDUAL, parser.getAttributeValue(null, individualAttribute));
+		cv.put(OpenHDS.Events.COLUMN_VISIT, parser.getAttributeValue(null, "visit"));
+		cv.put(OpenHDS.Events.COLUMN_DATE, parser.getAttributeValue(null, "date"));
+		return cv;
+	}
+
+	/** Saves the server's custom field definitions for the forms; removes them when the server has none. */
+	private void downloadCustomFields() throws Exception {
+		File target = org.openhds.mobile.forms.CustomFieldInjector.definitionsFile(mContext);
+		httpGet = new HttpGet(baseurl + API_PATH + "/customfields");
+		InputStream in;
+		try {
+			in = getResponse();
+		} catch (RuntimeException e) {
+			if (e.getMessage() != null && e.getMessage().startsWith("404")) {
+				target.delete(); // older server without custom fields
+				return;
+			}
+			throw e;
+		} catch (HttpException e) {
+			target.delete();
+			return;
+		}
+		if (in == null) {
+			return;
+		}
+		File tmp = new File(target.getPath() + ".tmp");
+		FileOutputStream out = new FileOutputStream(tmp);
+		try {
+			byte[] buf = new byte[8192];
+			int n;
+			while ((n = in.read(buf)) != -1) {
+				out.write(buf, 0, n);
+			}
+		} finally {
+			out.close();
+			in.close();
+		}
+		if (!tmp.renameTo(target)) {
+			throw new IOException("Could not save " + target);
+		}
+	}
+
+	/** The database of a bulk insert in progress, so a failure can end its transaction. */
+	private SQLiteDatabase fastInsertDb;
+
+	private SQLiteDatabase openFastInsert(OpenHDSProvider provider) {
+		fastInsertDb = provider.openDatabaseForFastInsert();
+		return fastInsertDb;
+	}
+
+	private void finishFastInsert(OpenHDSProvider provider, SQLiteDatabase db) {
+		provider.finishDatabaseFastInsert(db);
+		fastInsertDb = null;
+	}
+
+	/**
+	 * Ends (without committing) a bulk insert that a failure interrupted. Without
+	 * this the open transaction kept the database locked and the next sync hung.
+	 */
+	private void abortFastInsert() {
+		SQLiteDatabase db = fastInsertDb;
+		fastInsertDb = null;
+		if (db == null) {
+			return;
+		}
+		try {
+			if (db.inTransaction()) {
+				db.endTransaction();
+			}
+			db.close();
+		} catch (RuntimeException e) {
+			Log.w("SyncEntitiesTask", "Could not end the interrupted insert", e);
+		}
 	}
 }
