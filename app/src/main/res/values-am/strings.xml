@@ -505,4 +505,66 @@
         <item>ምዕራብ</item>
         <item>ሰሜን ምዕራብ</item>
     </string-array>
+    <string name="time_check_title">የታብሌቱን ቀን ያረጋግጡ</string>
+    <string name="time_check_message">የታብሌቱ ቀንና ሰዓት %1$s ነው፤ ይህ በታብሌቱ ላይ ካሉት ዙሮች ሁሉ ውጭ ነው። ትክክለኛውን ቀንና ሰዓት ያስተካክሉ (ከተቻለ ራስ-ሰር ቀንና ሰዓትን ያብሩ)፣ ከዚያ እንደገና ይግቡ።\n\nዙሮች፡</string>
+    <string name="time_check_round_line">ዙር %1$s፡ ከ%2$s እስከ %3$s</string>
+    <string name="time_check_open_settings">የቀን ቅንብሮችን ክፈት</string>
+    <string name="dashboard_title">የሽፋን ዳሽቦርድ</string>
+    <string name="dashboard_summary">የተጎበኙና ያልተጎበኙ ቤቶች፣ ሽፋን እና በዚህ ዙር የተሰበሰቡ ቅጾች</string>
+    <string name="dashboard_tab_coverage">ሽፋን</string>
+    <string name="dashboard_tab_not_visited">ያልተጎበኙ</string>
+    <string name="dashboard_tab_events">ክስተቶች</string>
+    <string name="dashboard_round">ዙር %1$s · ከ%2$s እስከ %3$s</string>
+    <string name="dashboard_no_round">በዚህ ታብሌት ላይ እስካሁን ዙር የለም</string>
+    <string name="dashboard_choose_round">ዙር ይምረጡ</string>
+    <string name="dashboard_houses">ቤቶች</string>
+    <string name="dashboard_visited">የተጎበኙ</string>
+    <string name="dashboard_not_visited">ያልተጎበኙ</string>
+    <string name="dashboard_coverage">ሽፋን</string>
+    <string name="dashboard_kebele">ቀበሌ</string>
+    <string name="dashboard_village">መንደር</string>
+    <string name="dashboard_note">ቢያንስ አንድ ነዋሪ ያላቸው ቤቶች ብቻ ይቆጠራሉ። ነዋሪ የሌላቸው ቤቶች፡ %1$d። በዚህ ዙር የተመዘገቡ ጉብኝቶች፡ %2$d።</string>
+    <string name="dashboard_no_locations">በዚህ ታብሌት ላይ እስካሁን ቤቶች የሉም።</string>
+    <string name="dashboard_all_visited">ነዋሪ ያላቸው ቤቶች ሁሉ በዚህ ዙር ተጎብኝተዋል።</string>
+    <string name="dashboard_no_match">ከማጣሪያው ጋር የሚመሳሰል ቤት የለም።</string>
+    <string name="dashboard_events_title">በዚህ ዙር የተሰበሰቡ ቅጾች</string>
+    <string name="dashboard_form">ቅጽ</string>
+    <string name="dashboard_finished">የተጠናቀቁ</string>
+    <string name="dashboard_drafts">ረቂቆች</string>
+    <string name="dashboard_total">ጠቅላላ</string>
+    <string name="dashboard_no_events">በዚህ ዙር በዚህ ታብሌት ላይ እስካሁን የተሰበሰበ ቅጽ የለም።</string>
+    <string name="dashboard_events_note">በዙሩ መጀመሪያና መጨረሻ ቀናት መካከል በዚህ ታብሌት ላይ የተቀመጡ ቅጾችን ይቆጥራል።</string>
+    <string name="transfer_title">ዳታ አጋራ</string>
+    <string name="transfer_summary">በዚህ ታብሌት ላይ ያለውን ዳታ ሁሉ ወደ ሌላ ታብሌት ይላኩ ወይም ከሌላ ታብሌት ያስገቡ</string>
+    <string name="transfer_send_title">የዚህን ታብሌት ዳታ ላክ</string>
+    <string name="transfer_send_help">በዚህ ታብሌት ላይ ያለውን የOpenHDS ዳታ ሁሉ (ቤተሰቦች፣ ሰዎች፣ ጉብኝቶች፣ የተሰበሰቡና ባዶ ቅጾች) በይለፍ ቃል በተቆለፈ አንድ ፋይል ውስጥ ያስቀምጣል። የይለፍ ቃሉን ለተቀባዩ ይንገሩ።</string>
+    <string name="transfer_password">የይለፍ ቃል</string>
+    <string name="transfer_password_again">የይለፍ ቃል እንደገና</string>
+    <string name="transfer_password_short">ቢያንስ 4 ፊደላት ይጠቀሙ</string>
+    <string name="transfer_password_mismatch">የይለፍ ቃሎቹ አንድ አይደሉም</string>
+    <string name="transfer_bluetooth">በብሉቱዝ ላክ</string>
+    <string name="transfer_share">በQuick Share ወይም በሌላ መተግበሪያ</string>
+    <string name="transfer_save">እንደ ፋይል አስቀምጥ</string>
+    <string name="transfer_receive_title">ዳታ ተቀበል</string>
+    <string name="transfer_receive_help">ከሌላ ታብሌት የተላከውን ፋይል ይምረጡ (ብዙውን ጊዜ በDownloads ውስጥ)። ይህ ታብሌት የሌለው መረጃ ብቻ ይጨመራል፤ እዚህ ያለው ምንም አይቀየርም ወይም አይሰረዝም።</string>
+    <string name="transfer_import">ከፋይል አስገባ</string>
+    <string name="transfer_import_title">ዳታ አስገባ</string>
+    <string name="transfer_import_message">ፋይሉ ሲዘጋጅ የተጠቀሙበትን የይለፍ ቃል ያስገቡ።</string>
+    <string name="transfer_exporting">ዳታውን በማዘጋጀት ላይ…</string>
+    <string name="transfer_importing">ዳታውን በማስገባት ላይ…</string>
+    <string name="transfer_export_done">ፋይሉ ዝግጁ ነው፤ %1$d መዝገቦች እና %2$d የተሰበሰቡ ቅጾች።</string>
+    <string name="transfer_export_failed">ፋይሉን ማዘጋጀት አልተቻለም፡ %1$s</string>
+    <string name="transfer_import_failed">ፋይሉን ማስገባት አልተቻለም፡ %1$s</string>
+    <string name="transfer_wrong_password">የይለፍ ቃሉ ትክክል አይደለም፣ ወይም ፋይሉ ተበላሽቷል።</string>
+    <string name="transfer_import_done">ማስገባቱ ተጠናቋል</string>
+    <string name="transfer_import_summary">%1$d መዝገቦች ተጨምረዋል (%2$d ቀድሞ ነበሩ)።\n%3$d የተሰበሰቡ ቅጾች ተጨምረዋል (%4$d ቀድሞ ነበሩ)።\n%5$d ባዶ ቅጾች ተጨምረዋል።</string>
+    <string name="transfer_import_table">%1$s፡ %2$d ተጨምረዋል፣ %3$d ቀድሞ ነበሩ</string>
+    <string name="transfer_saved">ፋይሉ ተቀምጧል።</string>
+    <string name="transfer_no_app">ይህን ማድረግ የሚችል መተግበሪያ በዚህ ታብሌት ላይ የለም።</string>
+    <string name="transfer_bluetooth_fallback">የብሉቱዝ ማጋሪያ በቀጥታ አልተገኘም፤ ከዝርዝሩ ብሉቱዝን ይምረጡ።</string>
+    <string name="transfer_readme">This file holds OpenHDS data, locked with a password.\nTo use it, open OpenHDS on the other tablet, go to Share data, tap Import from file and enter the password.\n</string>
+    <plurals name="dashboard_residents">
+        <item quantity="one">%d ነዋሪ</item>
+        <item quantity="other">%d ነዋሪዎች</item>
+    </plurals>
 </resources>

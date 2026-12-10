@@ -533,4 +533,66 @@
         <item>W</item>
         <item>NW</item>
     </string-array>
+    <string name="time_check_title">Check the tablet date</string>
+    <string name="time_check_message">The tablet date and time is %1$s, which is outside every round on this tablet. Set the correct date and time (turn on automatic date and time if you can), then log in again.\n\nRounds:</string>
+    <string name="time_check_round_line">Round %1$s: %2$s to %3$s</string>
+    <string name="time_check_open_settings">Open date settings</string>
+    <string name="dashboard_title">Coverage dashboard</string>
+    <string name="dashboard_summary">Visited and not-visited houses, coverage and forms collected this round</string>
+    <string name="dashboard_tab_coverage">Coverage</string>
+    <string name="dashboard_tab_not_visited">Not visited</string>
+    <string name="dashboard_tab_events">Events</string>
+    <string name="dashboard_round">Round %1$s · %2$s to %3$s</string>
+    <string name="dashboard_no_round">No round on this tablet yet</string>
+    <string name="dashboard_choose_round">Choose round</string>
+    <string name="dashboard_houses">Houses</string>
+    <string name="dashboard_visited">Visited</string>
+    <string name="dashboard_not_visited">Not visited</string>
+    <string name="dashboard_coverage">Coverage</string>
+    <string name="dashboard_kebele">Kebele</string>
+    <string name="dashboard_village">Village</string>
+    <string name="dashboard_note">Only houses with at least one resident are counted. Houses without residents: %1$d. Visits recorded in this round: %2$d.</string>
+    <string name="dashboard_no_locations">No locations on this tablet yet.</string>
+    <string name="dashboard_all_visited">Every house with residents has been visited in this round.</string>
+    <string name="dashboard_no_match">No house matches the filter.</string>
+    <string name="dashboard_events_title">Forms collected in this round</string>
+    <string name="dashboard_form">Form</string>
+    <string name="dashboard_finished">Finished</string>
+    <string name="dashboard_drafts">Drafts</string>
+    <string name="dashboard_total">Total</string>
+    <string name="dashboard_no_events">No forms collected on this tablet in this round yet.</string>
+    <string name="dashboard_events_note">Counts forms saved on this tablet between the round start and end dates.</string>
+    <string name="transfer_title">Share data</string>
+    <string name="transfer_summary">Send all data on this tablet to another tablet, or import data from one</string>
+    <string name="transfer_send_title">Send this tablet\'s data</string>
+    <string name="transfer_send_help">Puts all OpenHDS data on this tablet (households, people, visits, collected and blank forms) into one file, locked with a password. Tell the password to the person who receives it.</string>
+    <string name="transfer_password">Password</string>
+    <string name="transfer_password_again">Password again</string>
+    <string name="transfer_password_short">Use at least 4 characters</string>
+    <string name="transfer_password_mismatch">The passwords are not the same</string>
+    <string name="transfer_bluetooth">Send by Bluetooth</string>
+    <string name="transfer_share">Quick Share or other app</string>
+    <string name="transfer_save">Save as file</string>
+    <string name="transfer_receive_title">Receive data</string>
+    <string name="transfer_receive_help">Choose a file sent from another tablet (usually in Downloads). Only records this tablet does not have yet are added; nothing here is changed or deleted.</string>
+    <string name="transfer_import">Import from file</string>
+    <string name="transfer_import_title">Import data</string>
+    <string name="transfer_import_message">Enter the password used when the file was made.</string>
+    <string name="transfer_exporting">Preparing data…</string>
+    <string name="transfer_importing">Importing data…</string>
+    <string name="transfer_export_done">File ready: %1$d records and %2$d collected forms.</string>
+    <string name="transfer_export_failed">Could not make the file: %1$s</string>
+    <string name="transfer_import_failed">Could not import the file: %1$s</string>
+    <string name="transfer_wrong_password">Wrong password, or the file is damaged.</string>
+    <string name="transfer_import_done">Import finished</string>
+    <string name="transfer_import_summary">Added %1$d records (%2$d were already here).\nAdded %3$d collected forms (%4$d were already here).\nAdded %5$d blank forms.</string>
+    <string name="transfer_import_table">%1$s: %2$d added, %3$d already here</string>
+    <string name="transfer_saved">File saved.</string>
+    <string name="transfer_no_app">No app on this tablet can do that.</string>
+    <string name="transfer_bluetooth_fallback">Bluetooth sharing was not found directly; choose Bluetooth in the list.</string>
+    <string name="transfer_readme">This file holds OpenHDS data, locked with a password.\nTo use it, open OpenHDS on the other tablet, go to Share data, tap Import from file and enter the password.\n</string>
+    <plurals name="dashboard_residents">
+        <item quantity="one">%d resident</item>
+        <item quantity="other">%d residents</item>
+    </plurals>
 </resources>

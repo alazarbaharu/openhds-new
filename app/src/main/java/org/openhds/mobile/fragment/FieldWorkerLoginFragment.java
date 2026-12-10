@@ -99,6 +99,9 @@ public class FieldWorkerLoginFragment extends Fragment implements
             	loginButton.setEnabled(true);
                 if (fw == null) {
                 	showLongToast(ctx, getString(R.string.field_worker_bad_credentials));
+                } else if (getActivity() != null
+                		&& !org.openhds.mobile.utilities.DeviceTimeCheck.checkOrWarn(getActivity())) {
+                	// Tablet date is outside every round: the dialog asks to fix it first.
                 } else {
                 	if(getBaselineEnabled())
                 		launchCensusActivity(fw);

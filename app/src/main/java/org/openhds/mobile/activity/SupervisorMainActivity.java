@@ -117,6 +117,10 @@ public class SupervisorMainActivity extends Activity implements OnClickListener,
                 "btnQrScan", this, supervisorOptionsList);
         makeNewGenericButton(this, getString(R.string.qr_show_summary), getString(R.string.qr_show_title),
                 "btnQrConfig", this, supervisorOptionsList);
+        makeNewGenericButton(this, getString(R.string.dashboard_summary), getString(R.string.dashboard_title),
+                "btnDashboard", this, supervisorOptionsList);
+        makeNewGenericButton(this, getString(R.string.transfer_summary), getString(R.string.transfer_title),
+                "btnTransfer", this, supervisorOptionsList);
 
         // Tabs: Sync | Forms | Tools
         final int total = supervisorOptionsList.getChildCount();
@@ -192,6 +196,12 @@ public class SupervisorMainActivity extends Activity implements OnClickListener,
 					(String) getIntent().getExtras().get(OpeningActivity.USERNAME_KEY),
 					(String) getIntent().getExtras().get(OpeningActivity.PASSWORD_KEY)));
 		}
+		else if (tag.equals("btnDashboard")) {
+			startActivity(new android.content.Intent(this, DashboardActivity.class));
+		}
+		else if (tag.equals("btnTransfer")) {
+			startActivity(new android.content.Intent(this, DataTransferActivity.class));
+		}
 		else if (tag.equals("btnQrScan")) {
 			org.openhds.mobile.utilities.ConfigQr.scan(this);
 		}
@@ -235,6 +245,8 @@ public class SupervisorMainActivity extends Activity implements OnClickListener,
 				else if (tag.equals("btnGetForms")) icon = R.drawable.ic_download;
 				else if (tag.equals("btnStats")) icon = R.drawable.ic_chart;
 				else if (tag.equals("btnQrConfig") || tag.equals("btnQrScan")) icon = R.drawable.ic_qr;
+				else if (tag.equals("btnDashboard")) icon = R.drawable.ic_dashboard;
+				else if (tag.equals("btnTransfer")) icon = R.drawable.ic_share;
 				if (icon != 0) {
 					org.openhds.mobile.utilities.LayoutUtils.setIcon((android.widget.Button) v, icon);
 				}
