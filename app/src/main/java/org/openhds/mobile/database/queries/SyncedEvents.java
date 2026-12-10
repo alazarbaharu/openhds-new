@@ -54,7 +54,8 @@ public final class SyncedEvents {
 
     /** All events of an individual (as the person, mother or child), oldest first. */
     public static List<Event> forIndividual(ContentResolver resolver, String extId) {
-        return query(resolver, OpenHDS.Events.COLUMN_INDIVIDUAL + "=?", new String[] { extId });
+        return query(resolver, OpenHDS.Events.COLUMN_INDIVIDUAL + "=? AND " + OpenHDS.Events.COLUMN_TYPE + "!=?",
+                new String[] { extId, OpenHDS.Events.TYPE_CUSTOM_VALUE });
     }
 
     /** Events of one type for an individual, oldest first. */
@@ -77,6 +78,18 @@ public final class SyncedEvents {
     /** The children (outcome rows) of a pregnancy outcome. */
     public static List<Event> outcomeChildren(ContentResolver resolver, String pregnancyOutcomeUuid) {
         return query(resolver, OpenHDS.Events.COLUMN_PARENT + "=?", new String[] { pregnancyOutcomeUuid });
+    }
+
+    /**
+     * A custom field value downloaded from the server, or null.
+     * @param entity record type as on the server (Location, Individual...)
+     * @param key the record's extId (uuid for events)
+     */
+    public static String customValue(ContentResolver resolver, String entity, String key, String field) {
+        List<Event> rows = query(resolver, OpenHDS.Events.COLUMN_TYPE + "=? AND " + OpenHDS.Events.COLUMN_OTHER_INDIVIDUAL
+                + "=? AND " + OpenHDS.Events.COLUMN_INDIVIDUAL + "=? AND " + OpenHDS.Events.COLUMN_DETAIL + "=?",
+                new String[] { OpenHDS.Events.TYPE_CUSTOM_VALUE, entity, key, field });
+        return rows.isEmpty() ? null : rows.get(0).detail2;
     }
 
     private static List<Event> query(ContentResolver resolver, String where, String[] args) {

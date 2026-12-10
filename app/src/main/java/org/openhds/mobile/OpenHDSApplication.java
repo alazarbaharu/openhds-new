@@ -39,6 +39,7 @@ public class OpenHDSApplication extends Application {
     public void onCreate() {
         super.onCreate();
         org.openhds.mobile.forms.FormStorage.init(this);
+        org.openhds.mobile.forms.CustomFieldInjector.init(this);
         org.openhds.mobile.forms.FormInstaller.installAsync(this);
         SharedPreferences settings = PreferenceManager.getDefaultSharedPreferences(this);
         String defaultLang = getString(R.string.locale_lang);

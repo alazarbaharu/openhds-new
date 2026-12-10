@@ -299,6 +299,12 @@ public class OpenHDS {
         public static final String TYPE_PREGNANCY_OUTCOME = "pregnancyoutcome";
         /** A child of a pregnancy outcome; COLUMN_PARENT holds the outcome uuid. */
         public static final String TYPE_OUTCOME_CHILD = "outcome";
+        /**
+         * A custom field value: COLUMN_OTHER_INDIVIDUAL holds the record type (Location,
+         * Individual...), COLUMN_INDIVIDUAL its extId (uuid for events), COLUMN_DETAIL the
+         * field name and COLUMN_DETAIL2 the value.
+         */
+        public static final String TYPE_CUSTOM_VALUE = "customvalue";
 
         public static final String COLUMN_TYPE = "type";
         public static final String COLUMN_UUID = "uuid";

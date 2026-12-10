@@ -224,6 +224,10 @@ public class SyncEntitiesTask extends
 				}
 				Log.w("SyncEntitiesTask", "Server has no events file yet; skipped");
 			}
+
+			// custom fields added on the server; the forms add them as questions
+			entity = Entity.SETTINGS;
+			downloadCustomFields();
 		} catch (Exception e) {
 			if(e instanceof HttpException && e.getMessage() != null){
 				if(e.getMessage().equalsIgnoreCase(HttpTask.EndResult.NO_CONTENT.name())){
@@ -1131,6 +1135,13 @@ public class SyncEntitiesTask extends
 					cv.put(OpenHDS.Events.COLUMN_OTHER_INDIVIDUAL, parser.getAttributeValue(null, "father"));
 					cv.put(OpenHDS.Events.COLUMN_DETAIL, parser.getAttributeValue(null, "childEverBorn"));
 					cv.put(OpenHDS.Events.COLUMN_DETAIL2, parser.getAttributeValue(null, "liveBirths"));
+				} else if ("value".equals(name)) {
+					cv = new ContentValues();
+					cv.put(OpenHDS.Events.COLUMN_TYPE, OpenHDS.Events.TYPE_CUSTOM_VALUE);
+					cv.put(OpenHDS.Events.COLUMN_OTHER_INDIVIDUAL, parser.getAttributeValue(null, "entity"));
+					cv.put(OpenHDS.Events.COLUMN_INDIVIDUAL, parser.getAttributeValue(null, "key"));
+					cv.put(OpenHDS.Events.COLUMN_DETAIL, parser.getAttributeValue(null, "field"));
+					cv.put(OpenHDS.Events.COLUMN_DETAIL2, parser.getAttributeValue(null, "value"));
 				} else if (OpenHDS.Events.TYPE_OUTCOME_CHILD.equals(name)) {
 					cv = new ContentValues();
 					cv.put(OpenHDS.Events.COLUMN_TYPE, OpenHDS.Events.TYPE_OUTCOME_CHILD);
@@ -1165,5 +1176,42 @@ public class SyncEntitiesTask extends
 		cv.put(OpenHDS.Events.COLUMN_VISIT, parser.getAttributeValue(null, "visit"));
 		cv.put(OpenHDS.Events.COLUMN_DATE, parser.getAttributeValue(null, "date"));
 		return cv;
+	}
+
+	/** Saves the server's custom field definitions for the forms; removes them when the server has none. */
+	private void downloadCustomFields() throws Exception {
+		File target = org.openhds.mobile.forms.CustomFieldInjector.definitionsFile(mContext);
+		httpGet = new HttpGet(baseurl + API_PATH + "/customfields");
+		InputStream in;
+		try {
+			in = getResponse();
+		} catch (RuntimeException e) {
+			if (e.getMessage() != null && e.getMessage().startsWith("404")) {
+				target.delete(); // older server without custom fields
+				return;
+			}
+			throw e;
+		} catch (HttpException e) {
+			target.delete();
+			return;
+		}
+		if (in == null) {
+			return;
+		}
+		File tmp = new File(target.getPath() + ".tmp");
+		FileOutputStream out = new FileOutputStream(tmp);
+		try {
+			byte[] buf = new byte[8192];
+			int n;
+			while ((n = in.read(buf)) != -1) {
+				out.write(buf, 0, n);
+			}
+		} finally {
+			out.close();
+			in.close();
+		}
+		if (!tmp.renameTo(target)) {
+			throw new IOException("Could not save " + target);
+		}
 	}
 }
