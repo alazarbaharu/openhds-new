@@ -61,7 +61,11 @@ public class ValueFragment extends ListFragment implements LoaderCallbacks<Curso
     private static final String[] ROUNDS_COLUMNS = new String[] { OpenHDS.Rounds.COLUMN_ROUND_NUMBER,
             OpenHDS.Rounds.COLUMN_ROUND_STARTDATE};
     private static final String[] LOCATION_COLUMNS = new String[] { OpenHDS.Locations.COLUMN_LOCATION_NAME,
-            OpenHDS.Locations.COLUMN_LOCATION_EXTID};
+            OpenHDS.Locations.COLUMN_LOCATION_EXTID, OpenHDS.Locations.COLUMN_LOCATION_EXTID};
+    private static final int[] VIEW_BINDINGS_LOC = new int[] { android.R.id.text1, android.R.id.text2, R.id.text3 };
+    /** Location extId -> "Social group ... · n residents" for the list on screen. */
+    private final java.util.Map<String, CharSequence> locationInfo = new java.util.HashMap<String, CharSequence>();
+    private android.os.AsyncTask<?, ?, ?> locationInfoTask;
     private static final String[] INDIVIDUAL_COLUMNS = new String[] { OpenHDS.Individuals.COLUMN_INDIVIDUAL_FULLNAME,
             OpenHDS.Individuals.COLUMN_INDIVIDUAL_EXTID, OpenHDS.Individuals.COLUMN_INDIVIDUAL_DOB, OpenHDS.IndividualGroups.COLUMN_SOCIALGROUPUUID};
     private static final String[] SOCIALGROUP_COLUMNS = new String[] { OpenHDS.SocialGroups.COLUMN_SOCIALGROUP_GROUPNAME,
@@ -396,7 +400,7 @@ public class ValueFragment extends ListFragment implements LoaderCallbacks<Curso
 	            adapter.changeCursorAndColumns(null, ROUNDS_COLUMNS, VIEW_BINDINGS);
 	            return new CursorLoader(getActivity(), OpenHDS.Rounds.CONTENT_ID_URI_BASE, null, null, null, null);
 	        case LOCATION_LOADER:
-	            adapter.changeCursorAndColumns(null, LOCATION_COLUMNS, VIEW_BINDINGS);
+	            adapter.changeCursorAndColumns(null, LOCATION_COLUMNS, VIEW_BINDINGS_LOC);
 	            return buildLocationCursorLoader(arg1);
 	        case INDIVIDUAL_LOADER:
 	            adapter.changeCursorAndColumns(null, INDIVIDUAL_COLUMNS, VIEW_BINDINGSI);
@@ -470,7 +474,7 @@ public class ValueFragment extends ListFragment implements LoaderCallbacks<Curso
 	        }
 	        case LOCATION_FILTER_ID_LOADER:
 	        {
-	            adapter.changeCursorAndColumns(null, LOCATION_COLUMNS, VIEW_BINDINGS);
+	            adapter.changeCursorAndColumns(null, LOCATION_COLUMNS, VIEW_BINDINGS_LOC);
 	
 	            String filter = OpenHDS.Locations.COLUMN_LOCATION_EXTID + " = ?";
 	            String[] args = new String[] { arg1.getString("extId") };
@@ -653,6 +657,9 @@ public class ValueFragment extends ListFragment implements LoaderCallbacks<Curso
         		showFilterFor(cursor);
         	}
         	
+            if (listCurrentlyDisplayed == Displayed.LOCATION) {
+                bindLocationInfo(cursor);
+            }
             if(listCurrentlyDisplayed != null){
     	        //Show different messages depending on currently displayed list
     	        if (listCurrentlyDisplayed.equals(Displayed.INDIVIDUAL)) {
@@ -687,6 +694,29 @@ public class ValueFragment extends ListFragment implements LoaderCallbacks<Curso
      	        	             return true;
 
      	        	        }
+     	        	          // Age and sex instead of the raw date of birth.
+     	        	          if (view.getId() == R.id.text3
+     	        	        		  && OpenHDS.Individuals.COLUMN_INDIVIDUAL_DOB.equals(cursor.getColumnName(columnIndex))) {
+     	        	        	  int g = cursor.getColumnIndex(OpenHDS.Individuals.COLUMN_INDIVIDUAL_GENDER);
+     	        	        	  ((TextView) view).setText(ageAndSex(cursor.getString(columnIndex), g > -1 ? cursor.getString(g) : null));
+     	        	        	  view.setVisibility(View.VISIBLE);
+     	        	        	  return true;
+     	        	          }
+     	        	          // Membership: the social group, or a warning when there is none.
+     	        	          if (view.getId() == R.id.text4
+     	        	        		  && OpenHDS.IndividualGroups.COLUMN_SOCIALGROUPUUID.equals(cursor.getColumnName(columnIndex))) {
+     	        	        	  String sg = cursor.getString(columnIndex);
+     	        	        	  TextView t = (TextView) view;
+     	        	        	  t.setVisibility(View.VISIBLE);
+     	        	        	  if (sg == null || sg.length() == 0) {
+     	        	        		  t.setTextColor(getResources().getColor(R.color.ohds_warning));
+     	        	        		  t.setText(R.string.list_not_member);
+     	        	        	  } else {
+     	        	        		  t.setTextColor(getResources().getColor(R.color.ohds_text_secondary));
+     	        	        		  t.setText(getString(R.string.list_member_of, sg));
+     	        	        	  }
+     	        	        	  return true;
+     	        	          }
      	        	          // In-migration search: say where the person lived and whether they moved out.
      	        	          if (view.getId() == R.id.text4
      	        	        		  && OpenHDS.Individuals.COLUMN_INDIVIDUAL_RESIDENCE.equals(cursor.getColumnName(columnIndex))) {
@@ -717,6 +747,85 @@ public class ValueFragment extends ListFragment implements LoaderCallbacks<Curso
             setListShownNoAnimation(true);
         }
 
+    }
+
+    /** "Age 34 · Male · 01-02-1990" from the stored dd-MM-yyyy date. */
+    private String ageAndSex(String dob, String gender) {
+        StringBuilder b = new StringBuilder();
+        if (dob != null) {
+            java.util.Date d = org.openhds.mobile.database.CorrectionUpdate.parseTabletDate(dob);
+            if (d != null) {
+                java.util.Calendar born = java.util.Calendar.getInstance();
+                born.setTime(d);
+                java.util.Calendar now = java.util.Calendar.getInstance();
+                int months = (now.get(java.util.Calendar.YEAR) - born.get(java.util.Calendar.YEAR)) * 12
+                        + now.get(java.util.Calendar.MONTH) - born.get(java.util.Calendar.MONTH);
+                if (now.get(java.util.Calendar.DAY_OF_MONTH) < born.get(java.util.Calendar.DAY_OF_MONTH)) {
+                    months--;
+                }
+                if (months >= 0) {
+                    b.append(months < 12 ? getString(R.string.list_age_months, months)
+                            : getString(R.string.list_age, months / 12));
+                }
+            }
+        }
+        if (gender != null && gender.length() > 0) {
+            if (b.length() > 0) b.append(" · ");
+            b.append(gender.toUpperCase(java.util.Locale.US).startsWith("F") ? getString(R.string.list_female)
+                    : getString(R.string.list_male));
+        }
+        if (dob != null) {
+            if (b.length() > 0) b.append(" · ");
+            b.append(dob);
+        }
+        return b.toString();
+    }
+
+    /** Shows each house's social group and current number of residents (looked up in the background). */
+    private void bindLocationInfo(Cursor cursor) {
+        final List<String> ids = new ArrayList<String>();
+        int col = cursor.getColumnIndex(OpenHDS.Locations.COLUMN_LOCATION_EXTID);
+        if (col < 0) {
+            return;
+        }
+        int pos = cursor.getPosition();
+        cursor.moveToPosition(-1);
+        while (cursor.moveToNext()) {
+            ids.add(cursor.getString(col));
+        }
+        cursor.moveToPosition(pos);
+        adapter.setViewBinder(new SimpleCursorAdapter.ViewBinder() {
+            public boolean setViewValue(View view, Cursor c, int columnIndex) {
+                if (view.getId() != R.id.text3) {
+                    return false;
+                }
+                CharSequence info = locationInfo.get(c.getString(columnIndex));
+                TextView t = (TextView) view;
+                t.setText(info == null ? "" : info);
+                t.setVisibility(info == null ? View.GONE : View.VISIBLE);
+                return true;
+            }
+        });
+        if (locationInfoTask != null) {
+            locationInfoTask.cancel(true);
+        }
+        final android.content.ContentResolver resolver = getActivity().getContentResolver();
+        locationInfoTask = new android.os.AsyncTask<Void, Void, java.util.Map<String, CharSequence>>() {
+            @Override
+            protected java.util.Map<String, CharSequence> doInBackground(Void... v) {
+                return org.openhds.mobile.utilities.HouseholdInfo.describe(getActivity(), resolver, ids);
+            }
+
+            @Override
+            protected void onPostExecute(java.util.Map<String, CharSequence> info) {
+                if (info == null || !isAdded()) {
+                    return;
+                }
+                locationInfo.clear();
+                locationInfo.putAll(info);
+                adapter.notifyDataSetChanged();
+            }
+        }.execute();
     }
 
     public void onLoaderReset(Loader<Cursor> arg0) {

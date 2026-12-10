@@ -30,6 +30,9 @@ public class HouseholdUpdate implements Updatable {
             cv.put(OpenHDS.SocialGroups.COLUMN_SOCIALGROUP_GROUPHEAD, sg.getGroupHead());
             cv.put(OpenHDS.SocialGroups.COLUMN_SOCIALGROUP_GROUPNAME, sg.getGroupName());
             
+            // A reopened form is applied again: replace the row instead of adding a second one.
+            resolver.delete(OpenHDS.SocialGroups.CONTENT_ID_URI_BASE, OpenHDS.SocialGroups.COLUMN_SOCIALGROUP_EXTID + "=?",
+                    new String[] { sg.getExtId() });
             resolver.insert(OpenHDS.SocialGroups.CONTENT_ID_URI_BASE, cv);
             
             // create the membership for the head to the social group

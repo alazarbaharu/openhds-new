@@ -1,0 +1,123 @@
+<?xml version="1.0"?>
+<h:html xmlns="http://www.w3.org/2002/xforms" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:h="http://www.w3.org/1999/xhtml" xmlns:jr="http://openrosa.org/javarosa" xmlns:orx="http://openrosa.org/xforms" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+  <h:head>
+    <h:title>Social group correction</h:title>
+    <model>
+      <itext>
+        <translation lang="English" default="true()">
+          <text id="/socialgroup_correction/openhds:label">
+            <value>Record being corrected</value>
+          </text>
+          <text id="/socialgroup_correction/openhds/fieldWorkerId:label">
+            <value>Field worker ID</value>
+          </text>
+          <text id="/socialgroup_correction/openhds/socialGroupId:label">
+            <value>Social group ID</value>
+          </text>
+          <text id="/socialgroup_correction/openhds/locationId:label">
+            <value>House ID</value>
+          </text>
+          <text id="/socialgroup_correction/groupName:label">
+            <value>Social group name</value>
+          </text>
+          <text id="/socialgroup_correction/groupHeadId:label">
+            <value>Head of household ID</value>
+          </text>
+          <text id="/socialgroup_correction/groupHeadId:hint">
+            <value>Use Change head of household to move the head role</value>
+          </text>
+          <text id="/socialgroup_correction/reason:label">
+            <value>Reason for the correction</value>
+          </text>
+          <text id="/socialgroup_correction/reason:hint">
+            <value>What was wrong, and who confirmed the right value</value>
+          </text>
+        </translation>
+        <translation lang="Amharic">
+          <text id="/socialgroup_correction/openhds:label">
+            <value>የሚታረመው መዝገብ</value>
+          </text>
+          <text id="/socialgroup_correction/openhds/fieldWorkerId:label">
+            <value>የመረጃ ሰብሳቢ መለያ</value>
+          </text>
+          <text id="/socialgroup_correction/openhds/socialGroupId:label">
+            <value>የቤተሰብ መለያ</value>
+          </text>
+          <text id="/socialgroup_correction/openhds/locationId:label">
+            <value>የቤት መለያ</value>
+          </text>
+          <text id="/socialgroup_correction/groupName:label">
+            <value>የቤተሰቡ ስም</value>
+          </text>
+          <text id="/socialgroup_correction/groupHeadId:label">
+            <value>የቤተሰብ ኃላፊ መለያ</value>
+          </text>
+          <text id="/socialgroup_correction/groupHeadId:hint">
+            <value>ኃላፊነቱን ለማዛወር የቤተሰብ ኃላፊ ለውጥ ይጠቀሙ</value>
+          </text>
+          <text id="/socialgroup_correction/reason:label">
+            <value>የእርማቱ ምክንያት</value>
+          </text>
+          <text id="/socialgroup_correction/reason:hint">
+            <value>ምን ስህተት እንደነበረ እና ትክክለኛውን ማን እንዳረጋገጠ</value>
+          </text>
+        </translation>
+      </itext>
+      <instance>
+        <socialgroup_correction id="socialgroup_correction">
+          <start/>
+          <end/>
+          <deviceid/>
+          <openhds>
+            <fieldWorkerId/>
+            <socialGroupId/>
+            <locationId/>
+          </openhds>
+          <groupName/>
+          <groupHeadId/>
+          <reason/>
+          <processedByMirth/>
+          <meta>
+            <instanceID/>
+          </meta>
+        </socialgroup_correction>
+      </instance>
+      <bind jr:preload="timestamp" jr:preloadParams="start" nodeset="/socialgroup_correction/start" type="dateTime"/>
+      <bind jr:preload="timestamp" jr:preloadParams="end" nodeset="/socialgroup_correction/end" readonly="true()" type="dateTime"/>
+      <bind jr:preload="property" jr:preloadParams="deviceid" nodeset="/socialgroup_correction/deviceid" readonly="true()" type="string"/>
+      <bind nodeset="/socialgroup_correction/openhds/fieldWorkerId" readonly="true()" required="true()" type="string"/>
+      <bind nodeset="/socialgroup_correction/openhds/socialGroupId" readonly="true()" required="true()" type="string"/>
+      <bind nodeset="/socialgroup_correction/openhds/locationId" readonly="true()" type="string"/>
+      <bind nodeset="/socialgroup_correction/groupName" required="true()" type="string"/>
+      <bind nodeset="/socialgroup_correction/groupHeadId" required="true()" type="string"/>
+      <bind nodeset="/socialgroup_correction/reason" required="true()" type="string"/>
+      <bind nodeset="/socialgroup_correction/processedByMirth" readonly="true()" type="int"/>
+      <bind calculate="concat('uuid:', uuid())" nodeset="/socialgroup_correction/meta/instanceID" readonly="true()" type="string"/>
+    </model>
+  </h:head>
+  <h:body>
+    <group appearance="field-list" ref="/socialgroup_correction/openhds">
+      <label ref="jr:itext('/socialgroup_correction/openhds:label')"/>
+      <input ref="/socialgroup_correction/openhds/fieldWorkerId">
+        <label ref="jr:itext('/socialgroup_correction/openhds/fieldWorkerId:label')"/>
+      </input>
+      <input ref="/socialgroup_correction/openhds/socialGroupId">
+        <label ref="jr:itext('/socialgroup_correction/openhds/socialGroupId:label')"/>
+      </input>
+      <input ref="/socialgroup_correction/openhds/locationId">
+        <label ref="jr:itext('/socialgroup_correction/openhds/locationId:label')"/>
+      </input>
+    </group>
+    <input ref="/socialgroup_correction/groupName">
+      <label ref="jr:itext('/socialgroup_correction/groupName:label')"/>
+    </input>
+    <input ref="/socialgroup_correction/groupHeadId">
+      <label ref="jr:itext('/socialgroup_correction/groupHeadId:label')"/>
+      <hint ref="jr:itext('/socialgroup_correction/groupHeadId:hint')"/>
+    </input>
+    <input ref="/socialgroup_correction/reason">
+      <label ref="jr:itext('/socialgroup_correction/reason:label')"/>
+      <hint ref="jr:itext('/socialgroup_correction/reason:hint')"/>
+    </input>
+  </h:body>
+</h:html>

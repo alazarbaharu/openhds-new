@@ -243,13 +243,15 @@ public class FormFiller {
           
           addFieldWorker(locationVisit, form);
           addVisit(locationVisit, form);
-          addIndividual(locationVisit.getSelectedIndividual(), form);
+          Individual person = locationVisit.getSelectedIndividual();
+          if (person != null) {
+              addIndividual(person, form);
+              form.setFatherExtId(person.getFather());
+              form.setMotherExtId(person.getMother());
+          }
           form.setLocationId(locationVisit.getLocation().getExtId());
-          form.setFatherExtId(locationVisit.getSelectedIndividual().getFather());
           form.setHouseName(locationVisit.getLocation().getName());
           form.setRoundNumber(locationVisit.getRound().getRoundNumber());
-          form.setRoundNumber(locationVisit.getRound().getRoundNumber());
-          form.setMotherExtId(locationVisit.getSelectedIndividual().getMother());
           form.setHierarchyId(locationVisit.getLatestLevelExtId());
           if (sg !=null){
   			addHousehold(sg, form);
@@ -262,5 +264,65 @@ public class FormFiller {
 
     public void appendFatherId(FilledForm filledForm, String fatherId) {
         filledForm.setFatherExtId(fatherId);
+    }
+
+    // ---- Corrections: the form opens with the current values, ready to change ----
+
+    public FilledForm fillIndividualCorrection(LocationVisit locationVisit, Individual ind) {
+        FilledForm form = new FilledForm(org.openhds.mobile.database.CorrectionUpdate.INDIVIDUAL);
+        addFieldWorker(locationVisit, form);
+        form.setIndividualExtId(ind.getExtId());
+        form.putExtra("individualId", ind.getExtId());
+        form.putExtra("locationId", ind.getCurrentResidence() != null ? ind.getCurrentResidence()
+                : locationVisit.getLocation() == null ? null : locationVisit.getLocation().getExtId());
+        if (locationVisit.getVisit() != null) {
+            form.putExtra("visitId", locationVisit.getVisit().getExtId());
+        }
+        form.putExtra("firstName", ind.getFirstName());
+        form.putExtra("middleName", ind.getMiddleName());
+        form.putExtra("lastName", ind.getLastName());
+        if (ind.getGender() != null) {
+            form.putExtra("gender", ind.getGender().toUpperCase().startsWith("F") ? "F" : "M");
+        }
+        form.putExtra("dateOfBirth", org.openhds.mobile.database.CorrectionUpdate.toFormDate(ind.getDob()));
+        form.putExtra("motherId", ind.getMother());
+        form.putExtra("fatherId", ind.getFather());
+        return form;
+    }
+
+    public FilledForm fillLocationCorrection(LocationVisit locationVisit, Location loc) {
+        FilledForm form = new FilledForm(org.openhds.mobile.database.CorrectionUpdate.LOCATION);
+        addFieldWorker(locationVisit, form);
+        form.putExtra("locationId", loc.getExtId());
+        form.putExtra("hierarchyId", loc.getHierarchy());
+        form.putExtra("locationName", loc.getName());
+        if (isNumber(loc.getLatitude()) && isNumber(loc.getLongitude())) {
+            form.putExtra("gps", loc.getLatitude().trim() + " " + loc.getLongitude().trim() + " 0 0");
+        }
+        return form;
+    }
+
+    public FilledForm fillSocialGroupCorrection(LocationVisit locationVisit, SocialGroup sg) {
+        FilledForm form = new FilledForm(org.openhds.mobile.database.CorrectionUpdate.SOCIAL_GROUP);
+        addFieldWorker(locationVisit, form);
+        form.putExtra("socialGroupId", sg.getExtId());
+        if (locationVisit.getLocation() != null) {
+            form.putExtra("locationId", locationVisit.getLocation().getExtId());
+        }
+        form.putExtra("groupName", sg.getGroupName());
+        form.putExtra("groupHeadId", sg.getGroupHead());
+        return form;
+    }
+
+    private static boolean isNumber(String s) {
+        if (s == null || s.trim().length() == 0) {
+            return false;
+        }
+        try {
+            Double.parseDouble(s.trim());
+            return true;
+        } catch (NumberFormatException e) {
+            return false;
+        }
     }
 }

@@ -8,6 +8,19 @@ import java.util.List;
  * the OpenHDS application.
  */
 public class FilledForm {
+    /** Values for form fields by element name; they win over the standard prefills. */
+    private final java.util.Map<String, String> extraValues = new java.util.HashMap<String, String>();
+
+    public java.util.Map<String, String> getExtraValues() {
+        return extraValues;
+    }
+
+    public void putExtra(String field, String value) {
+        if (value != null) {
+            extraValues.put(field, value);
+        }
+    }
+
     private String formName;
 
     private String visitExtId;
