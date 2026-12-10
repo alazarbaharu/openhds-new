@@ -514,6 +514,11 @@ public class SelectionFragment extends Fragment implements OnClickListener {
         b.setBackgroundResource(current ? R.drawable.btn_primary : R.drawable.btn_secondary);
         b.setTextColor(getResources().getColorStateList(
                 current ? R.color.btn_primary_text : R.color.btn_secondary_text));
+        int icon = b == roundBtn ? (current ? R.drawable.ic_event : R.drawable.ic_event_teal)
+                : b == locationBtn ? (current ? R.drawable.ic_place : R.drawable.ic_place_teal)
+                : b == individualBtn ? (current ? R.drawable.ic_person : R.drawable.ic_person_teal)
+                : (current ? R.drawable.ic_map : R.drawable.ic_map_teal);
+        b.setCompoundDrawablesWithIntrinsicBounds(icon, 0, 0, 0);
     }
 
     private void hideIndividualInfo(){

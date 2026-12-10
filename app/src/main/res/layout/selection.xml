@@ -18,6 +18,8 @@
 	        android:textAppearance="?android:attr/textAppearanceSmall"  />
 	   
 	    <Button
+                android:drawableLeft="@drawable/ic_map_teal"
+                android:drawablePadding="8dp"
 	        style="@style/Widget.OpenHDS.Button.Secondary"
 	        android:id="@+id/hierarchy1Btn"
 	        android:layout_width="match_parent"
@@ -49,7 +51,7 @@
 			        android:layout_width="wrap_content"
 			        android:layout_height="wrap_content"
 			        android:layout_marginLeft="10dp"
-			        android:text="ExtId:"
+			        android:text="@string/extid_lbl"
 			        android:textAppearance="?android:attr/textAppearanceSmall"  />
 		    
 		     	<TextView
@@ -64,6 +66,8 @@
 	   
 	    	
 	    <Button
+                android:drawableLeft="@drawable/ic_map_teal"
+                android:drawablePadding="8dp"
 	        style="@style/Widget.OpenHDS.Button.Secondary"
 	        android:id="@+id/hierarchy2Btn"
 	        android:layout_width="match_parent"
@@ -96,7 +100,7 @@
 			        android:layout_width="wrap_content"
 			        android:layout_height="wrap_content"
 			        android:layout_marginLeft="10dp"
-			        android:text="ExtId:"
+			        android:text="@string/extid_lbl"
 			        android:textAppearance="?android:attr/textAppearanceSmall"  />
 		    
 		     	<TextView
@@ -110,6 +114,8 @@
 		</TableLayout>
 		    
 	    <Button
+                android:drawableLeft="@drawable/ic_map_teal"
+                android:drawablePadding="8dp"
 	        style="@style/Widget.OpenHDS.Button.Secondary"
 	        android:id="@+id/hierarchy3Btn"
 	        android:layout_width="match_parent"
@@ -141,7 +147,7 @@
 			        android:layout_width="wrap_content"
 			        android:layout_height="wrap_content"
 			        android:layout_marginLeft="1dp"
-			        android:text="ExtId:"
+			        android:text="@string/extid_lbl"
 			        android:textAppearance="?android:attr/textAppearanceSmall"  />
 		    
 		     	<TextView
@@ -155,6 +161,8 @@
 		</TableLayout>
 
         <Button
+                android:drawableLeft="@drawable/ic_map_teal"
+                android:drawablePadding="8dp"
 	        style="@style/Widget.OpenHDS.Button.Secondary"
             android:id="@+id/hierarchy4Btn"
             android:layout_width="match_parent"
@@ -186,7 +194,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginLeft="10dp"
-                    android:text="ExtId:"
+                    android:text="@string/extid_lbl"
                     android:textAppearance="?android:attr/textAppearanceSmall"  />
             
                 <TextView
@@ -202,13 +210,15 @@
 	   
 
       <Button
+                android:drawableLeft="@drawable/ic_event_teal"
+                android:drawablePadding="8dp"
 	        style="@style/Widget.OpenHDS.Button.Secondary"
           android:id="@+id/roundBtn"
           android:layout_width="match_parent"
 	        android:layout_marginRight="10dp"
           android:layout_height="wrap_content"
           android:layout_marginLeft="10dp"
-          android:text="Select Round" />
+          android:text="@string/roundBtn_lbl" />
       
          <TableLayout xmlns:android="http://schemas.android.com/apk/res/android"
              android:layout_width="fill_parent"
@@ -219,7 +229,7 @@
               android:layout_width="wrap_content"
               android:layout_height="wrap_content"
               android:layout_marginLeft="10dp"
-              android:text="Round Number:"
+              android:text="@string/roundNumber_lbl"
               android:textAppearance="?android:attr/textAppearanceSmall"  />
   
           <TextView
@@ -235,7 +245,7 @@
               android:layout_width="wrap_content"
               android:layout_height="wrap_content"
               android:layout_marginLeft="10dp"
-              android:text="Start Date:"
+              android:text="@string/roundStartDate_lbl"
               android:textAppearance="?android:attr/textAppearanceSmall"  />
         
           <TextView
@@ -251,7 +261,7 @@
               android:layout_width="wrap_content"
               android:layout_height="wrap_content"
               android:layout_marginLeft="10dp"
-              android:text="End Date:"
+              android:text="@string/roundEndDate_lbl"
               android:textAppearance="?android:attr/textAppearanceSmall"  />
         
           <TextView
@@ -265,13 +275,15 @@
     </TableLayout>       
        	    	        
 	    <Button
+                android:drawableLeft="@drawable/ic_place_teal"
+                android:drawablePadding="8dp"
 	        style="@style/Widget.OpenHDS.Button.Secondary"
 	        android:id="@+id/locationBtn"
 	        android:layout_width="match_parent"
 	        android:layout_marginRight="10dp"
 	        android:layout_height="wrap_content"
 	        android:layout_marginLeft="10dp"
-	        android:text="Select Location" />
+	        android:text="@string/locationBtn_lbl" />
 	     
 	      <TableLayout xmlns:android="http://schemas.android.com/apk/res/android"
 	           android:layout_width="fill_parent"
@@ -282,7 +294,7 @@
 			        android:layout_width="wrap_content"
 			        android:layout_height="wrap_content"
 			        android:layout_marginLeft="10dp"
-			        android:text="ExtId:"
+			        android:text="@string/extid_lbl"
 			        android:textAppearance="?android:attr/textAppearanceSmall"  />
 	
 		    	<TextView
@@ -298,7 +310,7 @@
 			        android:layout_width="wrap_content"
 			        android:layout_height="wrap_content"
 			        android:layout_marginLeft="10dp"
-			        android:text="Name:"
+			        android:text="@string/locationName_lbl"
 			        android:textAppearance="?android:attr/textAppearanceSmall"  />
 		    
 		     	<TextView
@@ -314,7 +326,7 @@
 			        android:layout_width="wrap_content"
 			        android:layout_height="wrap_content"
 			        android:layout_marginLeft="10dp"
-			        android:text="Latitude:"
+			        android:text="@string/locationLatitude_lbl"
 			        android:textAppearance="?android:attr/textAppearanceSmall"  />
 		    
 		     	<TextView
@@ -330,7 +342,7 @@
 			        android:layout_width="wrap_content"
 			        android:layout_height="wrap_content"
 			        android:layout_marginLeft="10dp"
-			        android:text="Longitude:"
+			        android:text="@string/locationLongitude_lbl"
 			        android:textAppearance="?android:attr/textAppearanceSmall"  />
 		    
 		     	<TextView
@@ -343,19 +355,23 @@
 	    	</TableRow> 
 		</TableLayout>
 		   <Button
+                android:drawableLeft="@drawable/ic_search"
+                android:drawablePadding="8dp"
 	        android:id="@+id/searchlBtn"
 	        android:layout_width="182dp"
 	        android:layout_height="wrap_content"
 	        android:layout_marginLeft="10dp"
-	        android:text="Filter Location" />
+	        android:text="@string/searchlBtn_lbl" />
 	    <Button
+                android:drawableLeft="@drawable/ic_person_teal"
+                android:drawablePadding="8dp"
 	        style="@style/Widget.OpenHDS.Button.Secondary"
 	        android:id="@+id/individualBtn"
 	        android:layout_width="match_parent"
 	        android:layout_marginRight="10dp"
 	        android:layout_height="wrap_content"
 	        android:layout_marginLeft="10dp"
-	        android:text="Select Individual" />
+	        android:text="@string/individualBtn_lbl" />
 	    
 		      <TableLayout xmlns:android="http://schemas.android.com/apk/res/android"
 	           android:layout_width="fill_parent"
@@ -366,7 +382,7 @@
 			        android:layout_width="wrap_content"
 			        android:layout_height="wrap_content"
 			        android:layout_marginLeft="10dp"
-			        android:text="ExtId:"
+			        android:text="@string/extid_lbl"
 			        android:textAppearance="?android:attr/textAppearanceSmall"  />
 	
 		    	<TextView
@@ -382,7 +398,7 @@
 			        android:layout_width="wrap_content"
 			        android:layout_height="wrap_content"
 			        android:layout_marginLeft="10dp"
-			        android:text="First Name:"
+			        android:text="@string/individualFirstName_lbl"
 			        android:textAppearance="?android:attr/textAppearanceSmall"  />
 		    
 		     	<TextView
@@ -398,7 +414,7 @@
 			        android:layout_width="wrap_content"
 			        android:layout_height="wrap_content"
 			        android:layout_marginLeft="10dp"
-			        android:text="Last Name:"
+			        android:text="@string/individualLastName_lbl"
 			        android:textAppearance="?android:attr/textAppearanceSmall"  />
 		    
 		     	<TextView
@@ -414,7 +430,7 @@
 			        android:layout_width="wrap_content"
 			        android:layout_height="wrap_content"
 			        android:layout_marginLeft="10dp"
-			        android:text="Dob:"
+			        android:text="@string/dob_lbl"
 			        android:textAppearance="?android:attr/textAppearanceSmall"  />
 		    
 		     	<TextView
@@ -431,7 +447,7 @@
 			        android:layout_width="wrap_content"
 			        android:layout_height="wrap_content"
 			        android:layout_marginLeft="10dp"
-			        android:text="HHid"
+			        android:text="@string/socialgroup_id_lbl"
 			        android:textAppearance="?android:attr/textAppearanceSmall"  />
 		    
 		     	<TextView

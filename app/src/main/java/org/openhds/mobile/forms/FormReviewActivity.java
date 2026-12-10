@@ -62,7 +62,9 @@ public class FormReviewActivity extends Activity {
 	}
 
 	/** Status filter choices, in spinner order. */
-	private static final int SHOW_READY = 0, SHOW_ALL = 1, SHOW_DRAFTS = 2, SHOW_SENT = 3, SHOW_FAILED = 4;
+	private static final int[] TAB_TITLES = { R.string.review_tab_ready, R.string.review_tab_drafts,
+			R.string.review_tab_sent, R.string.review_tab_failed, R.string.review_tab_all };
+	private static final int SHOW_READY = 0, SHOW_DRAFTS = 1, SHOW_SENT = 2, SHOW_FAILED = 3, SHOW_ALL = 4;
 
 	private static class Row {
 		long id;
@@ -83,7 +85,7 @@ public class FormReviewActivity extends Activity {
 	private final List<String> formFilter = new ArrayList<String>();
 
 	private Spinner formSpinner;
-	private Spinner statusSpinner;
+	private org.openhds.mobile.utilities.TabStrip statusTabs;
 	private CheckBox selectAll;
 	private TextView summary;
 	private Button sendButton;
@@ -134,16 +136,17 @@ public class FormReviewActivity extends Activity {
 		root.setOrientation(LinearLayout.VERTICAL);
 		root.setPadding(pad, pad, pad, pad);
 
+		statusTabs = new org.openhds.mobile.utilities.TabStrip(this);
+		for (int t : TAB_TITLES) {
+			statusTabs.addTab(getString(t), 0);
+		}
+		statusTabs.setListener(new org.openhds.mobile.utilities.TabStrip.Listener() {
+			public void onTabSelected(int index) {
+				applyFilter();
+			}
+		});
 		formSpinner = new Spinner(this);
 		root.addView(formSpinner);
-		statusSpinner = new Spinner(this);
-		ArrayAdapter<String> statuses = new ArrayAdapter<String>(this, android.R.layout.simple_spinner_item,
-				new String[] { getString(R.string.review_show_ready), getString(R.string.review_show_all),
-						getString(R.string.review_show_drafts), getString(R.string.review_show_sent),
-						getString(R.string.review_show_failed) });
-		statuses.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
-		statusSpinner.setAdapter(statuses);
-		root.addView(statusSpinner);
 
 		LinearLayout bar = new LinearLayout(this);
 		bar.setGravity(Gravity.CENTER_VERTICAL);
@@ -170,12 +173,18 @@ public class FormReviewActivity extends Activity {
 		buttons.addView(sendButton, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
 		deleteButton = new Button(this);
 		deleteButton.setBackgroundResource(R.drawable.btn_secondary);
+		org.openhds.mobile.utilities.LayoutUtils.setIcon(deleteButton, R.drawable.ic_delete_teal);
+		org.openhds.mobile.utilities.LayoutUtils.setIcon(sendButton, R.drawable.ic_upload);
 		deleteButton.setTextColor(getResources().getColorStateList(R.color.btn_secondary_text));
 		LinearLayout.LayoutParams dlp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
 		dlp.leftMargin = dp(8);
 		buttons.addView(deleteButton, dlp);
 		root.addView(buttons);
-		setContentView(root);
+		LinearLayout outer = new LinearLayout(this);
+		outer.setOrientation(LinearLayout.VERTICAL);
+		outer.addView(statusTabs);
+		outer.addView(root, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
+		setContentView(outer);
 
 		AdapterView.OnItemSelectedListener refilter = new AdapterView.OnItemSelectedListener() {
 			public void onItemSelected(AdapterView<?> p, View v, int pos, long id) {
@@ -186,7 +195,6 @@ public class FormReviewActivity extends Activity {
 			}
 		};
 		formSpinner.setOnItemSelectedListener(refilter);
-		statusSpinner.setOnItemSelectedListener(refilter);
 		selectAll.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
 			public void onCheckedChanged(CompoundButton b, boolean checked) {
 				if (updatingSelectAll) {
@@ -290,7 +298,29 @@ public class FormReviewActivity extends Activity {
 			valid.add(r.id);
 		}
 		selected.retainAll(valid);
+		updateTabCounts();
 		applyFilter();
+	}
+
+	/** Shows how many forms each tab holds, e.g. "Ready (3)". */
+	private void updateTabCounts() {
+		int[] n = new int[TAB_TITLES.length];
+		for (Row r : all) {
+			if (InstanceProviderAPI.STATUS_INCOMPLETE.equals(r.status)) {
+				n[SHOW_DRAFTS]++;
+			} else if (InstanceProviderAPI.STATUS_SUBMITTED.equals(r.status)) {
+				n[SHOW_SENT]++;
+			} else {
+				n[SHOW_READY]++;
+				if (InstanceProviderAPI.STATUS_SUBMISSION_FAILED.equals(r.status)) {
+					n[SHOW_FAILED]++;
+				}
+			}
+			n[SHOW_ALL]++;
+		}
+		for (int i = 0; i < TAB_TITLES.length; i++) {
+			statusTabs.setTitle(i, getString(TAB_TITLES[i]) + " (" + n[i] + ")");
+		}
 	}
 
 	private String title(String jrFormId) {
@@ -301,7 +331,7 @@ public class FormReviewActivity extends Activity {
 	private void applyFilter() {
 		int fp = formSpinner.getSelectedItemPosition();
 		String form = fp >= 0 && fp < formFilter.size() ? formFilter.get(fp) : null;
-		int show = statusSpinner.getSelectedItemPosition();
+		int show = statusTabs.getSelected();
 		shown.clear();
 		for (Row r : all) {
 			if (form != null && !form.equals(r.jrFormId)) {
@@ -480,7 +510,7 @@ public class FormReviewActivity extends Activity {
 					} finally {
 						formIn.close();
 					}
-					s.setLanguageFor(Locale.getDefault().getLanguage());
+					s.applyPreferredLanguage(FormReviewActivity.this);
 					return s.questionList();
 				} catch (Exception e) {
 					return e;

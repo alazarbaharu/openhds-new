@@ -33,4 +33,11 @@ public class LayoutUtils {
 		return b;
 	}
 
+
+	/** Puts an icon to the left of a button's text. */
+	public static void setIcon(Button b, int drawableRes) {
+		b.setCompoundDrawablesWithIntrinsicBounds(drawableRes, 0, 0, 0);
+		b.setCompoundDrawablePadding((int) (8 * b.getResources().getDisplayMetrics().density));
+	}
+
 }

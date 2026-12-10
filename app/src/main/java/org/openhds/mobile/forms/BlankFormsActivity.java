@@ -68,7 +68,7 @@ public class BlankFormsActivity extends Activity {
 	private final Set<String> selected = new HashSet<String>();
 	private List<String[]> serverForms; // cached after the first load
 
-	private Spinner modeSpinner;
+	private org.openhds.mobile.utilities.TabStrip modeTabs;
 	private CheckBox selectAll;
 	private TextView summary;
 	private TextView empty;
@@ -82,6 +82,16 @@ public class BlankFormsActivity extends Activity {
 		setTitle(R.string.blank_forms_title);
 		FormStorage.init(this);
 		buildLayout();
+		if (savedInstanceState != null) {
+			modeTabs.select(savedInstanceState.getInt("tab", 0), false);
+		}
+		reload();
+	}
+
+	@Override
+	protected void onSaveInstanceState(Bundle out) {
+		super.onSaveInstanceState(out);
+		out.putInt("tab", modeTabs.getSelected());
 	}
 
 	private int dp(int v) {
@@ -89,7 +99,7 @@ public class BlankFormsActivity extends Activity {
 	}
 
 	private int mode() {
-		return modeSpinner.getSelectedItemPosition();
+		return modeTabs.getSelected();
 	}
 
 	private void buildLayout() {
@@ -98,12 +108,9 @@ public class BlankFormsActivity extends Activity {
 		root.setOrientation(LinearLayout.VERTICAL);
 		root.setPadding(pad, pad, pad, pad);
 
-		modeSpinner = new Spinner(this);
-		ArrayAdapter<String> modes = new ArrayAdapter<String>(this, android.R.layout.simple_spinner_item,
-				new String[] { getString(R.string.blank_forms_on_server), getString(R.string.blank_forms_on_tablet) });
-		modes.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
-		modeSpinner.setAdapter(modes);
-		root.addView(modeSpinner);
+		modeTabs = new org.openhds.mobile.utilities.TabStrip(this);
+		modeTabs.addTab(getString(R.string.blank_forms_on_server), R.drawable.ic_download_teal);
+		modeTabs.addTab(getString(R.string.blank_forms_on_tablet), R.drawable.ic_form_teal);
 
 		LinearLayout bar = new LinearLayout(this);
 		bar.setGravity(Gravity.CENTER_VERTICAL);
@@ -126,15 +133,16 @@ public class BlankFormsActivity extends Activity {
 
 		actionButton = new Button(this);
 		root.addView(actionButton);
-		setContentView(root);
+		LinearLayout outer = new LinearLayout(this);
+		outer.setOrientation(LinearLayout.VERTICAL);
+		outer.addView(modeTabs);
+		outer.addView(root, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
+		setContentView(outer);
 
-		modeSpinner.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
-			public void onItemSelected(AdapterView<?> p, View v, int pos, long id) {
+		modeTabs.setListener(new org.openhds.mobile.utilities.TabStrip.Listener() {
+			public void onTabSelected(int index) {
 				selected.clear();
 				reload();
-			}
-
-			public void onNothingSelected(AdapterView<?> p) {
 			}
 		});
 		selectAll.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
@@ -344,6 +352,8 @@ public class BlankFormsActivity extends Activity {
 		actionButton.setBackgroundResource(download ? R.drawable.btn_primary : R.drawable.btn_secondary);
 		actionButton.setTextColor(getResources().getColorStateList(
 				download ? R.color.btn_primary_text : R.color.btn_secondary_text));
+		org.openhds.mobile.utilities.LayoutUtils.setIcon(actionButton,
+				download ? R.drawable.ic_download : R.drawable.ic_delete_teal);
 	}
 
 	private class RowAdapter extends BaseAdapter {
