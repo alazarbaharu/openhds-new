@@ -104,7 +104,7 @@
     <string name="individualBtn_lbl">ግለሰቡን ምረጥ</string>
     <string name="individualFirstName_lbl">የመጀመሪያ ስም:</string>
     <string name="individualLastName_lbl">የመጨረሻ ስም:</string>
-    <string name="findLocationGeoPointBtn_lbl">የጂኦ ነጥቦችን በመጠቀም ቤቱን አግኝ</string>
+    <string name="findLocationGeoPointBtn_lbl">በጂፒኤስ በአቅራቢያዬ ያለ ቤት ፈልግ</string>
     <string name="createLocationBtn_lbl">ቤት ፍጠር</string>
     <string name="createVisitBtn_lbl">ጉብኝት ፍጠር</string>
     <string name="clearIndividualBtn_lbl">ግለሰቡን አጽዳ</string>
@@ -468,4 +468,41 @@
     <string name="search_socialgroup_lbl">ማህበራዊ ቡድን ፈልግ</string>
     <string name="socialgroup_id_lbl">የማህበራዊ ቡድን መለያ</string>
     <string name="socialgroup_name_lbl">የማህበራዊ ቡድን ስም</string>
+    <string name="gps_capture_title">የጂፒኤስ ቦታ በመመዝገብ ላይ</string>
+    <string name="gps_searching">ሳተላይቶችን በመፈለግ ላይ…</string>
+    <string name="gps_accuracy_now">ትክክለኛነት ±%1$.1f ሜ</string>
+    <string name="gps_satellites">ሳተላይቶች፡ %1$d በጥቅም ላይ / %2$d የሚታዩ</string>
+    <string name="gps_satellites_used">በጥቅም ላይ ያሉ ሳተላይቶች፡ %1$d</string>
+    <string name="gps_satellites_unknown">ሳተላይቶች፡ በመጠበቅ ላይ…</string>
+    <string name="gps_time_elapsed">ያለፈ ጊዜ፡ %1$s</string>
+    <string name="gps_best_so_far">እስካሁን የተሻለው ንባብ፡ ±%1$.1f ሜ</string>
+    <string name="gps_no_fix_yet">እስካሁን ንባብ የለም። ሰማዩ በግልጽ በሚታይበት ከቤት ውጭ ይቆዩ።</string>
+    <string name="gps_auto_save_hint">ትክክለኛነቱ %1$d ሜ ወይም ከዚያ በታች ሲደርስ በራሱ ይቀመጣል። የተሻለውን ንባብ በማንኛውም ጊዜ ማስቀመጥ ይችላሉ።</string>
+    <string name="gps_save_best">የተሻለውን አስቀምጥ</string>
+    <string name="gps_save_best_value">የተሻለውን አስቀምጥ (±%1$.1f ሜ)</string>
+    <string name="gps_turn_on">ጂፒኤስ ጠፍቷል። የሳተላይት ንባብ ለማግኘት አካባቢን (ከፍተኛ ትክክለኛነት) ያብሩ።</string>
+    <string name="nearby_title">በአቅራቢያዬ ያሉ ቤቶች</string>
+    <string name="nearby_gps_title">ያሉበትን ቦታ በመፈለግ ላይ</string>
+    <string name="nearby_refresh">ጂፒኤስ አድስ</string>
+    <string name="nearby_no_fix">ጂፒኤስን በመጠበቅ ላይ…</string>
+    <string name="nearby_status">የእርስዎ ቦታ ±%1$.0f ሜ · ጂፒኤስ ያላቸው %2$d ቤቶች፣ ቅርቡ መጀመሪያ</string>
+    <string name="nearby_empty">የሚታዩ የጂፒኤስ መጋጠሚያ ያላቸው ቤቶች እስካሁን የሉም።</string>
+    <string name="nearby_select">ይህን ቤት ምረጥ</string>
+    <string name="navigate_lbl">አቅጣጫ አሳይ</string>
+    <string name="show_on_map_lbl">በካርታ ላይ አሳይ</string>
+    <string name="navigate_to_location">ወደዚህ ቤት አቅጣጫ አሳይ</string>
+    <string name="location_has_no_gps">ይህ ቤት የጂፒኤስ መጋጠሚያ የለውም።</string>
+    <string name="no_map_app">የካርታ መተግበሪያ አልተጫነም። ጉግል ማፕስን ወይም ሌላ የካርታ መተግበሪያ ይጫኑ።</string>
+    <string name="distance_m">%1$d ሜ</string>
+    <string name="distance_km">%1$.1f ኪሜ</string>
+    <string-array name="compass_points">
+        <item>ሰሜን</item>
+        <item>ሰሜን ምሥራቅ</item>
+        <item>ምሥራቅ</item>
+        <item>ደቡብ ምሥራቅ</item>
+        <item>ደቡብ</item>
+        <item>ደቡብ ምዕራብ</item>
+        <item>ምዕራብ</item>
+        <item>ሰሜን ምዕራብ</item>
+    </string-array>
 </resources>

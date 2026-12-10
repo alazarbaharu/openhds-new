@@ -312,10 +312,39 @@ public class UpdateActivity extends Activity implements ValueFragment.ValueListe
                 .setShowAsAction(MenuItem.SHOW_AS_ACTION_IF_ROOM | MenuItem.SHOW_AS_ACTION_WITH_TEXT);
         menu.add(0, MENU_COLLECTED_FORMS, 2, R.string.review_title);
         menu.add(0, MENU_BLANK_FORMS, 3, R.string.blank_forms_title);
+        menu.add(0, MENU_NAVIGATE, 4, R.string.navigate_to_location);
+        menu.add(0, MENU_NEARBY, 5, R.string.findLocationGeoPointBtn_lbl);
         super.onCreateOptionsMenu(menu);
         return true;
 	}
     
+    @Override
+    public boolean onPrepareOptionsMenu(Menu menu) {
+        MenuItem nav = menu.findItem(MENU_NAVIGATE);
+        if (nav != null) {
+            nav.setVisible(selectedLocationCoords() != null);
+        }
+        return super.onPrepareOptionsMenu(menu);
+    }
+
+    /** Latitude and longitude of the location chosen in this visit, or null. */
+    private double[] selectedLocationCoords() {
+        Location loc = locationVisit == null ? null : locationVisit.getLocation();
+        if (loc == null) {
+            return null;
+        }
+        try {
+            double lat = Double.parseDouble(loc.getLatitude().trim());
+            double lon = Double.parseDouble(loc.getLongitude().trim());
+            if (lat == 0 && lon == 0) {
+                return null;
+            }
+            return new double[] { lat, lon };
+        } catch (RuntimeException e) {
+            return null;
+        }
+    }
+
     @Override
 	public void onResume()
 	{
@@ -337,6 +366,20 @@ public class UpdateActivity extends Activity implements ValueFragment.ValueListe
 		}
 		if (itemId == MENU_COLLECTED_FORMS) {
 			startActivity(org.openhds.mobile.forms.FormReviewActivity.intent(this, null, null));
+			return true;
+		}
+		if (itemId == MENU_NAVIGATE) {
+			double[] ll = selectedLocationCoords();
+			if (ll == null) {
+				Toast.makeText(this, R.string.location_has_no_gps, Toast.LENGTH_LONG).show();
+			} else {
+				org.openhds.mobile.utilities.MapNavigation.navigate(this, ll[0], ll[1],
+						locationVisit.getLocation().getName());
+			}
+			return true;
+		}
+		if (itemId == MENU_NEARBY) {
+			onLocationGeoPoint();
 			return true;
 		}
 		if (itemId == MENU_BLANK_FORMS) {
@@ -446,37 +489,50 @@ public class UpdateActivity extends Activity implements ValueFragment.ValueListe
                 cursor = Queries.getLocationByExtId(resolver, extId);
                 Location location = Converter.toLocation(cursor);
                
-                // * figure out the parent location hierarchy
-                cursor = Queries.getHierarchyByExtId(resolver, location.getHierarchy());
-                LocationHierarchy subvVllage = Converter.toHierarhcy(cursor, true);
-                
+                // * walk up the hierarchy from the location's level to the top
+                java.util.List<LocationHierarchy> chain = new java.util.ArrayList<LocationHierarchy>();
+                String parentId = location.getHierarchy();
+                while (parentId != null && parentId.length() > 0 && chain.size() < 8) {
+                    LocationHierarchy h = Converter.toHierarhcy(Queries.getHierarchyByExtId(resolver, parentId), true);
+                    if (h.getExtId() == null) {
+                        break;
+                    }
+                    chain.add(0, h);
+                    parentId = h.getParent();
+                }
+                // A root item above the first level is not one of the selectable levels.
+                while (levelNumbers > 0 && chain.size() > levelNumbers) {
+                    chain.remove(0);
+                }
+                for (int level = 0; level < chain.size(); level++) {
+                    setHierarchyLevel(level + 1, chain.get(level));
+                }
 
-                cursor = Queries.getHierarchyByExtId(resolver, subvVllage.getParent());
-                LocationHierarchy village = Converter.toHierarhcy(cursor, true);
-                
-                cursor = Queries.getHierarchyByExtId(resolver, village.getParent());
-                LocationHierarchy district = Converter.toHierarhcy(cursor, true);
-                
-                cursor = Queries.getHierarchyByExtId(resolver, district.getParent());
-                LocationHierarchy region = Converter.toHierarhcy(cursor, true);
-                
                 cursor = Queries.allRounds(resolver);
                 Round round = Converter.convertToRound(cursor);
-                
-                locationVisit.setHierarchy1(region);
-                locationVisit.setHierarchy2(district);
-                locationVisit.setHierarchy3(village);
-                locationVisit.setHierarchy4(subvVllage);
                 locationVisit.setRound(round);
                 locationVisit.setLocation(location);
-                
-                
+                cursor.close();
+
                 sf.setLocationVisit(locationVisit);
                 sf.setAll();
             	vf.onLoaderReset(null);
                 stateMachine.transitionTo("Create Visit");
-                cursor.close();
             }
+        }
+    }
+
+    private void setHierarchyLevel(int level, LocationHierarchy h) {
+        switch (level) {
+        case 1: locationVisit.setHierarchy1(h); break;
+        case 2: locationVisit.setHierarchy2(h); break;
+        case 3: locationVisit.setHierarchy3(h); break;
+        case 4: locationVisit.setHierarchy4(h); break;
+        case 5: locationVisit.setHierarchy5(h); break;
+        case 6: locationVisit.setHierarchy6(h); break;
+        case 7: locationVisit.setHierarchy7(h); break;
+        case 8: locationVisit.setHierarchy8(h); break;
+        default: break;
         }
     }
     
@@ -1195,6 +1251,8 @@ public class UpdateActivity extends Activity implements ValueFragment.ValueListe
     private static final int MENU_DEATHS = 9101;
     private static final int MENU_COLLECTED_FORMS = 9102;
     private static final int MENU_BLANK_FORMS = 9103;
+    private static final int MENU_NAVIGATE = 9104;
+    private static final int MENU_NEARBY = 9105;
 
     /**
      * Lists everyone recorded as dead at the selected location, including

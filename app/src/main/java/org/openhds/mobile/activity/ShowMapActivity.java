@@ -1,291 +1,308 @@
 package org.openhds.mobile.activity;
 
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Comparator;
 import java.util.List;
+import java.util.Locale;
 
 import org.openhds.mobile.R;
-import org.openhds.mobile.adapter.AdapterContent;
-import org.openhds.mobile.adapter.MapAdapter;
-import org.openhds.mobile.database.DatabaseAdapter;
 import org.openhds.mobile.database.queries.Converter;
 import org.openhds.mobile.database.queries.Queries;
-import org.openhds.mobile.utilities.PermissionsHelper;
+import org.openhds.mobile.utilities.GpsCapture;
+import org.openhds.mobile.utilities.LayoutUtils;
+import org.openhds.mobile.utilities.MapNavigation;
 
 import android.app.Activity;
 import android.app.AlertDialog;
-import android.content.Context;
 import android.content.DialogInterface;
 import android.content.Intent;
 import android.database.Cursor;
+import android.graphics.Typeface;
 import android.location.Location;
-import android.location.LocationListener;
-import android.location.LocationManager;
 import android.os.Bundle;
+import android.text.Editable;
+import android.text.TextWatcher;
+import android.util.TypedValue;
+import android.view.Gravity;
 import android.view.View;
+import android.view.ViewGroup;
 import android.widget.AdapterView;
-import android.widget.AdapterView.OnItemClickListener;
+import android.widget.BaseAdapter;
+import android.widget.Button;
+import android.widget.EditText;
+import android.widget.ImageButton;
+import android.widget.LinearLayout;
 import android.widget.ListView;
-import android.widget.Toast;
+import android.widget.TextView;
 
-import androidx.fragment.app.FragmentActivity;
-import androidx.fragment.app.FragmentManager;
+/**
+ * Finds locations near the field worker. It takes a GPS reading (with live
+ * satellites and accuracy), lists every location that has coordinates from the
+ * nearest to the farthest with its distance and direction, and lets the user
+ * either select a location or navigate to it on the map.
+ */
+public class ShowMapActivity extends Activity {
 
+	/** A reading this accurate is good enough to sort houses by distance. */
+	private static final float SEARCH_ACCURACY = 10f;
+	private static final int MAX_ROWS = 200;
 
-import com.google.android.gms.maps.CameraUpdateFactory;
-import com.google.android.gms.maps.GoogleMap;
-import com.google.android.gms.maps.GoogleMap.OnCameraIdleListener;
-import com.google.android.gms.maps.OnMapReadyCallback;
-import com.google.android.gms.maps.SupportMapFragment;
-import com.google.android.gms.maps.model.LatLng;
+	private static class Row {
+		org.openhds.mobile.model.Location loc;
+		double lat, lon;
+		float distance, bearing;
+	}
 
-
-public class ShowMapActivity extends FragmentActivity implements OnItemClickListener, OnCameraIdleListener, OnMapReadyCallback {
-	
-	private static final long MINIMUM_DISTANCE_CHANGE_FOR_UPDATES = 1; // meters
-	private static final long MINIMUM_TIME_BETWEEN_UPDATES = 1000; // milliseconds
-	private static final double METER_TO_MILE = 1609.34;
-	private static final double LOCATION_RADIUS = 0.5;
-	
-	private DatabaseAdapter databaseAdapter;
-	//private MapView mapView;
-	private ListView locationsView;
-	private LocationManager locationManager;
-	//private MyLocationOverlay myLocationOverlay;
-	private GeoUpdateHandler handler;
-	private GoogleMap googleMap;
-	private LatLng initialCameraTarget;
+	private final List<Row> all = new ArrayList<Row>();
+	private final List<Row> shown = new ArrayList<Row>();
+	private Location here;
+	private TextView status;
+	private EditText filter;
+	private RowAdapter adapter;
 
 	public void onCreate(Bundle bundle) {
 		super.onCreate(bundle);
-		setContentView(R.layout.map_view);
-		
-	    setDatabaseAdapter(new DatabaseAdapter(getBaseContext()));
-		handler = new GeoUpdateHandler();
-
-		FragmentManager myFragmentManager = getSupportFragmentManager();
-		   SupportMapFragment mySupportMapFragment
-		    = (SupportMapFragment)myFragmentManager.findFragmentById(R.id.mapview);
-		   // getMap() was removed from Play services; the map now arrives in onMapReady().
-		   mySupportMapFragment.getMapAsync(this);
-		locationsView = (ListView) findViewById(R.id.locationsListView);
-		locationsView.setOnItemClickListener(this);
-		
-		
-		locationManager = (LocationManager) getSystemService(Context.LOCATION_SERVICE);
-		
-		if (!PermissionsHelper.hasLocationPermission(this)) {
-			Toast.makeText(this, getString(R.string.permission_location_needed), Toast.LENGTH_LONG).show();
-			PermissionsHelper.requestMissing(this);
-			finish();
-			return;
+		setTitle(R.string.nearby_title);
+		if (getActionBar() != null) {
+			getActionBar().setDisplayHomeAsUpEnabled(true);
 		}
 
-		if (!locationManager.isProviderEnabled(LocationManager.GPS_PROVIDER))
-			buildAlertMessageNoGPS();
-		
-		else {
-			locationManager.requestLocationUpdates(LocationManager.GPS_PROVIDER, 
-					MINIMUM_TIME_BETWEEN_UPDATES, MINIMUM_DISTANCE_CHANGE_FOR_UPDATES, handler);
-			
-			
-			final LatLng pos = new LatLng(-0.4, 34.166667);
-			/*googleMap.addMarker(new MarkerOptions()
-			                          .position(rusinga)
-			                          .title("Rusinga")
-			                         .icon(BitmapDescriptorFactory.defaultMarker(BitmapDescriptorFactory.HUE_AZURE)));*/
-			
-			
-			//final LatLng pos = displayCurrentLocation();
-			initialCameraTarget = pos;
-			if (googleMap != null) {
-				googleMap.animateCamera(CameraUpdateFactory.newLatLngZoom(pos, 22));
+		LinearLayout root = new LinearLayout(this);
+		root.setOrientation(LinearLayout.VERTICAL);
+		root.setBackgroundResource(R.color.ohds_background);
+		int pad = dp(12);
+		root.setPadding(pad, pad, pad, 0);
+
+		LinearLayout top = new LinearLayout(this);
+		top.setOrientation(LinearLayout.HORIZONTAL);
+		top.setGravity(Gravity.CENTER_VERTICAL);
+		status = new TextView(this);
+		status.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
+		status.setTextColor(getResources().getColor(R.color.ohds_text_secondary));
+		top.addView(status, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
+		Button refresh = new Button(this);
+		refresh.setText(R.string.nearby_refresh);
+		LayoutUtils.setIcon(refresh, R.drawable.ic_gps);
+		refresh.setOnClickListener(new View.OnClickListener() {
+			public void onClick(View v) {
+				locate();
 			}
-			/*	googleMap.setOnCameraChangeListener(new OnCameraChangeListener() {
-			        public void onCameraChange(CameraPosition arg0) {
-			            googleMap.animateCamera(CameraUpdateFactory.newLatLngZoom(pos, 13));
-			        }
-			    });*/
-			
-			
-			displayCurrentLocation();
-			List<org.openhds.mobile.model.Location> nearestLocations = displayNearestLocations();
-			populateListView(nearestLocations);
-		}
+		});
+		top.addView(refresh);
+		root.addView(top);
+
+		filter = new EditText(this);
+		filter.setHint(R.string.list_filter_hint);
+		filter.setSingleLine(true);
+		filter.setCompoundDrawablesWithIntrinsicBounds(R.drawable.ic_search_teal, 0, 0, 0);
+		filter.setCompoundDrawablePadding(dp(8));
+		filter.addTextChangedListener(new TextWatcher() {
+			public void beforeTextChanged(CharSequence s, int a, int b, int c) {
+			}
+
+			public void onTextChanged(CharSequence s, int a, int b, int c) {
+			}
+
+			public void afterTextChanged(Editable s) {
+				applyFilter();
+			}
+		});
+		root.addView(filter);
+
+		ListView list = new ListView(this);
+		adapter = new RowAdapter();
+		list.setAdapter(adapter);
+		list.setOnItemClickListener(new AdapterView.OnItemClickListener() {
+			public void onItemClick(AdapterView<?> parent, View view, int position, long id) {
+				choose(shown.get(position));
+			}
+		});
+		TextView empty = new TextView(this);
+		empty.setText(R.string.nearby_empty);
+		empty.setPadding(0, dp(24), 0, 0);
+		empty.setGravity(Gravity.CENTER_HORIZONTAL);
+		root.addView(empty, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
+				ViewGroup.LayoutParams.WRAP_CONTENT));
+		list.setEmptyView(empty);
+		root.addView(list, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1));
+		setContentView(root);
+
+		loadLocations();
+		status.setText(R.string.nearby_no_fix);
+		locate();
 	}
 
-	private LatLng displayCurrentLocation() {
-		Location location = locationManager.getLastKnownLocation(LocationManager.NETWORK_PROVIDER);
-		if (location==null){
-			location = locationManager.getLastKnownLocation(LocationManager.GPS_PROVIDER);
+	@Override
+	public boolean onOptionsItemSelected(android.view.MenuItem item) {
+		if (item.getItemId() == android.R.id.home) {
+			finish();
+			return true;
 		}
-		if (location!=null){
-		String message = String.format(getString(R.string.map_curlocation_format_lbl),
-				location.getLongitude(), location.getLatitude());
-        Toast.makeText(this, message, Toast.LENGTH_LONG).show();        
-        return new LatLng(location.getLatitude() , location.getLongitude());
-		} else {
-			return new LatLng(-0.4, 34.166667);
-		}
+		return super.onOptionsItemSelected(item);
 	}
-	
-	
-	
-	private List<org.openhds.mobile.model.Location> displayNearestLocations() {
-		double currentLatitude;
-		double currentLongitude;
-		
-		Location currentLocation = locationManager.getLastKnownLocation(LocationManager.NETWORK_PROVIDER);
-		if (currentLocation==null){
-			currentLocation = locationManager.getLastKnownLocation(LocationManager.GPS_PROVIDER);
-		}
-		if (currentLocation!=null){
-			currentLatitude = currentLocation.getLatitude();
-			currentLongitude = currentLocation.getLongitude();
-		} else {
-			currentLatitude = -0.4;
-			currentLongitude = 34.166667;
-		}
-		
-		List<org.openhds.mobile.model.Location> nearestLocations = new ArrayList<org.openhds.mobile.model.Location>();
-		
+
+	private int dp(int v) {
+		return (int) (v * getResources().getDisplayMetrics().density + 0.5f);
+	}
+
+	private void loadLocations() {
+		all.clear();
 		Cursor cursor = Queries.allLocations(getContentResolver());
 		List<org.openhds.mobile.model.Location> locations = Converter.toLocationList(cursor);
 		for (org.openhds.mobile.model.Location loc : locations) {
-			
-			if (loc.getLatitude().equals("Unknown") || loc.getLongitude().equals("Unknown") || 
-				loc.getLatitude().equals("") || loc.getLongitude().equals(""))
+			Double lat = parse(loc.getLatitude());
+			Double lon = parse(loc.getLongitude());
+			if (lat == null || lon == null || (lat == 0 && lon == 0)) {
 				continue;
-			
-			double latitude = Double.parseDouble(loc.getLatitude());
-			double longitude = Double.parseDouble(loc.getLongitude());
-			
-			float[] results = new float[1];
-			Location.distanceBetween(currentLatitude, currentLongitude, latitude, longitude, results);
-			float result = results[0];
-			
-			if (result < (METER_TO_MILE * LOCATION_RADIUS))
-				nearestLocations.add(loc);
-		}
-		return nearestLocations;
-	}
-	
-	private void populateListView(List<org.openhds.mobile.model.Location> nearestLocations) {
-		AdapterContent[] content = new AdapterContent[nearestLocations.size()];
-		
-		for (int i = 0; i < nearestLocations.size(); i++) {
-			content[i] = new AdapterContent(nearestLocations.get(i).getName(), nearestLocations.get(i).getExtId());
-		}
-		
-		MapAdapter adapter = new MapAdapter(this, R.layout.custom_row, content);     
-        locationsView.setAdapter(adapter);
-	}
-	
-	private void buildAlertMessageNoGPS() {
-		AlertDialog.Builder alertDialogBuilder = new AlertDialog.Builder(this);
-		alertDialogBuilder.setTitle(getString(R.string.warning_lbl));
-		alertDialogBuilder.setMessage(getString(R.string.showmap_gps_disabled_lbl));
-		alertDialogBuilder.setPositiveButton("Ok", new DialogInterface.OnClickListener() {
-			public void onClick(DialogInterface dialog, int which) {
-				dialog.dismiss();
 			}
-		});	
-		AlertDialog alertDialog = alertDialogBuilder.create();
-		alertDialog.show();
-	}
-
-	
-	@Override
-	protected void onResume() {
-		super.onResume();
-		if (googleMap != null) {
-			if (PermissionsHelper.hasLocationPermission(this)) googleMap.setMyLocationEnabled(true);
-			googleMap.getUiSettings().setCompassEnabled(true);
-		}
-	}
-	
-	@Override
-	protected void onDestroy() {
-		super.onDestroy();
-		locationManager.removeUpdates(handler);
-	}
-
-	@Override
-	protected void onPause() {
-		super.onPause();
-		if (googleMap != null) {
-			if (PermissionsHelper.hasLocationPermission(this)) googleMap.setMyLocationEnabled(false);
-			googleMap.getUiSettings().setCompassEnabled(false);
-		}
-	}
-		
-	public void onItemClick(AdapterView<?> parent, View view, int position, long id) {
-		AdapterContent content = (AdapterContent) locationsView.getItemAtPosition(position);
-		Intent i = new Intent();
-		i.putExtra("name", content.getItem1());
-		i.putExtra("extId", content.getItem2());
-		setResult(Activity.RESULT_OK, i);
-		finish();	
-	}
-	
-	public DatabaseAdapter getDatabaseAdapter() {
-		return databaseAdapter;
-	}
-
-	public void setDatabaseAdapter(DatabaseAdapter databaseAdapter) {
-		this.databaseAdapter = databaseAdapter;
-	}
-
-	public class GeoUpdateHandler implements LocationListener {
-
-		public void onLocationChanged(Location location) {
-			int lat = (int) (location.getLatitude() * 1E6);
-			int lng = (int) (location.getLongitude() * 1E6);
-			final LatLng point = new LatLng(lat, lng);
-			if (googleMap != null) {
-				googleMap.setOnCameraIdleListener(new OnCameraIdleListener() {
-			        public void onCameraIdle() {
-			            googleMap.animateCamera(CameraUpdateFactory.newLatLngZoom(point, 13));
-			        }
-			    });
-			}
-	        displayCurrentLocation();
-		}
-
-	public void onProviderDisabled(String provider) { 
-			Toast.makeText(ShowMapActivity.this, getString(R.string.showmap_gps_turned_off), Toast.LENGTH_LONG).show();
-		}
-
-		public void onProviderEnabled(String provider) { 
-			Toast.makeText(ShowMapActivity.this, getString(R.string.showmap_gps_turned_on), Toast.LENGTH_LONG).show();
-		}
-
-		public void onStatusChanged(String provider, int status, Bundle extras) { 
-			Toast.makeText(ShowMapActivity.this, getString(R.string.showmap_gps_changed), Toast.LENGTH_LONG).show();
+			Row r = new Row();
+			r.loc = loc;
+			r.lat = lat;
+			r.lon = lon;
+			all.add(r);
 		}
 	}
 
-	public void onMapReady(GoogleMap map) {
-		googleMap = map;
-		if (PermissionsHelper.hasLocationPermission(this)) googleMap.setMyLocationEnabled(true);
+	static Double parse(String s) {
+		if (s == null) {
+			return null;
+		}
+		try {
+			double d = Double.parseDouble(s.trim());
+			return Double.isNaN(d) ? null : d;
+		} catch (NumberFormatException e) {
+			return null;
+		}
+	}
 
-		//googleMap.setMapType(GoogleMap.MAP_TYPE_HYBRID);
-		//googleMap.setMapType(GoogleMap.MAP_TYPE_NORMAL);
-		//googleMap.setMapType(GoogleMap.MAP_TYPE_TERRAIN);
-		googleMap.setMapType(GoogleMap.MAP_TYPE_SATELLITE);
-
-		googleMap.setOnCameraIdleListener(new OnCameraIdleListener() {
-			public void onCameraIdle() {
-				googleMap.animateCamera(CameraUpdateFactory.zoomTo(13));
-				googleMap.setOnCameraIdleListener(ShowMapActivity.this);
+	private void locate() {
+		GpsCapture.start(this, SEARCH_ACCURACY, R.string.nearby_gps_title, new GpsCapture.Listener() {
+			public void onLocation(Location best) {
+				here = best;
+				sortByDistance();
 			}
 		});
+	}
 
-		if (initialCameraTarget != null) {
-			googleMap.animateCamera(CameraUpdateFactory.newLatLngZoom(initialCameraTarget, 22));
+	private void sortByDistance() {
+		float[] out = new float[2];
+		for (Row r : all) {
+			Location.distanceBetween(here.getLatitude(), here.getLongitude(), r.lat, r.lon, out);
+			r.distance = out[0];
+			r.bearing = out[1];
+		}
+		Collections.sort(all, new Comparator<Row>() {
+			public int compare(Row a, Row b) {
+				return Float.compare(a.distance, b.distance);
+			}
+		});
+		status.setText(getString(R.string.nearby_status, here.getAccuracy(), all.size()));
+		applyFilter();
+	}
+
+	private void applyFilter() {
+		String q = filter.getText().toString().trim().toLowerCase(Locale.getDefault());
+		shown.clear();
+		if (here != null) {
+			for (Row r : all) {
+				if (q.length() == 0 || contains(r.loc.getName(), q) || contains(r.loc.getExtId(), q)) {
+					shown.add(r);
+					if (shown.size() >= MAX_ROWS) {
+						break;
+					}
+				}
+			}
+		}
+		adapter.notifyDataSetChanged();
+	}
+
+	private static boolean contains(String s, String q) {
+		return s != null && s.toLowerCase(Locale.getDefault()).contains(q);
+	}
+
+	private void choose(final Row r) {
+		String[] items = { getString(R.string.nearby_select), getString(R.string.navigate_lbl),
+				getString(R.string.show_on_map_lbl) };
+		new AlertDialog.Builder(this)
+				.setTitle(r.loc.getName() + " (" + r.loc.getExtId() + ")")
+				.setItems(items, new DialogInterface.OnClickListener() {
+					public void onClick(DialogInterface d, int which) {
+						if (which == 0) {
+							Intent i = new Intent();
+							i.putExtra("name", r.loc.getName());
+							i.putExtra("extId", r.loc.getExtId());
+							setResult(Activity.RESULT_OK, i);
+							finish();
+						} else if (which == 1) {
+							MapNavigation.navigate(ShowMapActivity.this, r.lat, r.lon, r.loc.getName());
+						} else {
+							MapNavigation.showOnMap(ShowMapActivity.this, r.lat, r.lon, r.loc.getName());
+						}
+					}
+				}).show();
+	}
+
+	private class RowAdapter extends BaseAdapter {
+		public int getCount() {
+			return shown.size();
+		}
+
+		public Object getItem(int position) {
+			return shown.get(position);
+		}
+
+		public long getItemId(int position) {
+			return position;
+		}
+
+		public View getView(int position, View convertView, ViewGroup parent) {
+			final Row r = shown.get(position);
+			LinearLayout row = new LinearLayout(ShowMapActivity.this);
+			row.setOrientation(LinearLayout.HORIZONTAL);
+			row.setGravity(Gravity.CENTER_VERTICAL);
+			row.setPadding(dp(8), dp(10), dp(4), dp(10));
+
+			LinearLayout text = new LinearLayout(ShowMapActivity.this);
+			text.setOrientation(LinearLayout.VERTICAL);
+			TextView name = new TextView(ShowMapActivity.this);
+			name.setText(r.loc.getName());
+			name.setTextSize(TypedValue.COMPLEX_UNIT_SP, 18);
+			name.setTypeface(Typeface.DEFAULT_BOLD);
+			name.setTextColor(getResources().getColor(R.color.ohds_text));
+			TextView id = new TextView(ShowMapActivity.this);
+			id.setText(r.loc.getExtId());
+			id.setTextColor(getResources().getColor(R.color.ohds_text_secondary));
+			text.addView(name);
+			text.addView(id);
+			row.addView(text, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
+
+			TextView dist = new TextView(ShowMapActivity.this);
+			String where = GpsCapture.formatDistance(ShowMapActivity.this, r.distance);
+			if (r.distance >= 5) {
+				where += "\n" + MapNavigation.compassPoint(ShowMapActivity.this, r.bearing);
+			}
+			dist.setText(where);
+			dist.setGravity(Gravity.RIGHT);
+			dist.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16);
+			dist.setTextColor(getResources().getColor(R.color.ohds_value));
+			dist.setPadding(dp(8), 0, dp(8), 0);
+			row.addView(dist);
+
+			ImageButton nav = new ImageButton(ShowMapActivity.this);
+			nav.setImageResource(R.drawable.ic_navigate_teal);
+			nav.setBackgroundResource(android.R.color.transparent);
+			nav.setContentDescription(getString(R.string.navigate_lbl));
+			nav.setPadding(dp(8), dp(8), dp(8), dp(8));
+			nav.setScaleType(android.widget.ImageView.ScaleType.CENTER);
+			nav.setFocusable(false);
+			nav.setOnClickListener(new View.OnClickListener() {
+				public void onClick(View v) {
+					MapNavigation.navigate(ShowMapActivity.this, r.lat, r.lon, r.loc.getName());
+				}
+			});
+			row.addView(nav, new LinearLayout.LayoutParams(dp(48), dp(48)));
+			return row;
 		}
 	}
-
-	public void onCameraIdle() {
-		// No-op, as onCameraChange was in the Eclipse version.
-	}
-} 
+}

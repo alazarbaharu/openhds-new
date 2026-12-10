@@ -193,6 +193,8 @@ public class EventFragment extends Fragment implements OnClickListener {
         int id = view.getId();
         view.setEnabled(false);
 		if (id == R.id.findLocationGeoPointBtn) {
+			// Opens a screen of its own; keep the button usable when the user comes back.
+			view.setEnabled(true);
 			listener.onLocationGeoPoint();
 		} else if (id == R.id.createLocationBtn) {
 			listener.onCreateLocation();
@@ -371,11 +373,15 @@ public class EventFragment extends Fragment implements OnClickListener {
             public void onEnterState() {
             	createLocationBtn.setVisibility(LinearLayout.VISIBLE);
                 createLocationBtn.setEnabled(true);
+            	findLocationGeoPointBtn.setVisibility(LinearLayout.VISIBLE);
+                findLocationGeoPointBtn.setEnabled(true);
             }
 
             public void onExitState() {
             	createLocationBtn.setVisibility(LinearLayout.GONE);
                 createLocationBtn.setEnabled(false);
+            	findLocationGeoPointBtn.setVisibility(LinearLayout.GONE);
+                findLocationGeoPointBtn.setEnabled(false);
             }
         });
     }

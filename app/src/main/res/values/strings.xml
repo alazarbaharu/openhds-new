@@ -125,7 +125,7 @@
     <string name="individualBtn_lbl">Select Individual</string>
     <string name="individualFirstName_lbl">First Name:</string>
     <string name="individualLastName_lbl">Last Name:</string>
-    <string name="findLocationGeoPointBtn_lbl">Find Location with GeoPoint</string>
+    <string name="findLocationGeoPointBtn_lbl">Find location near me (GPS)</string>
     <string name="createLocationBtn_lbl">Create Location</string>
     <string name="createVisitBtn_lbl">Create Visit</string>
     <string name="clearIndividualBtn_lbl">Clear Individual</string>
@@ -496,4 +496,41 @@
     <string name="search_socialgroup_lbl">Search for social group</string>
     <string name="socialgroup_id_lbl">Social group ID</string>
     <string name="socialgroup_name_lbl">Social group name</string>
+    <string name="gps_capture_title">Recording GPS location</string>
+    <string name="gps_searching">Searching for satellites…</string>
+    <string name="gps_accuracy_now">Accuracy ±%1$.1f m</string>
+    <string name="gps_satellites">Satellites: %1$d in use / %2$d in view</string>
+    <string name="gps_satellites_used">Satellites in use: %1$d</string>
+    <string name="gps_satellites_unknown">Satellites: waiting…</string>
+    <string name="gps_time_elapsed">Time elapsed: %1$s</string>
+    <string name="gps_best_so_far">Best reading so far: ±%1$.1f m</string>
+    <string name="gps_no_fix_yet">No reading yet. Stay outside with a clear view of the sky.</string>
+    <string name="gps_auto_save_hint">Saves automatically when accuracy reaches %1$d m or better. You can save the best reading at any time.</string>
+    <string name="gps_save_best">Save best</string>
+    <string name="gps_save_best_value">Save best (±%1$.1f m)</string>
+    <string name="gps_turn_on">GPS is off. Turn on Location (high accuracy) to get satellite readings.</string>
+    <string name="nearby_title">Locations near me</string>
+    <string name="nearby_gps_title">Finding where you are</string>
+    <string name="nearby_refresh">Update GPS</string>
+    <string name="nearby_no_fix">Waiting for GPS…</string>
+    <string name="nearby_status">Your position ±%1$.0f m · %2$d locations with GPS, nearest first</string>
+    <string name="nearby_empty">No locations with GPS coordinates to show yet.</string>
+    <string name="nearby_select">Select this location</string>
+    <string name="navigate_lbl">Navigate</string>
+    <string name="show_on_map_lbl">Show on map</string>
+    <string name="navigate_to_location">Navigate to this location</string>
+    <string name="location_has_no_gps">This location has no GPS coordinates.</string>
+    <string name="no_map_app">No map app is installed. Install Google Maps or another map app.</string>
+    <string name="distance_m">%1$d m</string>
+    <string name="distance_km">%1$.1f km</string>
+    <string-array name="compass_points">
+        <item>N</item>
+        <item>NE</item>
+        <item>E</item>
+        <item>SE</item>
+        <item>S</item>
+        <item>SW</item>
+        <item>W</item>
+        <item>NW</item>
+    </string-array>
 </resources>

@@ -21,14 +21,12 @@ import org.javarosa.core.model.data.helper.Selection;
 import org.javarosa.form.api.FormEntryPrompt;
 import org.openhds.mobile.R;
 
-import android.annotation.SuppressLint;
 import android.app.DatePickerDialog;
 import android.app.TimePickerDialog;
 import android.content.Context;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.location.Location;
-import android.location.LocationManager;
 import android.text.InputType;
 import android.util.TypedValue;
 import android.view.View;
@@ -427,63 +425,18 @@ public abstract class QuestionWidget extends LinearLayout {
 			}
 		}
 
-		private LocationManager lm;
-		private android.location.LocationListener listener;
-
-		@SuppressLint("MissingPermission")
 		private void record() {
-			if (!org.openhds.mobile.utilities.PermissionsHelper.hasLocationPermission(getContext())) {
-				Toast.makeText(getContext(), R.string.permission_location_needed, Toast.LENGTH_LONG).show();
+			if (!(getContext() instanceof android.app.Activity)) {
 				return;
 			}
-			lm = (LocationManager) getContext().getSystemService(Context.LOCATION_SERVICE);
-			// Start from the best recent fix, then keep improving it while the screen is open.
-			for (String provider : lm.getProviders(true)) {
-				Location l = lm.getLastKnownLocation(provider);
-				if (l != null && System.currentTimeMillis() - l.getTime() < 5 * 60 * 1000) {
-					accept(l);
-				}
-			}
-			if (listener == null) {
-				listener = new android.location.LocationListener() {
-					public void onLocationChanged(Location l) {
-						accept(l);
-					}
-
-					public void onStatusChanged(String p, int s, android.os.Bundle b) {
-					}
-
-					public void onProviderEnabled(String p) {
-					}
-
-					public void onProviderDisabled(String p) {
-					}
-				};
-				for (String provider : lm.getProviders(true)) {
-					if (LocationManager.GPS_PROVIDER.equals(provider) || LocationManager.NETWORK_PROVIDER.equals(provider)) {
-						lm.requestLocationUpdates(provider, 1000, 0, listener);
-					}
-				}
-			}
-			if (value == null) {
-				text.setText(R.string.form_location_waiting);
-			}
-		}
-
-		private void accept(Location l) {
-			if (value == null || l.getAccuracy() <= value[3]) {
-				value = new double[] { l.getLatitude(), l.getLongitude(), l.getAltitude(), l.getAccuracy() };
-				refresh();
-			}
-		}
-
-		@Override
-		protected void onDetachedFromWindow() {
-			super.onDetachedFromWindow();
-			if (lm != null && listener != null) {
-				lm.removeUpdates(listener);
-				listener = null;
-			}
+			org.openhds.mobile.utilities.GpsCapture.start((android.app.Activity) getContext(),
+					org.openhds.mobile.utilities.GpsCapture.DEFAULT_TARGET_ACCURACY, R.string.gps_capture_title,
+					new org.openhds.mobile.utilities.GpsCapture.Listener() {
+						public void onLocation(Location l) {
+							value = new double[] { l.getLatitude(), l.getLongitude(), l.getAltitude(), l.getAccuracy() };
+							refresh();
+						}
+					});
 		}
 
 		@Override
