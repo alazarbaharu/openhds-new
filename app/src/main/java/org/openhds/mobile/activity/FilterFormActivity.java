@@ -29,6 +29,8 @@ public class FilterFormActivity extends Activity implements ValueListener, Selec
         valueFragment = (ValueFormFragment) getFragmentManager().findFragmentById(R.id.valueFormFragment);
 
         processExtras();
+        // Show the forms that fit straight away, without having to tap Search first.
+        valueFragment.loadFilteredForms("", locationVisit);
     }
 
     private void processExtras() {

@@ -21,7 +21,8 @@ public class ExtraFormUpdate implements Updatable {
          try {
              Form form = xmlReader.readForm(new FileInputStream(new File(filepath)), jrFormId);
              
-             if (form == null) {
+             if (form == null || form.getIndExtId() == null || form.getIndExtId().length() == 0) {
+                 // A form for the house: nothing to mark on a person.
                  return;
              }
              

@@ -310,7 +310,6 @@ public class UpdateActivity extends Activity implements ValueFragment.ValueListe
 		MenuInflater inflater = getMenuInflater();
         inflater.inflate(R.menu.formmenu, menu);
         this.menuItemForm = menu.getItem(0);
-        menu.getItem(0).setVisible(false);
         menu.add(0, MENU_DEATHS, 1, R.string.deaths_menu)
                 .setShowAsAction(MenuItem.SHOW_AS_ACTION_IF_ROOM | MenuItem.SHOW_AS_ACTION_WITH_TEXT);
         menu.add(0, MENU_COLLECTED_FORMS, 2, R.string.review_title);
@@ -330,6 +329,12 @@ public class UpdateActivity extends Activity implements ValueFragment.ValueListe
         MenuItem nav = menu.findItem(MENU_NAVIGATE);
         if (nav != null) {
             nav.setVisible(selectedLocationCoords() != null);
+        }
+        // Extra forms: during a visit, for the house (no person selected) or for the selected person.
+        MenuItem extra = menu.findItem(R.id.extra_forms);
+        if (extra != null) {
+            extra.setVisible(locationVisit != null && locationVisit.getVisit() != null
+                    && locationVisit.getLocation() != null);
         }
         MenuItem correct = menu.findItem(MENU_CORRECT);
         if (correct != null) {
@@ -460,14 +465,20 @@ public class UpdateActivity extends Activity implements ValueFragment.ValueListe
              }
         	Form form =(Form) data.getExtras().getSerializable("form");
         	SocialGroup sg = null;
-        	cursor = Queries.getSocialGroupsByIndividualExtId(resolver,locationVisit.getSelectedIndividual().getExtId());
-        	if (cursor.moveToFirst()) {
+        	if (locationVisit.getSelectedIndividual() != null) {
+        		cursor = Queries.getSocialGroupsByIndividualExtId(resolver,locationVisit.getSelectedIndividual().getExtId());
+        	} else {
+        		// Extra form for the house: use the house's social group.
+        		cursor = resolver.query(OpenHDS.SocialGroups.CONTENT_LOCATION_ID_URI_BASE.buildUpon()
+        				.appendPath(locationVisit.getLocation().getExtId()).build(), null, null, null, null);
+        	}
+        	if (cursor != null && cursor.moveToFirst()) {
         		sg = Converter.convertToSocialGroup(cursor);
         		locationVisit.getLocation().setHead(sg.getGroupHead());
         	}
         	filledForm = formFiller.fillExtraForm(locationVisit, form.getName(), sg);
             updatable = new ExtraFormUpdate();
-        	cursor.close();
+        	if (cursor != null) cursor.close();
         	loadForm(SELECTED_XFORM);
         	break;
         case FILTER_BIRTH_FATHER:
@@ -1840,9 +1851,7 @@ public class UpdateActivity extends Activity implements ValueFragment.ValueListe
     }
     
     private void finishVisit(){
-    	if(menuItemForm != null) {
-          	menuItemForm.setVisible(false);
-    	}    
+        invalidateOptionsMenu();
     	locationVisit = locationVisit.completeVisit();
         sf.setLocationVisit(locationVisit);
         ef.setLocationVisit(locationVisit);
@@ -2318,10 +2327,7 @@ public class UpdateActivity extends Activity implements ValueFragment.ValueListe
     public void onClearIndividual() {
         locationVisit.setSelectedIndividual(null);
         stateMachine.transitionTo("Select Individual");
-        
-        if(this.menuItemForm != null) {
-        	this.menuItemForm.setVisible(false);
-        }
+        invalidateOptionsMenu();
     }
 
     /**
@@ -2368,6 +2374,11 @@ public class UpdateActivity extends Activity implements ValueFragment.ValueListe
             where.add(org.openhds.mobile.forms.FormsDatabaseHelper.INSTANCE_XML + " LIKE ?");
             args.add("%<motherId>" + form.getMotherExtId() + "</motherId>%");
         }
+        if (where.isEmpty() && form.getLocationId() != null && form.getLocationId().length() > 0) {
+            // A form for the house itself (e.g. an extra form with no person selected).
+            where.add(org.openhds.mobile.forms.FormsDatabaseHelper.INSTANCE_XML + " LIKE ?");
+            args.add("%<locationId>" + form.getLocationId() + "</locationId>%");
+        }
         if (where.isEmpty()) {
             return out;
         }
@@ -2407,7 +2418,11 @@ public class UpdateActivity extends Activity implements ValueFragment.ValueListe
     private void askReopenOrNew(final List<String[]> earlier, final int requestCode) {
         Individual who = locationVisit.getSelectedIndividual();
         String person = who != null ? personLabel(who)
-                : filledForm.getIndividualExtId() != null ? filledForm.getIndividualExtId() : filledForm.getMotherExtId();
+                : filledForm.getIndividualExtId() != null ? filledForm.getIndividualExtId()
+                : filledForm.getMotherExtId() != null ? filledForm.getMotherExtId()
+                : locationVisit.getLocation() != null
+                        ? locationVisit.getLocation().getName() + " (" + locationVisit.getLocation().getExtId() + ")"
+                        : filledForm.getLocationId();
         final List<CharSequence> items = new ArrayList<CharSequence>();
         java.text.DateFormat df = java.text.DateFormat.getDateTimeInstance(java.text.DateFormat.MEDIUM,
                 java.text.DateFormat.SHORT);
@@ -2754,6 +2769,17 @@ public class UpdateActivity extends Activity implements ValueFragment.ValueListe
     private void registerTransitions() {
         sf.registerTransitions(stateMachine);
         ef.registerTransitions(stateMachine);
+        // Menu items (Extra forms, Correct data) depend on the visit state.
+        for (String state : stateSequence) {
+            stateMachine.registerListener(state, new StateMachine.StateListener() {
+                public void onEnterState() {
+                    invalidateOptionsMenu();
+                }
+
+                public void onExitState() {
+                }
+            });
+        }
     }
 
     public void onHierarchy2Selected(LocationHierarchy subregion) {
@@ -2855,10 +2881,7 @@ public class UpdateActivity extends Activity implements ValueFragment.ValueListe
     public void onIndividualSelected(Individual individual) {
         locationVisit.setSelectedIndividual(individual);
         stateMachine.transitionTo("Select Event");
-        
-        if(this.menuItemForm != null) {
-        	this.menuItemForm.setVisible(true);
-        }
+        invalidateOptionsMenu();
         invalidateOptionsMenu();
         if (!internalSelection) {
             offerMembershipIfMissing(individual);

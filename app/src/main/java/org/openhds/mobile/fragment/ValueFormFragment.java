@@ -98,6 +98,14 @@ public class ValueFormFragment extends ListFragment implements LoaderCallbacks<C
    }
 
    private Loader<Cursor> buildFormCursorLoader(Bundle arg1) {
+       if (arg1.getString("gender") == null) {
+           // No person selected: a form for the house, so every extra form is offered.
+           if (TextUtils.isEmpty(arg1.getString("name"))) {
+               return buildCursorLoader(OpenHDS.Forms.CONTENT_ID_URI_BASE, null, null);
+           }
+           return buildCursorLoader(OpenHDS.Forms.CONTENT_ID_URI_BASE, OpenHDS.Forms.COLUMN_FORM_NAME + " like ?",
+                   new String[] { arg1.getString("name") });
+       }
        if (TextUtils.isEmpty(arg1.getString("name"))) {
            return buildCursorLoader(OpenHDS.Forms.CONTENT_ID_URI_BASE, OpenHDS.Forms.COLUMN_FORM_GENDER +"='All' OR "+OpenHDS.Forms.COLUMN_FORM_GENDER + " = ?",  new String[] {  arg1.getString("gender")});
        } else {
@@ -131,7 +139,9 @@ public class ValueFormFragment extends ListFragment implements LoaderCallbacks<C
        listCurrentlyDisplayed = Displayed.FORM;
        Bundle bundle = new Bundle();
        bundle.putString("name", formName);
-       bundle.putString("gender", location.getSelectedIndividual().getGender());
+       if (location.getSelectedIndividual() != null) {
+           bundle.putString("gender", location.getSelectedIndividual().getGender());
+       }
        getLoaderManager().restartLoader(FORM_LOADER, bundle, this);
    }
 

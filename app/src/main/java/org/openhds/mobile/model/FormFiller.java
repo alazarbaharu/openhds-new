@@ -243,13 +243,15 @@ public class FormFiller {
           
           addFieldWorker(locationVisit, form);
           addVisit(locationVisit, form);
-          addIndividual(locationVisit.getSelectedIndividual(), form);
+          Individual person = locationVisit.getSelectedIndividual();
+          if (person != null) {
+              addIndividual(person, form);
+              form.setFatherExtId(person.getFather());
+              form.setMotherExtId(person.getMother());
+          }
           form.setLocationId(locationVisit.getLocation().getExtId());
-          form.setFatherExtId(locationVisit.getSelectedIndividual().getFather());
           form.setHouseName(locationVisit.getLocation().getName());
           form.setRoundNumber(locationVisit.getRound().getRoundNumber());
-          form.setRoundNumber(locationVisit.getRound().getRoundNumber());
-          form.setMotherExtId(locationVisit.getSelectedIndividual().getMother());
           form.setHierarchyId(locationVisit.getLatestLevelExtId());
           if (sg !=null){
   			addHousehold(sg, form);
