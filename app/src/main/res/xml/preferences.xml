@@ -9,6 +9,23 @@
         android:summary="@string/openhds_server_url_default_summary"
         android:title="@string/openhds_server_url_title" />
     
+    <!-- Where finished forms are sent (OpenRosa: ODK Aggregate / ODK Central) -->
+    <EditTextPreference
+        android:dialogTitle="@string/form_server_url_title"
+        android:inputType="textUri"
+        android:key="@string/form_server_url_key"
+        android:summary="@string/form_server_url_summary"
+        android:title="@string/form_server_url_title" />
+    <EditTextPreference
+        android:inputType="text"
+        android:key="@string/form_server_username_key"
+        android:summary="@string/form_server_username_summary"
+        android:title="@string/form_server_username_title" />
+    <EditTextPreference
+        android:inputType="textPassword"
+        android:key="@string/form_server_password_key"
+        android:title="@string/form_server_password_title" />
+
   	<ListPreference   android:title="Language"
                       android:summary="Select the display language"
                       android:key="displayLanguage"

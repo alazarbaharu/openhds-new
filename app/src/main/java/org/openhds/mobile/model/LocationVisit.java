@@ -475,6 +475,11 @@ public class LocationVisit implements Serializable {
         return visit;
     }
 
+    /** Used to reopen a visit that was already done at this location in this round. */
+    public void setVisit(Visit visit) {
+        this.visit = visit;
+    }
+
     public boolean isVisitStarted() {
         return visit != null;
     }

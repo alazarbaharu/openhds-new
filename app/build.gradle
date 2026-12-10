@@ -28,6 +28,15 @@ android {
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_1_8
         targetCompatibility JavaVersion.VERSION_1_8
+        // JavaRosa uses Java 8 APIs that older Android versions lack
+        coreLibraryDesugaringEnabled true
+    }
+
+    packaging {
+        resources {
+            excludes += ['META-INF/DEPENDENCIES', 'META-INF/LICENSE*', 'META-INF/NOTICE*',
+                         'META-INF/versions/9/OSGI-INF/MANIFEST.MF']
+        }
     }
 
     // The app uses org.apache.http.* (DefaultHttpClient), removed from the SDK in API 23.
@@ -58,6 +67,18 @@ dependencies {
     implementation 'net.zetetic:android-database-sqlcipher:3.5.9@aar'
 
     implementation 'org.mindrot:jbcrypt:0.3m'
+
+    // ODK's form engine: renders the existing XForms (skip logic, constraints,
+    // calculations, translations) inside OpenHDS, replacing ODK Collect.
+    implementation('org.getodk:javarosa:4.4.1') {
+        exclude group: 'xmlpull', module: 'xmlpull'
+        exclude group: 'ch.qos.logback'
+        exclude group: 'org.bouncycastle'
+    }
+    implementation 'org.slf4j:slf4j-nop:1.7.36'
+    // Barcode / QR scanning for barcode questions (e.g. location ID labels)
+    implementation 'com.journeyapps:zxing-android-embedded:4.3.0'
+    coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs:2.0.4'
 
     testImplementation 'junit:junit:4.13.2'
 }

@@ -79,6 +79,11 @@ public class SyncDatabaseHelper implements SyncDatabaseListener {
 		}
 		progressDialog.dismiss();
 		initializeProgressDialog();
+		if (result.equals(HttpTask.EndResult.SUCCESS) && currentTask instanceof SyncFormsTask
+				&& callingContext instanceof SupervisorMainActivity) {
+			// The OpenHDS server only lists the extra forms; their XForm files come from the form server.
+			((SupervisorMainActivity) callingContext).downloadFormsFromFormServer();
+		}
 	}
 	
 	private void displayEmptyContentFailedDialog(){

@@ -208,7 +208,7 @@
 	<string name="update_unfinish_msg1">El cuestionario ha comenzado pero no se ha guardado. ¿Quieres borrarlo. Qué es lo que quieres hacer?</string>
 	<string name="update_unfinish_pos_button">Borrar impreso</string>
 	<string name="update_unfinish_neg_button">Editar impreso</string>
-	<string name="update_xform_not_found_msg">El XForm no se pudo encontrar dentro ODK Collect. Por favor, asegúrese de que existe y que tiene el nombre correcto.</string>
+	<string name="update_xform_not_found_msg">Este formulario aún no está en la tableta y no se pudo descargar. Revise la URL del servidor de formularios en Preferencias y la conexión, y luego pida a un supervisor que pulse Obtener formularios del servidor.</string>
 	<string name="visit_lbl">Visita</string>
 	<string name="update_finish_visit_msg">Hiciste captura de todos los eventos y deseas finalizar la visita?</string>
 	<string name="cancel_lbl">Anular</string>

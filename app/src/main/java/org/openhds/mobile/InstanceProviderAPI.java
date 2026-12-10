@@ -7,7 +7,8 @@ import android.provider.BaseColumns;
  * This class was taken from the OpenDataKit project version 1.11.1
  */
 public final class InstanceProviderAPI {
-    public static final String AUTHORITY = "org.odk.collect.android.provider.odk.instances";
+    // Now served by OpenHDS itself (forms.LocalFormsProvider), not ODK Collect.
+    public static final String AUTHORITY = "org.openhds.mobile.provider.instances";
 
     // This class cannot be instantiated
     private InstanceProviderAPI() {

@@ -68,6 +68,20 @@ public class OdkGeneratedFormLoadTask extends AsyncTask<Void, Void, Boolean> {
     protected Boolean doInBackground(Void... params) {
 
         Cursor cursor = getCursorForFormsProvider(filledForm.getFormName());
+        if (!cursor.moveToFirst()) {
+            // Not on the tablet yet (usually an extra form): fetch it from the form server, then look again.
+            cursor.close();
+            org.openhds.mobile.forms.FormServerClient client =
+                    org.openhds.mobile.forms.FormServerClient.fromPreferences(mContext);
+            if (client != null) {
+                try {
+                    client.downloadForms(mContext, filledForm.getFormName());
+                } catch (Exception e) {
+                    android.util.Log.w("OdkGeneratedFormLoadTask", "Could not download " + filledForm.getFormName(), e);
+                }
+            }
+            cursor = getCursorForFormsProvider(filledForm.getFormName());
+        }
         if (cursor.moveToFirst()) {
             String jrFormId = cursor.getString(0);
             String formFilePath = cursor.getString(1);
@@ -351,11 +365,11 @@ public class OdkGeneratedFormLoadTask extends AsyncTask<Void, Void, Boolean> {
          df.setTimeZone(TimeZone.getDefault());
          String date = df.format(new Date());
 
-        File root = Environment.getExternalStorageDirectory();
+        org.openhds.mobile.forms.FormStorage.init(mContext);
+        File root = org.openhds.mobile.forms.FormStorage.instancesDir();
 /*        String destinationPath = root.getAbsolutePath() + File.separator + "Android" + File.separator + "data"
                 + File.separator + "org.openhds.mobile" + File.separator + "files"+ File.separator + jrFormId + date;*/
-        String destinationPath = root.getAbsolutePath() + File.separator + "odk" + File.separator + "instances"
-                + File.separator +jrFormId + "_" + date;
+        String destinationPath = root.getAbsolutePath() + File.separator + jrFormId + "_" + date;
         
         File baseDir = new File(destinationPath);
         /*File baseDir = null;

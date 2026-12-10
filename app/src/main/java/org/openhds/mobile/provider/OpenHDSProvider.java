@@ -511,7 +511,10 @@ public class OpenHDSProvider extends ContentProvider {
             qb.appendWhere("s." + OpenHDS.Individuals.COLUMN_RESIDENCE_END_TYPE + " != 'DTH'");         
            
             qb.setProjectionMap(individualsJoinProjectionMap);
-            sortOrder = "x." + OpenHDS.IndividualGroups.COLUMN_SOCIALGROUPUUID +", s." + OpenHDS.Individuals._ID;
+            // Keep an explicit priority order (used by the in-migration search); otherwise group by household.
+            if (sortOrder == null || !sortOrder.startsWith("CASE WHEN")) {
+                sortOrder = "x." + OpenHDS.IndividualGroups.COLUMN_SOCIALGROUPUUID +", s." + OpenHDS.Individuals._ID;
+            }
             break; 
         case LOCATIONS:
             qb.setTables(OpenHDS.Locations.TABLE_NAME);
