@@ -418,7 +418,8 @@ public class DashboardActivity extends Activity {
 		if (r == null) {
 			return getString(R.string.dashboard_no_round);
 		}
-		return getString(R.string.dashboard_round, r.getRoundNumber(), day(r.getStartDate()), day(r.getEndDate()));
+		return getString(R.string.dashboard_round, r.getRoundNumber(), org.openhds.mobile.utilities.EthiopianCalendar.display(this, day(r.getStartDate())),
+				org.openhds.mobile.utilities.EthiopianCalendar.display(this, day(r.getEndDate())));
 	}
 
 	private static String day(String s) {

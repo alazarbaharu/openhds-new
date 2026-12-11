@@ -228,6 +228,7 @@ public class SyncEntitiesTask extends
 			// custom fields added on the server; the forms add them as questions
 			entity = Entity.SETTINGS;
 			downloadCustomFields();
+			downloadCalendar();
 		} catch (Exception e) {
 			if(e instanceof HttpException && e.getMessage() != null){
 				if(e.getMessage().equalsIgnoreCase(HttpTask.EndResult.NO_CONTENT.name())){
@@ -1178,6 +1179,36 @@ public class SyncEntitiesTask extends
 		cv.put(OpenHDS.Events.COLUMN_VISIT, parser.getAttributeValue(null, "visit"));
 		cv.put(OpenHDS.Events.COLUMN_DATE, parser.getAttributeValue(null, "date"));
 		return cv;
+	}
+
+	/**
+	 * Reads the site's calendar (Ethiopian or Gregorian) from /api/rest/branding.
+	 * Older servers don't have it: the tablet keeps its current setting then.
+	 */
+	private void downloadCalendar() {
+		try {
+			httpGet = new HttpGet(baseurl + API_PATH + "/branding");
+			InputStream in = getResponse();
+			if (in == null) {
+				return;
+			}
+			java.io.ByteArrayOutputStream buf = new java.io.ByteArrayOutputStream();
+			try {
+				byte[] b = new byte[4096];
+				int n;
+				while ((n = in.read(b)) != -1) {
+					buf.write(b, 0, n);
+				}
+			} finally {
+				in.close();
+			}
+			org.json.JSONObject o = new org.json.JSONObject(buf.toString("UTF-8"));
+			if (o.has("calendar")) {
+				org.openhds.mobile.utilities.EthiopianCalendar.setServerCalendar(mContext, o.optString("calendar"));
+			}
+		} catch (Exception e) {
+			Log.w("SyncEntitiesTask", "Could not read the server's calendar setting", e);
+		}
 	}
 
 	/** Saves the server's custom field definitions for the forms; removes them when the server has none. */

@@ -511,7 +511,7 @@ public class FormReviewActivity extends Activity {
 						formIn.close();
 					}
 					s.applyPreferredLanguage(FormReviewActivity.this);
-					return s.questionList();
+					return s.questionList(FormReviewActivity.this);
 				} catch (Exception e) {
 					return e;
 				}

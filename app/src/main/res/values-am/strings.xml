@@ -628,4 +628,16 @@
     <string name="backup_password_message">ምትኬዎች በዚህ የይለፍ ቃል ይቆለፋሉ። ምትኬውን እንደገና ለመክፈት ያስፈልጋል፤ ስለዚህ ሱፐርቫይዘርዎ የሚያውቀውን ይጠቀሙ።</string>
     <string name="backup_password_saved">የምትኬ የይለፍ ቃል ተቀምጧል። ምትኬ በቀን ሁለት ጊዜ ይያዛል።</string>
     <string name="backup_later">በኋላ</string>
+    <string-array name="ec_months">
+        <item>መስከረም</item><item>ጥቅምት</item><item>ኅዳር</item><item>ታኅሣሥ</item><item>ጥር</item>
+        <item>የካቲት</item><item>መጋቢት</item><item>ሚያዝያ</item><item>ግንቦት</item><item>ሰኔ</item>
+        <item>ሐምሌ</item><item>ነሐሴ</item><item>ጳጉሜ</item>
+    </string-array>
+    <string name="ec_date">%1$s ዓ.ም.</string>
+    <string name="ec_picker_gc">በፈረንጅ አቆጣጠር፦ %1$s</string>
+    <string name="calendar_title">የቀን አቆጣጠር</string>
+    <string name="calendar_summary">ቀኖች የሚታዩበትና የሚገቡበት አቆጣጠር። ቀኖች ሁልጊዜ በፈረንጅ አቆጣጠር ይቀመጣሉ።</string>
+    <string-array name="calendar_entries">
+        <item>እንደ ሰርቨሩ</item><item>የኢትዮጵያ (ዓ.ም.)</item><item>የፈረንጅ (G.C.)</item>
+    </string-array>
 </resources>

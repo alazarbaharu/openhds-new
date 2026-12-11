@@ -475,7 +475,7 @@ public class FormEntryActivity extends Activity {
 	/** Lists every question with its answer; tapping one jumps there. */
 	private void showQuestionList() {
 		saveCurrentAnswers(false);
-		final List<FormSession.JumpItem> items = session.questionList();
+		final List<FormSession.JumpItem> items = session.questionList(this);
 		FormIndex here = session.getController().getModel().getFormIndex();
 		int current = 0;
 		for (int i = 0; i < items.size(); i++) {
