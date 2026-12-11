@@ -960,7 +960,7 @@ public class UpdateActivity extends Activity implements ValueFragment.ValueListe
             		Visit visit = locationVisit.getVisit();
             		if(visit != null && visit.getRealVisit()){
             			stateMachine.transitionTo(SELECT_INDIVIDUAL);
-            			checkHousehold(null);
+            			runVisitStartChecks(); // pending pregnancies, then the household check
             		}
             		else{
             			onFinishVisit();
