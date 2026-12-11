@@ -1286,7 +1286,7 @@ public class UpdateActivity extends Activity implements ValueFragment.ValueListe
         }
         new AlertDialog.Builder(this)
                 .setTitle(getString(R.string.reopen_visit_title, existing.getExtId(),
-                        existing.getDate() == null ? "" : existing.getDate()))
+                        existing.getDate() == null ? "" : org.openhds.mobile.utilities.EthiopianCalendar.display(this, existing.getDate())))
                 .setItems(options.toArray(new CharSequence[options.size()]), new DialogInterface.OnClickListener() {
                     public void onClick(DialogInterface dialog, int which) {
                         if (locationVisit.getVisitLevel() == null) {
@@ -1465,7 +1465,7 @@ public class UpdateActivity extends Activity implements ValueFragment.ValueListe
                 b.append("\n").append(getString(R.string.deaths_died_on, date));
             }
             if (d.getDob() != null) {
-                b.append("\n").append(getString(R.string.deaths_born_on, d.getDob()));
+                b.append("\n").append(getString(R.string.deaths_born_on, org.openhds.mobile.utilities.EthiopianCalendar.display(this, d.getDob())));
             }
             labels[i] = b.toString();
         }
@@ -1563,10 +1563,10 @@ public class UpdateActivity extends Activity implements ValueFragment.ValueListe
             org.openhds.mobile.forms.PregnancyTracker.Pending p = details.get(i);
             msg.append("\n•  ").append(personLabel(mothers.get(i)));
             if (p.recordedDate != null) {
-                msg.append("\n    ").append(getString(R.string.pregnancy_recorded_on, p.recordedDate));
+                msg.append("\n    ").append(getString(R.string.pregnancy_recorded_on, org.openhds.mobile.utilities.EthiopianCalendar.display(this, p.recordedDate)));
             }
             if (p.expectedDeliveryDate != null) {
-                msg.append("\n    ").append(getString(R.string.pregnancy_expected_on, p.expectedDeliveryDate));
+                msg.append("\n    ").append(getString(R.string.pregnancy_expected_on, org.openhds.mobile.utilities.EthiopianCalendar.display(this, p.expectedDeliveryDate)));
             }
         }
         if (force) {

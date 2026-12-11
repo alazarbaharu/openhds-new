@@ -278,6 +278,11 @@ public class FormSession {
 
 	/** Every relevant question in the form, in order, with its current answer. */
 	public List<JumpItem> questionList() {
+		return questionList(null);
+	}
+
+	/** As above; with a context, dates are shown in the calendar chosen for the site. */
+	public List<JumpItem> questionList(android.content.Context context) {
 		FormEntryModel model = controller.getModel();
 		List<JumpItem> out = new ArrayList<JumpItem>();
 		FormIndex i = model.incrementIndex(FormIndex.createBeginningOfFormIndex(), true);
@@ -289,7 +294,7 @@ public class FormSession {
 					label = p.getQuestion().getBind() != null
 							? String.valueOf(((TreeReference) p.getQuestion().getBind().getReference()).getNameLast()) : "?";
 				}
-				out.add(new JumpItem(i, label, p.getAnswerText(), pathOf(i)));
+				out.add(new JumpItem(i, label, context == null ? p.getAnswerText() : QuestionWidget.answerText(context, p), pathOf(i)));
 			}
 			i = model.incrementIndex(i, true);
 		}

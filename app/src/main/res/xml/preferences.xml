@@ -50,4 +50,11 @@
                       android:entries="@array/listArray"
                       android:entryValues="@array/listValues" />
 
+    <ListPreference android:title="@string/calendar_title"
+                    android:summary="@string/calendar_summary"
+                    android:key="calendar_mode"
+                    android:defaultValue="auto"
+                    android:entries="@array/calendar_entries"
+                    android:entryValues="@array/calendar_values" />
+
 </PreferenceScreen>

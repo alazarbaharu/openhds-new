@@ -389,8 +389,8 @@ public class SelectionFragment extends Fragment implements OnClickListener {
         }
 
         roundNumberText.setText(round.getRoundNumber());
-        roundStartDateText.setText(round.getStartDate());
-        roundEndDateText.setText(round.getEndDate());
+        roundStartDateText.setText(org.openhds.mobile.utilities.EthiopianCalendar.display(getActivity(), round.getStartDate()));
+        roundEndDateText.setText(org.openhds.mobile.utilities.EthiopianCalendar.display(getActivity(), round.getEndDate()));
     }
 
     public void onClick(View view) {
@@ -776,7 +776,7 @@ public class SelectionFragment extends Fragment implements OnClickListener {
         individualFirstNameText.setText(selectedIndividual.getFirstName());
         individualLastNameText.setText(selectedIndividual.getLastName());
         individualExtIdText.setText(selectedIndividual.getExtId());
-        individualDobText.setText(selectedIndividual.getDob());
+        individualDobText.setText(org.openhds.mobile.utilities.EthiopianCalendar.display(getActivity(), selectedIndividual.getDob()));
     }
 
     private void setLocation() {

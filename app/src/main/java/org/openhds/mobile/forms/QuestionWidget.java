@@ -104,6 +104,16 @@ public abstract class QuestionWidget extends LinearLayout {
 		return (int) TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, v, getResources().getDisplayMetrics());
 	}
 
+	/** The answer as text; dates in the Ethiopian calendar when it is on. */
+	public static String answerText(Context c, FormEntryPrompt p) {
+		IAnswerData value = p.getAnswerValue();
+		if (value != null && value.getValue() instanceof Date
+				&& org.openhds.mobile.utilities.EthiopianCalendar.isOn(c)) {
+			return DateWidget.format(c, (Date) value.getValue(), value instanceof DateTimeData);
+		}
+		return p.getAnswerText();
+	}
+
 	/** Picks the right widget for a prompt. */
 	public static QuestionWidget create(Context c, FormEntryPrompt p) {
 		if (p.isReadOnly()) {
@@ -137,7 +147,7 @@ public abstract class QuestionWidget extends LinearLayout {
 		ReadOnlyWidget(Context c, FormEntryPrompt p) {
 			super(c, p);
 			TextView v = new TextView(c);
-			String answer = p.getAnswerText();
+			String answer = answerText(c, p);
 			v.setText(answer == null ? "" : answer);
 			v.setTextSize(TypedValue.COMPLEX_UNIT_SP, 18);
 			addInput(v);
@@ -266,21 +276,65 @@ public abstract class QuestionWidget extends LinearLayout {
 			if (value != null) {
 				cal.setTime(value);
 			}
+			final boolean ec = org.openhds.mobile.utilities.EthiopianCalendar.isOn(getContext());
 			View v = View.inflate(getContext(), R.layout.form_date_picker, null);
 			final DatePicker dp = (DatePicker) v.findViewById(R.id.date_picker);
 			final TimePicker tp = (TimePicker) v.findViewById(R.id.time_picker);
 			final TextView preview = (TextView) v.findViewById(R.id.date_preview);
+			final android.widget.NumberPicker ecDay = (android.widget.NumberPicker) v.findViewById(R.id.ec_day);
+			final android.widget.NumberPicker ecMonth = (android.widget.NumberPicker) v.findViewById(R.id.ec_month);
+			final android.widget.NumberPicker ecYear = (android.widget.NumberPicker) v.findViewById(R.id.ec_year);
+			final TextView gregorian = (TextView) v.findViewById(R.id.ec_gregorian);
 			final Runnable update = new Runnable() {
 				public void run() {
-					preview.setText(format(read(dp, tp)));
+					Date d = read(dp, tp, ec, ecDay, ecMonth, ecYear);
+					preview.setText(format(getContext(), d, withTime));
+					if (ec) {
+						gregorian.setText(getContext().getString(R.string.ec_picker_gc,
+								DateFormat.getDateInstance(DateFormat.MEDIUM).format(d)));
+					}
 				}
 			};
-			dp.init(cal.get(Calendar.YEAR), cal.get(Calendar.MONTH), cal.get(Calendar.DAY_OF_MONTH),
-					new DatePicker.OnDateChangedListener() {
-						public void onDateChanged(DatePicker view, int y, int m, int d) {
-							update.run();
-						}
-					});
+			if (ec) {
+				dp.setVisibility(GONE);
+				v.findViewById(R.id.ec_picker).setVisibility(VISIBLE);
+				gregorian.setVisibility(VISIBLE);
+				int[] e = org.openhds.mobile.utilities.EthiopianCalendar.toEthiopian(cal.getTime());
+				int thisYear = org.openhds.mobile.utilities.EthiopianCalendar.toEthiopian(new Date())[0];
+				ecYear.setMinValue(Math.min(1890, e[0]));
+				ecYear.setMaxValue(Math.max(thisYear + 1, e[0]));
+				ecYear.setValue(e[0]);
+				ecYear.setWrapSelectorWheel(false);
+				ecMonth.setMinValue(1);
+				ecMonth.setMaxValue(13);
+				ecMonth.setDisplayedValues(getResources().getStringArray(R.array.ec_months));
+				ecMonth.setValue(e[1]);
+				ecDay.setMinValue(1);
+				ecDay.setMaxValue(org.openhds.mobile.utilities.EthiopianCalendar.daysInMonth(e[0], e[1]));
+				ecDay.setValue(e[2]);
+				android.widget.NumberPicker.OnValueChangeListener l = new android.widget.NumberPicker.OnValueChangeListener() {
+					public void onValueChange(android.widget.NumberPicker picker, int oldVal, int newVal) {
+						// Pagume has 5 or 6 days; keep the day within the month.
+						ecDay.setMaxValue(org.openhds.mobile.utilities.EthiopianCalendar.daysInMonth(ecYear.getValue(),
+								ecMonth.getValue()));
+						update.run();
+					}
+				};
+				// Scroll only: typing into the wheels pops up the keyboard over the OK button.
+				ecDay.setDescendantFocusability(android.view.ViewGroup.FOCUS_BLOCK_DESCENDANTS);
+				ecMonth.setDescendantFocusability(android.view.ViewGroup.FOCUS_BLOCK_DESCENDANTS);
+				ecYear.setDescendantFocusability(android.view.ViewGroup.FOCUS_BLOCK_DESCENDANTS);
+				ecDay.setOnValueChangedListener(l);
+				ecMonth.setOnValueChangedListener(l);
+				ecYear.setOnValueChangedListener(l);
+			} else {
+				dp.init(cal.get(Calendar.YEAR), cal.get(Calendar.MONTH), cal.get(Calendar.DAY_OF_MONTH),
+						new DatePicker.OnDateChangedListener() {
+							public void onDateChanged(DatePicker view, int y, int m, int d) {
+								update.run();
+							}
+						});
+			}
 			if (withTime) {
 				tp.setVisibility(VISIBLE);
 				tp.setIs24HourView(true);
@@ -300,7 +354,10 @@ public abstract class QuestionWidget extends LinearLayout {
 						public void onClick(android.content.DialogInterface d, int which) {
 							dp.clearFocus(); // commits a value typed into a spinner
 							tp.clearFocus();
-							value = read(dp, tp);
+							ecDay.clearFocus();
+							ecMonth.clearFocus();
+							ecYear.clearFocus();
+							value = read(dp, tp, ec, ecDay, ecMonth, ecYear);
 							refresh();
 						}
 					})
@@ -308,21 +365,48 @@ public abstract class QuestionWidget extends LinearLayout {
 					.show();
 		}
 
-		private Date read(DatePicker dp, TimePicker tp) {
+		/** The chosen date as a Gregorian Date, whichever calendar the picker shows. */
+		private Date read(DatePicker dp, TimePicker tp, boolean ec, android.widget.NumberPicker ecDay,
+				android.widget.NumberPicker ecMonth, android.widget.NumberPicker ecYear) {
+			int y, m, d;
+			if (ec) {
+				int day = Math.min(ecDay.getValue(),
+						org.openhds.mobile.utilities.EthiopianCalendar.daysInMonth(ecYear.getValue(), ecMonth.getValue()));
+				int[] g = org.openhds.mobile.utilities.EthiopianCalendar.toGregorian(ecYear.getValue(), ecMonth.getValue(), day);
+				y = g[0];
+				m = g[1] - 1;
+				d = g[2];
+			} else {
+				y = dp.getYear();
+				m = dp.getMonth();
+				d = dp.getDayOfMonth();
+			}
 			Calendar c = Calendar.getInstance();
 			c.clear();
 			if (withTime) {
-				c.set(dp.getYear(), dp.getMonth(), dp.getDayOfMonth(), tp.getCurrentHour(), tp.getCurrentMinute(), 0);
+				c.set(y, m, d, tp.getCurrentHour(), tp.getCurrentMinute(), 0);
 			} else {
-				c.set(dp.getYear(), dp.getMonth(), dp.getDayOfMonth(), 12, 0, 0);
+				c.set(y, m, d, 12, 0, 0);
 			}
 			return c.getTime();
 		}
 
 		private String format(Date d) {
+			return format(getContext(), d, withTime);
+		}
+
+		/** A date answer for display, in the Ethiopian calendar when it is on. */
+		static String format(Context c, Date d, boolean withTime) {
 			DateFormat f = withTime ? DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT)
 					: DateFormat.getDateInstance(DateFormat.MEDIUM);
-			return f.format(d);
+			if (!org.openhds.mobile.utilities.EthiopianCalendar.isOn(c)) {
+				return f.format(d);
+			}
+			String s = org.openhds.mobile.utilities.EthiopianCalendar.format(c, d, f);
+			if (withTime) {
+				s += " " + DateFormat.getTimeInstance(DateFormat.SHORT).format(d);
+			}
+			return s;
 		}
 
 		@Override

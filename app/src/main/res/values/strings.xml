@@ -657,4 +657,19 @@
     <string name="backup_password_saved">Backup password saved. Backups now run twice a day.</string>
     <string name="backup_later">Later</string>
     <string name="backup_readme">This is an OpenHDS backup of the data collected on a tablet, locked with the backup password.\nTo restore it, open OpenHDS, go to Share data, tap Import from file and enter the backup password. Import the full backup first, then the newer ones.\n</string>
+    <string-array name="ec_months">
+        <item>Meskerem</item><item>Tikimt</item><item>Hidar</item><item>Tahsas</item><item>Tir</item>
+        <item>Yekatit</item><item>Megabit</item><item>Miyazya</item><item>Ginbot</item><item>Sene</item>
+        <item>Hamle</item><item>Nehase</item><item>Pagume</item>
+    </string-array>
+    <string name="ec_date">%1$s E.C.</string>
+    <string name="ec_picker_gc">Gregorian: %1$s</string>
+    <string name="calendar_title">Calendar</string>
+    <string name="calendar_summary">Calendar used to show and enter dates. Dates are always saved in the Gregorian calendar.</string>
+    <string-array name="calendar_entries">
+        <item>Same as the server</item><item>Ethiopian (E.C.)</item><item>Gregorian (G.C.)</item>
+    </string-array>
+    <string-array name="calendar_values" translatable="false">
+        <item>auto</item><item>EC</item><item>GC</item>
+    </string-array>
 </resources>

@@ -28,6 +28,38 @@
             android:datePickerMode="spinner"
             android:spinnersShown="true" />
 
+        <!-- Ethiopian calendar: day, month, year (shown instead of the DatePicker when E.C. is on) -->
+        <LinearLayout
+            android:id="@+id/ec_picker"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:visibility="gone">
+
+            <NumberPicker
+                android:id="@+id/ec_day"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginRight="12dp" />
+
+            <NumberPicker
+                android:id="@+id/ec_month"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginRight="12dp" />
+
+            <NumberPicker
+                android:id="@+id/ec_year"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/ec_gregorian"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:visibility="gone" />
+
         <TimePicker
             android:id="@+id/time_picker"
             android:layout_width="wrap_content"

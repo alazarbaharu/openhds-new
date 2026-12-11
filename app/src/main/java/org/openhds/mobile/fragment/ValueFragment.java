@@ -776,7 +776,7 @@ public class ValueFragment extends ListFragment implements LoaderCallbacks<Curso
         }
         if (dob != null) {
             if (b.length() > 0) b.append(" · ");
-            b.append(dob);
+            b.append(org.openhds.mobile.utilities.EthiopianCalendar.display(getActivity(), dob));
         }
         return b.toString();
     }
