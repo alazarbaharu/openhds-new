@@ -1,4 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <paths>
     <cache-path name="exports" path="exports/" />
+    <!-- Backups (Android 9 and older; newer versions share them through MediaStore) -->
+    <external-path name="backups" path="Documents/OpenHDS Backups/" />
+    <external-files-path name="app_backups" path="backups/" />
 </paths>

@@ -57,6 +57,7 @@ dependencies {
     // Replaces android.support compatibility-v4
     implementation 'androidx.fragment:fragment:1.6.2'
     implementation 'androidx.core:core:1.12.0'
+    implementation 'androidx.work:work-runtime:2.8.1'
     implementation 'androidx.multidex:multidex:2.0.1'
 
     // Replaces the google-play-services_lib Eclipse library project (only Maps is used)

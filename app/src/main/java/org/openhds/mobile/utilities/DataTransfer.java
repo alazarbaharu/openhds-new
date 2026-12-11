@@ -46,13 +46,15 @@ import android.util.JsonToken;
 import android.util.JsonWriter;
 
 /**
- * Copies all data on the tablet into one password-protected file and merges
- * such a file into another tablet.
+ * Copies the data collected on this tablet into one password-protected file
+ * (for sharing and backups) and merges such a file into another tablet.
  *
  * The file is an ordinary .zip (so Bluetooth and Quick Share accept it) holding
  * a short README and openhds-data.enc. That entry is "OHDS1", a 16-byte salt, a
- * 16-byte IV and then an AES-256/CBC encrypted zip with the OpenHDS tables,
- * collected forms (rows and files) and blank forms.
+ * 16-byte IV and then an AES-256/CBC encrypted zip with the collected forms
+ * (rows and files) and the OpenHDS records created on this tablet. Files from
+ * older versions may also hold blank forms and all synced records; import
+ * still reads those.
  *
  * Import only adds what the receiving tablet does not have yet; it never
  * changes or deletes existing records.
@@ -146,7 +148,20 @@ public class DataTransfer {
 
 	// ---- Export ----
 
+	/** Everything collected on this tablet. */
 	public static Result export(ContentResolver r, File out, char[] password, String readme, Progress p)
+			throws IOException, GeneralSecurityException {
+		return export(r, out, password, readme, p, 0);
+	}
+
+	/**
+	 * Writes the data collected on this tablet: the filled-in forms (with their
+	 * files) and the household, person, visit... records created here by those
+	 * forms. Data downloaded from the server, imported from another tablet, and
+	 * blank forms are left out. With {@code since} > 0 only what was collected
+	 * or changed after that time (ms) is written, for incremental backups.
+	 */
+	public static Result export(ContentResolver r, File out, char[] password, String readme, Progress p, long since)
 			throws IOException, GeneralSecurityException {
 		Result res = new Result();
 		byte[] salt = new byte[16];
@@ -157,6 +172,7 @@ public class DataTransfer {
 		Cipher cipher = Cipher.getInstance("AES/CBC/PKCS5Padding");
 		cipher.init(Cipher.ENCRYPT_MODE, key(password, salt), new IvParameterSpec(iv));
 
+		String instSel = since > 0 ? InstanceColumns.LAST_STATUS_CHANGE_DATE + ">" + since : null;
 		ZipOutputStream outer = new ZipOutputStream(new BufferedOutputStream(new FileOutputStream(out)));
 		try {
 			outer.putNextEntry(new ZipEntry("README.txt"));
@@ -177,7 +193,7 @@ public class DataTransfer {
 			// Files first, so import can place them before it adds the rows that point to them.
 			p.step("files");
 			Set<String> written = new HashSet<String>();
-			for (String path : column(r, InstanceColumns.CONTENT_URI, InstanceColumns.INSTANCE_FILE_PATH)) {
+			for (String path : column(r, InstanceColumns.CONTENT_URI, InstanceColumns.INSTANCE_FILE_PATH, instSel)) {
 				File f = path == null ? null : new File(path);
 				if (f == null || !f.isFile()) {
 					continue;
@@ -200,26 +216,27 @@ public class DataTransfer {
 					}
 				}
 			}
-			Set<String> writtenForms = new HashSet<String>();
-			for (String path : column(r, FormsColumns.CONTENT_URI, FormsColumns.FORM_FILE_PATH)) {
-				File f = path == null ? null : new File(path);
-				if (f != null && f.isFile() && writtenForms.add(f.getName())) {
-					addFile(inner, "forms/" + f.getName(), f);
-				}
-			}
 
 			p.step("forms");
 			inner.putNextEntry(new ZipEntry("instances.json"));
-			res.instances = writeRows(r, InstanceColumns.CONTENT_URI, inner, true);
-			inner.closeEntry();
-			inner.putNextEntry(new ZipEntry("blankforms.json"));
-			res.blankForms = writeRows(r, FormsColumns.CONTENT_URI, inner, false);
+			res.instances = writeRows(r, InstanceColumns.CONTENT_URI, instSel, inner, true);
 			inner.closeEntry();
 
 			for (Table t : TABLES) {
+				List<String> ids = localRows(r, t.name, since);
+				if (ids.isEmpty()) {
+					continue;
+				}
 				p.step(t.name);
 				inner.putNextEntry(new ZipEntry("tables/" + t.name + ".json"));
-				res.counter(t.name)[0] = writeRows(r, t.uri, inner, false);
+				int[] n = new int[1];
+				// In chunks, to keep each query short.
+				for (int i = 0; i < ids.size(); i += 500) {
+					List<String> chunk = ids.subList(i, Math.min(ids.size(), i + 500));
+					writeRows(r, t.uri, "_id IN (" + android.text.TextUtils.join(",", chunk) + ")", inner, false,
+							i == 0, i + 500 >= ids.size(), n);
+				}
+				res.counter(t.name)[0] = n[0];
 				inner.closeEntry();
 			}
 			inner.finish();
@@ -231,9 +248,40 @@ public class DataTransfer {
 		return res;
 	}
 
+	/** Row ids of a table created on this tablet by data collection (after {@code since}, if > 0). */
+	private static List<String> localRows(ContentResolver r, String table, long since) {
+		List<String> ids = new ArrayList<String>();
+		Cursor c;
+		try {
+			c = r.query(OpenHDS.LocalRecords.CONTENT_URI, new String[] { OpenHDS.LocalRecords.COLUMN_ROW },
+					OpenHDS.LocalRecords.COLUMN_TABLE + "=? AND " + OpenHDS.LocalRecords.COLUMN_TIME + ">?",
+					new String[] { table, String.valueOf(since) }, OpenHDS.LocalRecords.COLUMN_ROW);
+		} catch (RuntimeException e) {
+			return ids;
+		}
+		if (c != null) {
+			try {
+				Set<String> seen = new HashSet<String>();
+				while (c.moveToNext()) {
+					String id = String.valueOf(c.getLong(0));
+					if (seen.add(id)) {
+						ids.add(id);
+					}
+				}
+			} finally {
+				c.close();
+			}
+		}
+		return ids;
+	}
+
 	private static List<String> column(ContentResolver r, Uri uri, String col) {
+		return column(r, uri, col, null);
+	}
+
+	private static List<String> column(ContentResolver r, Uri uri, String col, String selection) {
 		List<String> out = new ArrayList<String>();
-		Cursor c = r.query(uri, new String[] { col }, null, null, null);
+		Cursor c = r.query(uri, new String[] { col }, selection, null, null);
 		if (c != null) {
 			try {
 				while (c.moveToNext()) {
@@ -279,15 +327,32 @@ public class DataTransfer {
 
 	private static final String REL = "_rel";
 
-	private static int writeRows(ContentResolver r, Uri uri, OutputStream out, boolean withRel) throws IOException {
-		JsonWriter w = new JsonWriter(new OutputStreamWriter(new KeepOpenOutput(out), "UTF-8"));
-		int n = 0;
-		w.beginArray();
-		Cursor c = r.query(uri, null, null, null, null);
+	private static int writeRows(ContentResolver r, Uri uri, String selection, OutputStream out, boolean withRel)
+			throws IOException {
+		int[] n = new int[1];
+		writeRows(r, uri, selection, out, withRel, true, true, n);
+		return n[0];
+	}
+
+	/** Writes the rows as a JSON array; first/last say whether this call opens and closes the array. */
+	private static void writeRows(ContentResolver r, Uri uri, String selection, OutputStream out, boolean withRel,
+			boolean first, boolean last, int[] n) throws IOException {
+		OutputStreamWriter ow = new OutputStreamWriter(new KeepOpenOutput(out), "UTF-8");
+		if (first) {
+			ow.write('[');
+		}
+		ow.flush();
+		Cursor c = r.query(uri, null, selection, null, null);
 		if (c != null) {
 			try {
 				String[] cols = c.getColumnNames();
 				while (c.moveToNext()) {
+					if (n[0] > 0) {
+						ow.write(',');
+					}
+					ow.flush();
+					// One object per writer: JsonWriter cannot continue an array opened elsewhere.
+					JsonWriter w = new JsonWriter(ow);
 					w.beginObject();
 					for (int i = 0; i < cols.length; i++) {
 						// fullname is computed by the provider, not stored.
@@ -308,16 +373,17 @@ public class DataTransfer {
 						}
 					}
 					w.endObject();
-					n++;
+					w.flush();
+					n[0]++;
 				}
 			} finally {
 				c.close();
 			}
 		}
-		w.endArray();
-		w.flush();
-		w.close();
-		return n;
+		if (last) {
+			ow.write(']');
+		}
+		ow.flush();
 	}
 
 	// ---- Import ----
@@ -483,7 +549,7 @@ public class DataTransfer {
 				continue;
 			}
 			try {
-				if (r.insert(t.uri, v) != null) {
+				if (r.insert(t.uri.buildUpon().appendQueryParameter(OpenHDS.LocalRecords.PARAM_NOT_LOCAL, "1").build(), v) != null) {
 					existing.add(key);
 					counter[0]++;
 				} else {

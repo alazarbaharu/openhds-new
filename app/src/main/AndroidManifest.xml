@@ -61,6 +61,7 @@
         <activity android:name=".activity.UpdateActivity" android:label="@string/app_name" android:theme="@style/Theme.OpenHDS" />
         <activity android:name=".activity.BaselineActivity" android:label="@string/app_name" android:theme="@style/Theme.OpenHDS" />
 <!--         <activity android:name=".activity.SupervisorMainActivity" android:label="@string/app_name" android:theme="@style/Theme.OpenHDS" /> -->
+        <activity android:name=".activity.BackupsActivity" android:label="@string/backup_title" android:theme="@style/Theme.OpenHDS" />
         <activity android:name=".activity.DashboardActivity" android:label="@string/dashboard_title" android:theme="@style/Theme.OpenHDS" android:windowSoftInputMode="stateHidden" />
         <activity android:name=".activity.DataTransferActivity" android:label="@string/transfer_title" android:theme="@style/Theme.OpenHDS"
             android:windowSoftInputMode="stateHidden" android:launchMode="singleTop" android:exported="true">

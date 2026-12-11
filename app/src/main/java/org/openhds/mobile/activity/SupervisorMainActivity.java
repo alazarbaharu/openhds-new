@@ -121,6 +121,8 @@ public class SupervisorMainActivity extends Activity implements OnClickListener,
                 "btnDashboard", this, supervisorOptionsList);
         makeNewGenericButton(this, getString(R.string.transfer_summary), getString(R.string.transfer_title),
                 "btnTransfer", this, supervisorOptionsList);
+        makeNewGenericButton(this, getString(R.string.backup_summary), getString(R.string.backup_title),
+                "btnBackups", this, supervisorOptionsList);
 
         // Tabs: Sync | Forms | Tools
         final int total = supervisorOptionsList.getChildCount();
@@ -198,6 +200,9 @@ public class SupervisorMainActivity extends Activity implements OnClickListener,
 		}
 		else if (tag.equals("btnDashboard")) {
 			startActivity(new android.content.Intent(this, DashboardActivity.class));
+		}
+		else if (tag.equals("btnBackups")) {
+			startActivity(new android.content.Intent(this, BackupsActivity.class));
 		}
 		else if (tag.equals("btnTransfer")) {
 			startActivity(new android.content.Intent(this, DataTransferActivity.class));
