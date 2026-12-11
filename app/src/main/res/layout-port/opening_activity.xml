@@ -1,38 +1,46 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<!-- Phones in portrait: the two login cards stacked and scrollable; Preferences cover them when shown. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/opening_activity"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:animateLayoutChanges="true"
-    android:baselineAligned="false"
-    android:orientation="horizontal"
-    android:tag="@string/portrait_layout_tag" 
-    android:gravity="center">
+    android:tag="@string/portrait_layout_tag">
 
-    <LinearLayout
-       android:layout_width="300dp"
+    <ScrollView
+        android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:baselineAligned="false"
-        android:orientation="vertical" >
+        android:fillViewport="true">
 
-        <FrameLayout
-            android:id="@+id/field_worker_login_container"
+        <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="300dp"
-            android:paddingTop="100dp" 
-            />
+            android:layout_height="wrap_content"
+            android:gravity="center_horizontal"
+            android:orientation="vertical"
+            android:paddingBottom="16dp"
+            android:paddingLeft="12dp"
+            android:paddingRight="12dp"
+            android:paddingTop="24dp">
 
-        <FrameLayout
-            android:id="@+id/supervisor_login_container"
-            android:layout_width="match_parent"
-            android:layout_height="300dp"
-            />
-    </LinearLayout>
+            <FrameLayout
+                android:id="@+id/field_worker_login_container"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:maxWidth="420dp" />
+
+            <FrameLayout
+                android:id="@+id/supervisor_login_container"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp" />
+        </LinearLayout>
+    </ScrollView>
 
     <FrameLayout
         android:id="@+id/login_pref_container"
-        android:layout_width="350dp"
+        android:layout_width="match_parent"
         android:layout_height="match_parent"
+        android:background="@color/ohds_background"
+        android:clickable="true"
         android:visibility="gone" />
 
-</LinearLayout>
+</FrameLayout>

@@ -223,7 +223,19 @@ public class ValueFragment extends ListFragment implements LoaderCallbacks<Curso
     	super.onActivityCreated(savedInstanceState);
     	
         adapter = new SimpleCursorAdapter(getActivity(), R.layout.list_item, null, HIERARCHY_COLUMNS,
-                VIEW_BINDINGS, 0);
+                VIEW_BINDINGS, 0) {
+            @Override
+            public void bindView(View view, android.content.Context context, Cursor cursor) {
+                super.bindView(view, context, cursor);
+                // Hide empty extra lines so rows stay compact (they otherwise add blank space).
+                for (int id : new int[] { R.id.text3, R.id.text4 }) {
+                    android.widget.TextView t = (android.widget.TextView) view.findViewById(id);
+                    if (t != null) {
+                        t.setVisibility(t.getText() == null || t.getText().length() == 0 ? View.GONE : View.VISIBLE);
+                    }
+                }
+            }
+        };
         
         setListAdapter(adapter);
         
@@ -646,6 +658,9 @@ public class ValueFragment extends ListFragment implements LoaderCallbacks<Curso
      return builder.toString();
      }
     public void onLoadFinished(Loader<Cursor> loader, Cursor cursor) {
+        if (getActivity() instanceof org.openhds.mobile.activity.UpdateActivity) {
+            ((org.openhds.mobile.activity.UpdateActivity) getActivity()).showListArea(true);
+        }
         if(adapter != null && cursor != null){
         	
         	if(listCurrentlyDisplayed == Displayed.LOCATION && cursor.getColumnIndex("name") == -1){

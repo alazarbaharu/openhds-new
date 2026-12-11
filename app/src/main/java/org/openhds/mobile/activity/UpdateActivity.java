@@ -1251,8 +1251,9 @@ public class UpdateActivity extends Activity implements ValueFragment.ValueListe
                 new String[] { InstanceProviderAPI.InstanceColumns._ID, InstanceProviderAPI.InstanceColumns.STATUS,
                         InstanceProviderAPI.InstanceColumns.JR_FORM_ID },
                 org.openhds.mobile.forms.FormsDatabaseHelper.INSTANCE_XML + " LIKE ? AND "
+                        + InstanceProviderAPI.InstanceColumns.JR_FORM_ID + " LIKE ? AND "
                         + InstanceProviderAPI.InstanceColumns.DELETED_DATE + " IS NULL",
-                new String[] { "%<visitId>" + visitExtId + "</visitId>%" },
+                new String[] { "%<visitId>" + visitExtId + "</visitId>%", UpdateEvent.VISIT + "%" },
                 InstanceProviderAPI.InstanceColumns._ID + " DESC");
         if (c == null) {
             return null;
@@ -2766,6 +2767,19 @@ public class UpdateActivity extends Activity implements ValueFragment.ValueListe
         onHierarchy2();
     }
 
+    /** On phone layouts the list below the columns can be collapsed; tablets ignore this. */
+    public void showListArea(boolean show) {
+        View list = findViewById(R.id.middle_col);
+        if (list == null || !"collapsible".equals(list.getTag())) {
+            return;
+        }
+        list.setVisibility(show ? View.VISIBLE : View.GONE);
+        View divider = findViewById(R.id.middle_col_divider);
+        if (divider != null) {
+            divider.setVisibility(show ? View.VISIBLE : View.GONE);
+        }
+    }
+
     private void registerTransitions() {
         sf.registerTransitions(stateMachine);
         ef.registerTransitions(stateMachine);
@@ -2774,6 +2788,8 @@ public class UpdateActivity extends Activity implements ValueFragment.ValueListe
             stateMachine.registerListener(state, new StateMachine.StateListener() {
                 public void onEnterState() {
                     invalidateOptionsMenu();
+                    // Phones: the list area opens when a list is loaded and closes at the next step.
+                    showListArea(false);
                 }
 
                 public void onExitState() {
