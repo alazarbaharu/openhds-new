@@ -383,7 +383,7 @@
     <string name="check_create_social_group">Create social group</string>
     <string name="check_add_membership">Add membership</string>
     <string name="check_later">Later</string>
-    <string name="check_finish_anyway">Finish visit anyway</string>
+    <string name="check_finish_anyway">Finish anyway</string>
     <string name="check_pick_head">Who is the head of household?</string>
     <string name="check_pick_member">Who should be added?</string>
     <string name="pregnancy_pending_title">Pregnancy outcome needed</string>

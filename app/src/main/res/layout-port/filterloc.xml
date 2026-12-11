@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Phones in portrait: search fields on top, results below. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical">
+
+    <fragment android:name="org.openhds.mobile.fragment.SelectionFilterLocFragment"
+              android:id="@+id/selectionLocFilterFragment"
+              android:layout_weight="0"
+              android:layout_width="match_parent"
+              android:layout_height="wrap_content" />
+
+    <fragment android:name="org.openhds.mobile.fragment.ValueLocFragment"
+              android:id="@+id/valueLocFragment"
+              android:layout_weight="1.3"
+              android:layout_width="match_parent"
+              android:layout_height="0dp" />
+
+</LinearLayout>
