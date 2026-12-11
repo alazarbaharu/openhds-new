@@ -325,6 +325,21 @@ public class OpenHDS {
         public static final String COLUMN_PARENT = "parent";
     }
 
+    /**
+     * Rows of the OpenHDS tables that were created on this tablet by data
+     * collection (not downloaded by sync or imported from another tablet).
+     * Sharing and backups only take these rows and the collected forms.
+     */
+    public static final class LocalRecords implements BaseColumns {
+        public static final String TABLE_NAME = "local_records";
+        public static final Uri CONTENT_URI = Uri.parse("content://" + AUTHORITY + "/localrecords");
+        /** Add this query parameter to an insert URI for rows that were not collected here (imports). */
+        public static final String PARAM_NOT_LOCAL = "notlocal";
+        public static final String COLUMN_TABLE = "tbl";
+        public static final String COLUMN_ROW = "rid";
+        public static final String COLUMN_TIME = "ts";
+    }
+
     public static final class Settings implements BaseColumns {
         public static final String TABLE_NAME = "settings";
         private static final String SCHEME = "content://";

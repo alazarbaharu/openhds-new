@@ -209,6 +209,13 @@ public class UpdateActivity extends Activity implements ValueFragment.ValueListe
         
         FieldWorker fw = (FieldWorker) getIntent().getExtras().getSerializable("fieldWorker");
         locationVisit.setFieldWorker(fw);
+        if (fw != null) {
+            org.openhds.mobile.utilities.Backup.setCollector(this, fw.getExtId());
+        }
+        if (savedInstanceState == null && org.openhds.mobile.utilities.Backup.password(this) == null) {
+            // Automatic backups need a password; ask once per session until one is set.
+            BackupsActivity.askPassword(this, null);
+        }
 
         vf = new ValueFragment();
         vf.addOnlyOneEntryListener(this);
@@ -318,6 +325,7 @@ public class UpdateActivity extends Activity implements ValueFragment.ValueListe
         menu.add(0, MENU_NEARBY, 5, R.string.findLocationGeoPointBtn_lbl);
         menu.add(0, MENU_DASHBOARD, 6, R.string.dashboard_title);
         menu.add(0, MENU_TRANSFER, 7, R.string.transfer_title);
+        menu.add(0, MENU_BACKUP, 8, R.string.backup_title);
         menu.add(0, MENU_CORRECT, 1, R.string.correct_menu)
                 .setShowAsAction(MenuItem.SHOW_AS_ACTION_IF_ROOM | MenuItem.SHOW_AS_ACTION_WITH_TEXT);
         super.onCreateOptionsMenu(menu);
@@ -406,6 +414,10 @@ public class UpdateActivity extends Activity implements ValueFragment.ValueListe
 		}
 		if (itemId == MENU_CORRECT) {
 			showCorrectionChooser();
+			return true;
+		}
+		if (itemId == MENU_BACKUP) {
+			startActivity(new Intent(this, BackupsActivity.class));
 			return true;
 		}
 		if (itemId == MENU_TRANSFER) {
@@ -1306,6 +1318,7 @@ public class UpdateActivity extends Activity implements ValueFragment.ValueListe
     private static final int MENU_NEARBY = 9105;
     private static final int MENU_DASHBOARD = 9106;
     private static final int MENU_TRANSFER = 9107;
+    private static final int MENU_BACKUP = 9120;
     private static final int MENU_CORRECT = 9108;
 
     // ---------------- corrections ----------------

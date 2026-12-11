@@ -83,6 +83,14 @@ public class OpenHDSProvider extends ContentProvider {
     private static final int FORMS = 22;
     private static final int SETTINGS = 25;
     private static final int EVENTS = 40;
+    private static final int LOCAL_RECORDS = 41;
+
+    /** True while bulkInsert runs: those rows come from the server sync, not from data collection. */
+    private static final ThreadLocal<Boolean> IN_BULK = new ThreadLocal<Boolean>();
+    /** Tables whose rows the data collector can create on this tablet. */
+    private static final Set<String> COLLECTED_TABLES = new HashSet<String>(Arrays.asList(
+            OpenHDS.Individuals.TABLE_NAME, OpenHDS.Locations.TABLE_NAME, OpenHDS.Visits.TABLE_NAME,
+            OpenHDS.Relationships.TABLE_NAME, OpenHDS.SocialGroups.TABLE_NAME, OpenHDS.IndividualGroups.TABLE_NAME));
 
     private static final UriMatcher sUriMatcher;
 
@@ -124,6 +132,7 @@ public class OpenHDSProvider extends ContentProvider {
         sUriMatcher.addURI(OpenHDS.AUTHORITY, "forms/", FORMS);
         sUriMatcher.addURI(OpenHDS.AUTHORITY, "settings", SETTINGS);
         sUriMatcher.addURI(OpenHDS.AUTHORITY, "events", EVENTS);
+        sUriMatcher.addURI(OpenHDS.AUTHORITY, "localrecords", LOCAL_RECORDS);
 
 
         individualsProjectionMap = new HashMap<String, String>();
@@ -417,6 +426,22 @@ public class OpenHDSProvider extends ContentProvider {
                     + "(" +  OpenHDS.Settings.COLUMN_SETTINGS_NAME + ")");
 
             createEventsTable(db);
+            createLocalRecordsTable(db);
+        }
+
+        @Override
+        public void onOpen(SQLiteDatabase db) {
+            super.onOpen(db);
+            createLocalRecordsTable(db);
+        }
+
+        /** Which rows were created on this tablet (by data collection, not by sync or import), and when. */
+        static void createLocalRecordsTable(SQLiteDatabase db) {
+            db.execSQL("CREATE TABLE IF NOT EXISTS " + OpenHDS.LocalRecords.TABLE_NAME + " (" + OpenHDS.LocalRecords._ID
+                    + " INTEGER PRIMARY KEY," + OpenHDS.LocalRecords.COLUMN_TABLE + " TEXT NOT NULL,"
+                    + OpenHDS.LocalRecords.COLUMN_ROW + " INTEGER NOT NULL," + OpenHDS.LocalRecords.COLUMN_TIME + " INTEGER NOT NULL)");
+            db.execSQL("CREATE INDEX IF NOT EXISTS IDX_LOCAL_RECORDS ON " + OpenHDS.LocalRecords.TABLE_NAME + "("
+                    + OpenHDS.LocalRecords.COLUMN_TABLE + "," + OpenHDS.LocalRecords.COLUMN_TIME + ")");
         }
 
         private void createEventsTable(SQLiteDatabase db) {
@@ -447,6 +472,7 @@ public class OpenHDSProvider extends ContentProvider {
             db.execSQL("DROP TABLE IF EXISTS " + OpenHDS.Forms.TABLE_NAME);
             db.execSQL("DROP TABLE IF EXISTS " + OpenHDS.Settings.TABLE_NAME);
             db.execSQL("DROP TABLE IF EXISTS " + OpenHDS.Events.TABLE_NAME);
+            db.execSQL("DROP TABLE IF EXISTS " + OpenHDS.LocalRecords.TABLE_NAME);
             onCreate(db);
         }
     }
@@ -485,7 +511,12 @@ public class OpenHDSProvider extends ContentProvider {
         SQLiteDatabase db = mOpenHelper.getWritableDatabase(password);
         db.beginTransaction();
         try {
-            inserted = super.bulkInsert(uri, values);
+            IN_BULK.set(Boolean.TRUE);
+            try {
+                inserted = super.bulkInsert(uri, values);
+            } finally {
+                IN_BULK.remove();
+            }
             db.setTransactionSuccessful();
         } finally {
             db.endTransaction();
@@ -641,6 +672,9 @@ public class OpenHDSProvider extends ContentProvider {
             break;
         case EVENTS:
             qb.setTables(OpenHDS.Events.TABLE_NAME);
+            break;
+        case LOCAL_RECORDS:
+            qb.setTables(OpenHDS.LocalRecords.TABLE_NAME);
             break;            
         default:
             throw new IllegalArgumentException("Unknown URI " + uri);
@@ -835,6 +869,14 @@ public class OpenHDSProvider extends ContentProvider {
         long rowId = db.insert(table, null, values);
 
         if (rowId > 0) {
+            if (IN_BULK.get() == null && COLLECTED_TABLES.contains(table)
+                    && uri.getQueryParameter(OpenHDS.LocalRecords.PARAM_NOT_LOCAL) == null) {
+                ContentValues mark = new ContentValues();
+                mark.put(OpenHDS.LocalRecords.COLUMN_TABLE, table);
+                mark.put(OpenHDS.LocalRecords.COLUMN_ROW, rowId);
+                mark.put(OpenHDS.LocalRecords.COLUMN_TIME, System.currentTimeMillis());
+                db.insert(OpenHDS.LocalRecords.TABLE_NAME, null, mark);
+            }
             Uri noteUri = ContentUris.withAppendedId(contentUriBase, rowId);
             getContext().getContentResolver().notifyChange(noteUri, null);
             return noteUri;
@@ -925,9 +967,19 @@ public class OpenHDSProvider extends ContentProvider {
             break;
         case EVENTS:
             count = db.delete(OpenHDS.Events.TABLE_NAME, where, whereArgs);
-            break;            
+            break;
+        case LOCAL_RECORDS:
+            count = db.delete(OpenHDS.LocalRecords.TABLE_NAME, where, whereArgs);
+            break;
         default:
             throw new IllegalArgumentException("Unknown URI " + uri);
+        }
+        if (where == null) {
+            // A whole table was emptied (a new sync): its row ids will be reused by server data.
+            String emptied = tableOf(uri);
+            if (emptied != null && COLLECTED_TABLES.contains(emptied)) {
+                db.delete(OpenHDS.LocalRecords.TABLE_NAME, OpenHDS.LocalRecords.COLUMN_TABLE + "=?", new String[] { emptied });
+            }
         }
 
         getContext().getContentResolver().notifyChange(uri, null);
@@ -1034,6 +1086,18 @@ public class OpenHDSProvider extends ContentProvider {
         return count;
     }
     
+    private static String tableOf(Uri uri) {
+        switch (sUriMatcher.match(uri)) {
+        case INDIVIDUALS: return OpenHDS.Individuals.TABLE_NAME;
+        case LOCATIONS: return OpenHDS.Locations.TABLE_NAME;
+        case VISITS: return OpenHDS.Visits.TABLE_NAME;
+        case RELATIONSHIPS: return OpenHDS.Relationships.TABLE_NAME;
+        case SOCIALGROUPS: return OpenHDS.SocialGroups.TABLE_NAME;
+        case INDIVIDUALGROUPS: return OpenHDS.IndividualGroups.TABLE_NAME;
+        default: return null;
+        }
+    }
+
     /*access to sqlDatabase*/
     public SQLiteDatabase openDatabaseForFastInsert(){
     	SQLiteDatabase db = mOpenHelper.getWritableDatabase(password);
