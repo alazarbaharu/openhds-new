@@ -33,4 +33,14 @@ public class FormLanguagesTest {
 		assertArrayEquals(new String[] { "English (en)", "Amharic (am)", "Afaan Oromo (om)", "Tigrinya (ti)",
 				"Somali (so)" }, s.getLanguages());
 	}
+
+	@Test
+	public void correctionFormsOpenInFourLanguages() throws Exception {
+		for (String f : new String[] { "individual_correction", "location_correction", "socialgroup_correction" }) {
+			java.io.InputStream in = new java.io.FileInputStream("src/main/assets/forms/" + f + ".xml");
+			FormSession s = FormSession.open(in, null, true, "d");
+			assertArrayEquals(f, new String[] { "English (en)", "Amharic (am)", "Afaan Oromoo (om)", "Tigrinya (ti)" },
+					s.getLanguages());
+		}
+	}
 }

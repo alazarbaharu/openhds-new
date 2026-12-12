@@ -140,7 +140,9 @@ public class FormSession {
 		String pick = null;
 		for (String l : langs) {
 			String lower = l.toLowerCase();
-			if (lower.equals(wanted) || lower.startsWith(wanted)
+			if (lower.equals(wanted) || lower.startsWith(wanted) || lower.endsWith("(" + wanted + ")")
+					|| ("om".equals(wanted) && (lower.startsWith("oromo") || lower.startsWith("afaan")))
+					|| ("ti".equals(wanted) && lower.startsWith("tigr"))
 					|| ("sw".equals(wanted) && lower.startsWith("swahili"))
 					|| ("en".equals(wanted) && lower.startsWith("english"))
 					|| ("fr".equals(wanted) && lower.startsWith("fran"))
