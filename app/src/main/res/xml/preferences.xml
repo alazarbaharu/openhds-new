@@ -57,4 +57,9 @@
                     android:entries="@array/calendar_entries"
                     android:entryValues="@array/calendar_values" />
 
+    <EditTextPreference android:title="@string/va_id_field_title"
+                        android:summary="@string/va_id_field_summary"
+                        android:key="va_id_field"
+                        android:inputType="text" />
+
 </PreferenceScreen>
