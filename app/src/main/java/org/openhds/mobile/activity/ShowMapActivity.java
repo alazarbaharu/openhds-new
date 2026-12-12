@@ -44,6 +44,12 @@ import android.widget.TextView;
  */
 public class ShowMapActivity extends Activity {
 
+	@Override
+	protected void attachBaseContext(android.content.Context base) {
+		super.attachBaseContext(org.openhds.mobile.utilities.Translations.wrap(base));
+	}
+
+
 	/** A reading this accurate is good enough to sort houses by distance. */
 	private static final float SEARCH_ACCURACY = 10f;
 	private static final int MAX_ROWS = 200;

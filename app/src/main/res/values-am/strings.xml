@@ -647,4 +647,5 @@
     <string name="crash_message">OpenHDS Mobile በስህተት ምክንያት ተዘግቷል። እንዲስተካከል እባክዎ ይህንን የስህተት ሪፖርት ለመረጃ አስተዳዳሪዎ ይላኩ።</string>
     <string name="crash_send">ሪፖርት ላክ</string>
     <string name="crash_dismiss">አሁን አይደለም</string>
+    <string name="backup_readme">ይህ በታብሌት ላይ የተሰበሰበ መረጃ የOpenHDS ምትኬ ሲሆን በምትኬ የይለፍ ቃል የተቆለፈ ነው።\nለመመለስ OpenHDSን ይክፈቱ፣ ወደ «ዳታ አጋራ» ይሂዱ፣ «ከፋይል አስገባ»ን ይንኩና የምትኬ የይለፍ ቃሉን ያስገቡ። መጀመሪያ ሙሉ ምትኬውን፣ ከዚያ አዲሶቹን ያስገቡ።\n</string>
 </resources>

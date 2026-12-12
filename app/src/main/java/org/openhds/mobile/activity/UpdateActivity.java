@@ -92,6 +92,12 @@ import android.widget.Toast;
 public class UpdateActivity extends Activity implements ValueFragment.ValueListener, LoaderCallbacks<Cursor>,
         EventFragment.Listener, SelectionFragment.Listener, ValueFragment.OnlyOneEntryListener, DialogInterface.OnCancelListener {
 
+	@Override
+	protected void attachBaseContext(android.content.Context base) {
+		super.attachBaseContext(org.openhds.mobile.utilities.Translations.wrap(base));
+	}
+
+
     private SelectionFragment sf;
     private ValueFragment vf;
     private EventFragment ef;

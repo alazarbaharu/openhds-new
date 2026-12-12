@@ -23,6 +23,12 @@ import android.widget.FrameLayout;
 import android.widget.Spinner;
 
 public class OpeningActivity extends Activity implements SharedPreferences.OnSharedPreferenceChangeListener {
+
+	@Override
+	protected void attachBaseContext(android.content.Context base) {
+		super.attachBaseContext(org.openhds.mobile.utilities.Translations.wrap(base));
+	}
+
 	
 	
 	public static final String USERNAME_KEY = "usernameKey";
@@ -38,6 +44,7 @@ public class OpeningActivity extends Activity implements SharedPreferences.OnSha
 		loginPrefContainer = (FrameLayout) findViewById(R.id.login_pref_container);
 
 		setUpRoleChoice(savedInstanceState == null);
+		fitLoginCard();
 
 		if (null != savedInstanceState) {
 			return;
@@ -55,6 +62,24 @@ public class OpeningActivity extends Activity implements SharedPreferences.OnSha
 		} catch (NameNotFoundException e) {
 		}
 
+	}
+
+	/**
+	 * Keeps the login card at most 480dp wide and centred, and lets it
+	 * shrink when the settings are open beside it.
+	 */
+	private void fitLoginCard() {
+		final View column = findViewById(R.id.login_column);
+		final View inner = findViewById(R.id.login_inner);
+		column.addOnLayoutChangeListener(new View.OnLayoutChangeListener() {
+			public void onLayoutChange(View v, int l, int t, int r, int b, int ol, int ot, int or, int ob) {
+				float d = getResources().getDisplayMetrics().density;
+				int side = Math.max((int) (24 * d), (int) ((r - l - 480 * d) / 2));
+				if (inner.getPaddingLeft() != side) {
+					inner.setPadding(side, inner.getPaddingTop(), side, inner.getPaddingBottom());
+				}
+			}
+		});
 	}
 
 	/** Remembers which login was used last, so the tablet opens on it. */

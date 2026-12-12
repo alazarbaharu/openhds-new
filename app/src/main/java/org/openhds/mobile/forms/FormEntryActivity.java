@@ -57,6 +57,12 @@ import android.widget.Toast;
  */
 public class FormEntryActivity extends Activity {
 
+	@Override
+	protected void attachBaseContext(android.content.Context base) {
+		super.attachBaseContext(org.openhds.mobile.utilities.Translations.wrap(base));
+	}
+
+
 	private static final String TAG = "FormEntryActivity";
 
 	/** Intent that opens an instance in this activity (instead of ODK Collect). */

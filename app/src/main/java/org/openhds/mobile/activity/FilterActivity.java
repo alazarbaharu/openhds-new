@@ -24,6 +24,12 @@ import android.os.Bundle;
  */
 public class FilterActivity extends Activity implements ValueListener, SelectionFilterFragment.Listener {
 
+	@Override
+	protected void attachBaseContext(android.content.Context base) {
+		super.attachBaseContext(org.openhds.mobile.utilities.Translations.wrap(base));
+	}
+
+
     private SelectionFilterFragment selectionFilterFragment;
     private ValueFragment valueFragment;
     private String requireGender;

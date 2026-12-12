@@ -16,6 +16,12 @@ import android.widget.SimpleCursorAdapter;
 
 public class FormListActivity extends ListActivity {
 
+	@Override
+	protected void attachBaseContext(android.content.Context base) {
+		super.attachBaseContext(org.openhds.mobile.utilities.Translations.wrap(base));
+	}
+
+
 	@SuppressWarnings("deprecation")
 	@Override
 	protected void onCreate(Bundle savedInstanceState) {

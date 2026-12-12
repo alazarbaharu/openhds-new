@@ -39,6 +39,12 @@ import android.widget.Toast;
  */
 public class BackupsActivity extends Activity {
 
+	@Override
+	protected void attachBaseContext(android.content.Context base) {
+		super.attachBaseContext(org.openhds.mobile.utilities.Translations.wrap(base));
+	}
+
+
 	private static final String MIME = "application/zip";
 
 	private LinearLayout listBox;

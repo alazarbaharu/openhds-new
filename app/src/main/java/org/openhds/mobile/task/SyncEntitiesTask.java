@@ -229,6 +229,7 @@ public class SyncEntitiesTask extends
 			entity = Entity.SETTINGS;
 			downloadCustomFields();
 			downloadCalendar();
+			downloadTranslations();
 		} catch (Exception e) {
 			if(e instanceof HttpException && e.getMessage() != null){
 				if(e.getMessage().equalsIgnoreCase(HttpTask.EndResult.NO_CONTENT.name())){
@@ -1208,6 +1209,34 @@ public class SyncEntitiesTask extends
 			}
 		} catch (Exception e) {
 			Log.w("SyncEntitiesTask", "Could not read the server's calendar setting", e);
+		}
+	}
+
+	/**
+	 * Languages and translations edited on the web app (Configuration >
+	 * Languages and translations, Tablet app). Best effort: an older server
+	 * without this keeps the app's own translations.
+	 */
+	private void downloadTranslations() {
+		try {
+			httpGet = new HttpGet(baseurl + API_PATH + "/translations/tablet?full=1");
+			InputStream in = getResponse();
+			if (in == null) {
+				return;
+			}
+			java.io.ByteArrayOutputStream buf = new java.io.ByteArrayOutputStream();
+			try {
+				byte[] b = new byte[8192];
+				int n;
+				while ((n = in.read(b)) != -1) {
+					buf.write(b, 0, n);
+				}
+			} finally {
+				in.close();
+			}
+			org.openhds.mobile.utilities.Translations.save(mContext, buf.toString("UTF-8"));
+		} catch (Exception e) {
+			Log.w("SyncEntitiesTask", "Could not read the server's translations", e);
 		}
 	}
 

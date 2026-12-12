@@ -53,6 +53,12 @@ import android.widget.TextView;
  */
 public class DashboardActivity extends Activity {
 
+	@Override
+	protected void attachBaseContext(android.content.Context base) {
+		super.attachBaseContext(org.openhds.mobile.utilities.Translations.wrap(base));
+	}
+
+
 	public static final String EXTRA_CAN_SELECT = "canSelect";
 	/** Optional hierarchy extId to open the dashboard on (the field worker's current area). */
 	public static final String EXTRA_AREA = "area";
