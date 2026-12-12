@@ -622,4 +622,23 @@
         <item>Itoophiyaa (A.L.I.)</item>
         <item>Awurooppaa (A.L.A.)</item>
     </string-array>
+    <string name="returned_title">Unkaalee deebi\'an</string>
+    <string name="returned_help">Unkaalee bulchaan daataa sirreeffamaaf deebise. \'Unkaalee deebi\'an fidi\' kanneen qofa buusa. Daataan biroo taabileti irra jiru hin jijjiiramu.</string>
+    <string name="returned_get">Unkaalee deebi\'an fidi</string>
+    <string name="returned_getting">Unkaaleen deebi\'an dhufaa jiru…</string>
+    <string name="returned_none">Taabileti kana irra unkaan deebi\'e hin jiru.</string>
+    <string name="returned_failed">Unkaalee deebi\'an fiduun hin danda\'amne: %1$s</string>
+    <string name="returned_nothing_new">Unkaan haaraan deebi\'e hin jiru.</string>
+    <string name="returned_added">Unkaaleen deebi\'an %1$d buufamaniiru.</string>
+    <string name="returned_note_label">Bulchaa daataa: %1$s</string>
+    <string name="returned_state_to_correct">Kan sirreeffamu</string>
+    <string name="returned_state_draft">Kalaqa, kan hin xumuramne</string>
+    <string name="returned_state_ready">Sirreeffame, ergamuuf qophaa\'e</string>
+    <string name="returned_state_sent">Irra deebi\'ee ergame</string>
+    <string name="returned_subtitle">Deebi\'e: %1$s</string>
+    <string name="returned_note_title">Bulchaa daataatiin kan deebi\'e</string>
+    <string name="returned_check_questions">Maaloo gaaffilee kana mirkaneessaa:</string>
+    <string name="returned_send">Unkaalee sirreeffaman ergi</string>
+    <string name="returned_sending">Unkaaleen sirreeffaman ergamaa jiru…</string>
+    <string name="returned_sent_result">Ergaman: %1$d. Kan hin milkoofne: %2$d.</string>
 </resources>

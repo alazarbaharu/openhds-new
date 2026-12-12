@@ -389,6 +389,42 @@ public class FormSession {
 		id.setValue(new org.javarosa.core.model.data.StringData("uuid:" + java.util.UUID.randomUUID()));
 	}
 
+	/** The label of the question whose field name is this, in the current language, or the name itself. */
+	public String questionLabel(String name) {
+		String l = findLabel(formDef, name.substring(name.lastIndexOf('/') + 1)); // "outcomes/childId" too
+		return l == null ? name : l;
+	}
+
+	private String findLabel(IFormElement parent, String name) {
+		if (parent.getChildren() == null) {
+			return null;
+		}
+		for (IFormElement e : parent.getChildren()) {
+			if (e instanceof org.javarosa.core.model.QuestionDef) {
+				Object bind = e.getBind() == null ? null : e.getBind().getReference();
+				if (bind instanceof TreeReference && name.equals(((TreeReference) bind).getNameLast())) {
+					String text = null;
+					try {
+						if (e.getTextID() != null && formDef.getLocalizer() != null) {
+							text = formDef.getLocalizer().getText(e.getTextID());
+						}
+					} catch (Exception ignored) {
+						// no translation for this id
+					}
+					if (text == null) {
+						text = e.getLabelInnerText();
+					}
+					return text == null ? name : text;
+				}
+			}
+			String found = findLabel(e, name);
+			if (found != null) {
+				return found;
+			}
+		}
+		return null;
+	}
+
 	public byte[] serialize() throws IOException {
 		return new XFormSerializingVisitor().serializeInstance(formDef.getMainInstance());
 	}

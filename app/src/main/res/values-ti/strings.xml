@@ -622,4 +622,23 @@
         <item>ኢትዮጵያ (ዓ.ም.)</item>
         <item>ፈረንጂ (G.C.)</item>
     </string-array>
+    <string name="returned_title">ዝተመለሱ ቅጥዕታት</string>
+    <string name="returned_help">ኣመሓዳሪ ዳታ ንእርማት ዝመለሶም ቅጥዕታት። \'ዝተመለሱ ቅጥዕታት ኣምጽእ\' ነዚኦም ጥራይ የውርድ። ኣብ ታብሌት ዘሎ ካልእ ዳታ ኣይቕየርን።</string>
+    <string name="returned_get">ዝተመለሱ ቅጥዕታት ኣምጽእ</string>
+    <string name="returned_getting">ዝተመለሱ ቅጥዕታት ይመጹ ኣለዉ…</string>
+    <string name="returned_none">ኣብዚ ታብሌት ዝተመለሰ ቅጥዒ የለን።</string>
+    <string name="returned_failed">ዝተመለሱ ቅጥዕታት ምምጻእ ኣይተኻእለን፦ %1$s</string>
+    <string name="returned_nothing_new">ሓድሽ ዝተመለሰ ቅጥዒ የለን።</string>
+    <string name="returned_added">%1$d ዝተመለሱ ቅጥዕታት ወሪዶም።</string>
+    <string name="returned_note_label">ኣመሓዳሪ ዳታ፦ %1$s</string>
+    <string name="returned_state_to_correct">ዝእረም</string>
+    <string name="returned_state_draft">ረቂቕ፡ ዘይተወድአ</string>
+    <string name="returned_state_ready">ተኣሪሙ፡ ንምልኣኽ ድሉው</string>
+    <string name="returned_state_sent">ደጊሙ ተላኢኹ</string>
+    <string name="returned_subtitle">ዝተመለሰ፦ %1$s</string>
+    <string name="returned_note_title">ብኣመሓዳሪ ዳታ ዝተመለሰ</string>
+    <string name="returned_check_questions">በጃኹም ነዞም ሕቶታት ኣረጋግጹ፦</string>
+    <string name="returned_send">ዝተኣረሙ ቅጥዕታት ስደድ</string>
+    <string name="returned_sending">ዝተኣረሙ ቅጥዕታት ይስደዱ ኣለዉ…</string>
+    <string name="returned_sent_result">ዝተሰዱ፦ %1$d። ዘይተዓወቱ፦ %2$d።</string>
 </resources>

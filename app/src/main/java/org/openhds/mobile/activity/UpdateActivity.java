@@ -332,6 +332,8 @@ public class UpdateActivity extends Activity implements ValueFragment.ValueListe
         menu.add(0, MENU_DASHBOARD, 6, R.string.dashboard_title);
         menu.add(0, MENU_TRANSFER, 7, R.string.transfer_title);
         menu.add(0, MENU_BACKUP, 8, R.string.backup_title);
+        menu.add(0, MENU_RETURNED, 1, R.string.returned_title)
+                .setShowAsAction(MenuItem.SHOW_AS_ACTION_IF_ROOM | MenuItem.SHOW_AS_ACTION_WITH_TEXT);
         menu.add(0, MENU_CORRECT, 1, R.string.correct_menu)
                 .setShowAsAction(MenuItem.SHOW_AS_ACTION_IF_ROOM | MenuItem.SHOW_AS_ACTION_WITH_TEXT);
         super.onCreateOptionsMenu(menu);
@@ -349,6 +351,12 @@ public class UpdateActivity extends Activity implements ValueFragment.ValueListe
         if (extra != null) {
             extra.setVisible(locationVisit != null && locationVisit.getVisit() != null
                     && locationVisit.getLocation() != null);
+        }
+        MenuItem returned = menu.findItem(MENU_RETURNED);
+        if (returned != null) {
+            int n = org.openhds.mobile.forms.ReturnedForms.countToCorrect(this);
+            returned.setTitle(n > 0 ? getString(R.string.returned_title) + " (" + n + ")"
+                    : getString(R.string.returned_title));
         }
         MenuItem correct = menu.findItem(MENU_CORRECT);
         if (correct != null) {
@@ -383,6 +391,7 @@ public class UpdateActivity extends Activity implements ValueFragment.ValueListe
 	    hideProgressFragment();
 	    dismissLoadingDialog();
 	    restoreState();
+	    invalidateOptionsMenu(); // returned-forms count
 	}    
 
     /**
@@ -420,6 +429,12 @@ public class UpdateActivity extends Activity implements ValueFragment.ValueListe
 		}
 		if (itemId == MENU_CORRECT) {
 			showCorrectionChooser();
+			return true;
+		}
+		if (itemId == MENU_RETURNED) {
+			String fw = locationVisit != null && locationVisit.getFieldWorker() != null
+					? locationVisit.getFieldWorker().getExtId() : null;
+			startActivity(ReturnedFormsActivity.intent(this, fw));
 			return true;
 		}
 		if (itemId == MENU_BACKUP) {
@@ -1327,6 +1342,7 @@ public class UpdateActivity extends Activity implements ValueFragment.ValueListe
     private static final int MENU_DASHBOARD = 9106;
     private static final int MENU_TRANSFER = 9107;
     private static final int MENU_BACKUP = 9120;
+    private static final int MENU_RETURNED = 9121;
     private static final int MENU_CORRECT = 9108;
 
     // ---------------- corrections ----------------

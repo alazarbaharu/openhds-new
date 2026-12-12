@@ -234,8 +234,13 @@ public class FormReviewActivity extends Activity {
 		});
 	}
 
+	/** Drafts, and returned forms not corrected yet, cannot be sent. */
+	private static boolean isDraft(String status) {
+		return InstanceProviderAPI.STATUS_INCOMPLETE.equals(status) || InstanceProviderAPI.STATUS_RETURNED.equals(status);
+	}
+
 	private static boolean sendable(Row r) {
-		return !InstanceProviderAPI.STATUS_INCOMPLETE.equals(r.status);
+		return !isDraft(r.status);
 	}
 
 	// ---------------- data ----------------
@@ -312,7 +317,7 @@ public class FormReviewActivity extends Activity {
 	private void updateTabCounts() {
 		int[] n = new int[TAB_TITLES.length];
 		for (Row r : all) {
-			if (InstanceProviderAPI.STATUS_INCOMPLETE.equals(r.status)) {
+			if (isDraft(r.status)) {
 				n[SHOW_DRAFTS]++;
 			} else if (InstanceProviderAPI.STATUS_SUBMITTED.equals(r.status)) {
 				n[SHOW_SENT]++;
@@ -350,7 +355,7 @@ public class FormReviewActivity extends Activity {
 						|| InstanceProviderAPI.STATUS_SUBMISSION_FAILED.equals(r.status);
 				break;
 			case SHOW_DRAFTS:
-				ok = InstanceProviderAPI.STATUS_INCOMPLETE.equals(r.status);
+				ok = isDraft(r.status);
 				break;
 			case SHOW_SENT:
 				ok = InstanceProviderAPI.STATUS_SUBMITTED.equals(r.status);

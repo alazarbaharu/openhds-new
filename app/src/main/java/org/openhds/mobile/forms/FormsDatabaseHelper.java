@@ -11,7 +11,7 @@ import android.database.sqlite.SQLiteOpenHelper;
 public class FormsDatabaseHelper extends SQLiteOpenHelper {
 
 	public static final String DATABASE_NAME = "openhds_forms.db";
-	private static final int DATABASE_VERSION = 1;
+	private static final int DATABASE_VERSION = 2;
 
 	public static final String FORMS_TABLE = "forms";
 	public static final String INSTANCES_TABLE = "instances";
@@ -22,6 +22,10 @@ public class FormsDatabaseHelper extends SQLiteOpenHelper {
 	public static final String SUBMITTED_DATE = "submittedDate";
 	/** Last upload error message, or null. */
 	public static final String LAST_ERROR = "lastError";
+	/** Return-to-field id on the web app, the data manager's note, and the fields to check. */
+	public static final String RETURNED_ID = "returnedId";
+	public static final String RETURNED_NOTE = "returnedNote";
+	public static final String RETURNED_FIELDS = "returnedFields";
 
 	public FormsDatabaseHelper(Context context) {
 		super(context, DATABASE_NAME, null, DATABASE_VERSION);
@@ -54,11 +58,18 @@ public class FormsDatabaseHelper extends SQLiteOpenHelper {
 				+ InstanceColumns.DELETED_DATE + " INTEGER, "
 				+ INSTANCE_XML + " TEXT, "
 				+ SUBMITTED_DATE + " INTEGER, "
-				+ LAST_ERROR + " TEXT)");
+				+ LAST_ERROR + " TEXT, "
+				+ RETURNED_ID + " INTEGER, "
+				+ RETURNED_NOTE + " TEXT, "
+				+ RETURNED_FIELDS + " TEXT)");
 	}
 
 	@Override
 	public void onUpgrade(SQLiteDatabase db, int oldVersion, int newVersion) {
-		// First version; add migrations here when the schema changes.
+		if (oldVersion < 2) {
+			db.execSQL("ALTER TABLE " + INSTANCES_TABLE + " ADD COLUMN " + RETURNED_ID + " INTEGER");
+			db.execSQL("ALTER TABLE " + INSTANCES_TABLE + " ADD COLUMN " + RETURNED_NOTE + " TEXT");
+			db.execSQL("ALTER TABLE " + INSTANCES_TABLE + " ADD COLUMN " + RETURNED_FIELDS + " TEXT");
+		}
 	}
 }
