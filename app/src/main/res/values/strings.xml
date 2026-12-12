@@ -675,4 +675,8 @@
     </string-array>
     <string name="va_id_field_title">Verbal autopsy ID field</string>
     <string name="va_id_field_summary">Name of the field in the verbal autopsy form that holds the deceased\'s OpenHDS ID (the same field chosen on the server). When a form is opened from Deaths here, the ID is filled in.</string>
+    <string name="crash_title">The app stopped last time</string>
+    <string name="crash_message">OpenHDS Mobile closed because of an error. Please send this error report to your data manager so it can be fixed.</string>
+    <string name="crash_send">Send report</string>
+    <string name="crash_dismiss">Not now</string>
 </resources>

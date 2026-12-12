@@ -159,6 +159,7 @@ public class OpeningActivity extends Activity implements SharedPreferences.OnSha
 		}
 		super.onResume();
 		PermissionsHelper.requestMissing(this);
+		org.openhds.mobile.utilities.CrashReport.offer(this);
 	}
 
 	@Override
