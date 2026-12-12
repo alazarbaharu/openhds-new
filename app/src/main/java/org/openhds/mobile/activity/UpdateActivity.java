@@ -489,6 +489,7 @@ public class UpdateActivity extends Activity implements ValueFragment.ValueListe
         		locationVisit.getLocation().setHead(sg.getGroupHead());
         	}
         	filledForm = formFiller.fillExtraForm(locationVisit, form.getName(), sg);
+        	addDeceasedId(filledForm, locationVisit.getSelectedIndividual());
             updatable = new ExtraFormUpdate();
         	if (cursor != null) cursor.close();
         	loadForm(SELECTED_XFORM);
@@ -1501,6 +1502,48 @@ public class UpdateActivity extends Activity implements ValueFragment.ValueListe
             c.close();
         }
         return dates;
+    }
+
+    /** Field names that hold the deceased's OpenHDS ID in verbal autopsy forms, when the site set none. */
+    private static final String[] DEFAULT_DECEASED_ID_FIELDS = { "deceased_id", "deceasedId", "openhds_id",
+            "openhdsId", "perm_id", "permId" };
+
+    /**
+     * For a form opened for a dead person (a verbal autopsy form from Deaths
+     * here), puts the person's OpenHDS ID in the field the server uses to link
+     * the form to the death: the field named in Settings, or a common name.
+     */
+    private void addDeceasedId(FilledForm form, Individual person) {
+        if (form == null || person == null || !isDead(person.getExtId())) {
+            return;
+        }
+        String configured = android.preference.PreferenceManager.getDefaultSharedPreferences(this)
+                .getString(PREF_VA_ID_FIELD, "").trim();
+        List<String> fields = new ArrayList<String>(java.util.Arrays.asList(DEFAULT_DECEASED_ID_FIELDS));
+        for (String f : configured.split("[,\\s]+")) {
+            if (f.length() > 0) {
+                fields.add(f);
+            }
+        }
+        for (String f : fields) {
+            form.putExtra(f, person.getExtId());
+        }
+    }
+
+    public static final String PREF_VA_ID_FIELD = "va_id_field";
+
+    private boolean isDead(String extId) {
+        Cursor c = getContentResolver().query(OpenHDS.Individuals.CONTENT_ID_URI_BASE,
+                new String[] { OpenHDS.Individuals.COLUMN_RESIDENCE_END_TYPE },
+                OpenHDS.Individuals.COLUMN_INDIVIDUAL_EXTID + "=?", new String[] { extId }, null);
+        if (c == null) {
+            return false;
+        }
+        try {
+            return c.moveToFirst() && "DTH".equals(c.getString(0));
+        } finally {
+            c.close();
+        }
     }
 
     private void startExtraFormForDeceased(Individual deceased) {

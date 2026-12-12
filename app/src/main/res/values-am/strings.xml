@@ -640,4 +640,6 @@
     <string-array name="calendar_entries">
         <item>እንደ ሰርቨሩ</item><item>የኢትዮጵያ (ዓ.ም.)</item><item>የፈረንጅ (G.C.)</item>
     </string-array>
+    <string name="va_id_field_title">የቃል አውቶፕሲ መለያ መስክ</string>
+    <string name="va_id_field_summary">በቃል አውቶፕሲ ቅጹ ውስጥ የሟቹን የOpenHDS መለያ የሚይዘው መስክ ስም (በሰርቨሩ ላይ የተመረጠው መስክ)። ቅጹ ከ«እዚህ የሞቱ» ሲከፈት መለያው ይሞላል።</string>
 </resources>

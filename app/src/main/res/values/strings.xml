@@ -672,4 +672,6 @@
     <string-array name="calendar_values" translatable="false">
         <item>auto</item><item>EC</item><item>GC</item>
     </string-array>
+    <string name="va_id_field_title">Verbal autopsy ID field</string>
+    <string name="va_id_field_summary">Name of the field in the verbal autopsy form that holds the deceased\'s OpenHDS ID (the same field chosen on the server). When a form is opened from Deaths here, the ID is filled in.</string>
 </resources>
