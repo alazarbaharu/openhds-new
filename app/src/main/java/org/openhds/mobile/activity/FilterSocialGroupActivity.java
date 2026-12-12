@@ -16,6 +16,12 @@ import android.os.Bundle;
 
 public class FilterSocialGroupActivity extends Activity implements ValueListener, SelectionFilterSocialgroupFragment.Listener {
 
+	@Override
+	protected void attachBaseContext(android.content.Context base) {
+		super.attachBaseContext(org.openhds.mobile.utilities.Translations.wrap(base));
+	}
+
+
     private SelectionFilterSocialgroupFragment selectionFilterSocialgroupFragment;
     private ValueFragment valueFragment;
     

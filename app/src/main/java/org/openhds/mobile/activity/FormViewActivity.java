@@ -23,6 +23,12 @@ import android.widget.TextView;
 
 public class FormViewActivity extends Activity {
 
+	@Override
+	protected void attachBaseContext(android.content.Context base) {
+		super.attachBaseContext(org.openhds.mobile.utilities.Translations.wrap(base));
+	}
+
+
 	private static final int ODK_FORM_ENTRY_RESULT = 1;
 
 	private Dialog dialog;
