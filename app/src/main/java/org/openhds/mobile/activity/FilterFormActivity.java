@@ -15,6 +15,12 @@ import android.os.Bundle;
  */
 public class FilterFormActivity extends Activity implements ValueListener, SelectionFormFragment.Listener {
 
+	@Override
+	protected void attachBaseContext(android.content.Context base) {
+		super.attachBaseContext(org.openhds.mobile.utilities.Translations.wrap(base));
+	}
+
+
     private SelectionFormFragment selectionFormFragment;
     private ValueFormFragment valueFragment;
     private LocationVisit locationVisit;

@@ -39,6 +39,12 @@ import android.widget.TextView;
 
 public class SupervisorMainActivity extends Activity implements OnClickListener, SharedPreferences.OnSharedPreferenceChangeListener {
 
+	@Override
+	protected void attachBaseContext(android.content.Context base) {
+		super.attachBaseContext(org.openhds.mobile.utilities.Translations.wrap(base));
+	}
+
+
 	private FrameLayout prefContainer;
 	private LinearLayout supervisorOptionsList;
 	private SyncDatabaseHelper syncDatabaseHelper;

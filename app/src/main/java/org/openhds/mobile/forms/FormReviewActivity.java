@@ -51,6 +51,12 @@ import android.widget.TextView;
  */
 public class FormReviewActivity extends Activity {
 
+	@Override
+	protected void attachBaseContext(android.content.Context base) {
+		super.attachBaseContext(org.openhds.mobile.utilities.Translations.wrap(base));
+	}
+
+
 	public static final String EXTRA_USERNAME = "username";
 	public static final String EXTRA_PASSWORD = "password";
 

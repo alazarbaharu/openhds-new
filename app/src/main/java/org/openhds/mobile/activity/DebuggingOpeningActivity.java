@@ -18,6 +18,12 @@ import android.widget.Toast;
 
 public class DebuggingOpeningActivity extends Activity {
 
+	@Override
+	protected void attachBaseContext(android.content.Context base) {
+		super.attachBaseContext(org.openhds.mobile.utilities.Translations.wrap(base));
+	}
+
+
 	private static final String OPENHDS_URL = "http://130.111.132.88:8080/openhds";
 	private static final String INTEROP_URL = "http://130.111.132.88:8080/openhds";
 	private static final String SUPERVISOR_USER = "admin";

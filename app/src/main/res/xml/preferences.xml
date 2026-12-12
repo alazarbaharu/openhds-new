@@ -46,7 +46,7 @@
   	<ListPreference   android:title="@string/display_language_title"
                       android:summary="@string/display_language_summary"
                       android:key="displayLanguage"
-                      android:defaultValue="en"
+                      android:persistent="false"
                       android:entries="@array/listArray"
                       android:entryValues="@array/listValues" />
 

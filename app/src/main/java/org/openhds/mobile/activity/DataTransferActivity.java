@@ -46,6 +46,12 @@ import androidx.core.content.FileProvider;
  */
 public class DataTransferActivity extends Activity {
 
+	@Override
+	protected void attachBaseContext(android.content.Context base) {
+		super.attachBaseContext(org.openhds.mobile.utilities.Translations.wrap(base));
+	}
+
+
 	private static final int REQ_SAVE = 1;
 	private static final int REQ_OPEN = 2;
 	private static final String MIME = "application/zip";

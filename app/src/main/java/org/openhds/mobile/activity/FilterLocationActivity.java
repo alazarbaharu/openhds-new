@@ -17,6 +17,12 @@ import android.os.Bundle;
  */
 public class FilterLocationActivity extends Activity implements ValueListener, SelectionFilterLocFragment.Listener {
 
+	@Override
+	protected void attachBaseContext(android.content.Context base) {
+		super.attachBaseContext(org.openhds.mobile.utilities.Translations.wrap(base));
+	}
+
+
     private SelectionFilterLocFragment selectionFilterLocFragment;
     private ValueLocFragment valueFragment;
 

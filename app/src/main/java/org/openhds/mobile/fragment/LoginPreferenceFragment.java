@@ -27,12 +27,33 @@ public class LoginPreferenceFragment extends PreferenceFragment implements
 		// Load the preferences from an XML resource
 		addPreferencesFromResource(R.xml.preferences);
 		
-		//Dynamically set default value of ListPreference according to settings
-        SharedPreferences settings = PreferenceManager.getDefaultSharedPreferences(getActivity());
-        String defaultLang = getString(R.string.locale_lang);
-        String lang = settings.getString(getString(R.string.locale_lang), defaultLang);
-		ListPreference languagePreferenceList = (ListPreference) findPreference ("displayLanguage");
-		languagePreferenceList.setValue(lang);
+		// Languages: English, the app's original translations, then the
+		// languages the site offers (from the web app, at sync).
+		final ListPreference languages = (ListPreference) findPreference(org.openhds.mobile.utilities.Translations.PREF_LANGUAGE);
+		java.util.List<String[]> choices = org.openhds.mobile.utilities.Translations.choices(getActivity());
+		CharSequence[] names = new CharSequence[choices.size()];
+		CharSequence[] codes = new CharSequence[choices.size()];
+		for (int i = 0; i < choices.size(); i++) {
+			codes[i] = choices.get(i)[0];
+			names[i] = choices.get(i)[1];
+		}
+		languages.setEntries(names);
+		languages.setEntryValues(codes);
+		String current = org.openhds.mobile.utilities.Translations.language(getActivity());
+		languages.setValue(current);
+		languages.setSummary(languages.getEntry() != null ? languages.getEntry() : current);
+		languages.setOnPreferenceChangeListener(new Preference.OnPreferenceChangeListener() {
+			public boolean onPreferenceChange(Preference preference, Object value) {
+				String lang = String.valueOf(value);
+				if (lang.equals(org.openhds.mobile.utilities.Translations.language(getActivity()))) {
+					return true;
+				}
+				// Saved here (the list itself isn't persisted); the change listener of
+				// the screen recreates it in the new language.
+				((OpenHDSApplication) getActivity().getApplicationContext()).changeLang(lang);
+				return true;
+			}
+		});
 	}
 
 	@Override
@@ -88,12 +109,7 @@ public class LoginPreferenceFragment extends PreferenceFragment implements
 	public void onSharedPreferenceChanged(SharedPreferences sharedPreferences,
 			String key) {
 			
-		if(key.equals("displayLanguage")){
-			String language = sharedPreferences.getString("displayLanguage",getString(R.string.locale_lang));
-			
-			((OpenHDSApplication)getActivity().getApplicationContext()).changeLang(language);
-		}
-		else if((key.equals(getResourceString(getActivity(),
+		if((key.equals(getResourceString(getActivity(),
 				(R.string.openhds_server_url_key))))){
 			updatePreference(key);
 		}
