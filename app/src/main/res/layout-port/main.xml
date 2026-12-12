@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Phones in portrait: selection and events side by side on top, the list below. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1.2"
+        android:baselineAligned="false"
+        android:orientation="horizontal">
+
+        <fragment
+            android:id="@+id/selectionFragment"
+            android:name="org.openhds.mobile.fragment.SelectionFragment"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1" />
+
+        <fragment
+            android:id="@+id/eventFragment"
+            android:name="org.openhds.mobile.fragment.EventFragment"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1" />
+    </LinearLayout>
+
+    <View
+        android:id="@+id/middle_col_divider"
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="@color/ohds_divider" />
+
+    <FrameLayout
+        android:id="@+id/middle_col"
+        android:tag="collapsible"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:background="@color/ohds_surface" />
+
+</LinearLayout>
