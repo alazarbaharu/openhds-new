@@ -39,6 +39,7 @@ public class SupervisorLoginFragment extends Fragment implements
 				false);
 		TextView title = (TextView) v.findViewById(R.id.titleTextView);
 		title.setText(R.string.supervisor_login);
+		OpeningActivity.fitInLoginCard(v, container);
 
 		usernameEditText = (EditText) v.findViewById(R.id.usernameEditText);
 		passwordEditText = (EditText) v.findViewById(R.id.passwordEditText);

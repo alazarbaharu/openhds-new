@@ -18,6 +18,7 @@
 	        android:textAppearance="?android:attr/textAppearanceSmall"  />
 	   
 	    <Button
+                android:textSize="15sp"
                 android:drawableLeft="@drawable/ic_map_teal"
                 android:drawablePadding="8dp"
 	        style="@style/Widget.OpenHDS.Button.Secondary"
@@ -28,11 +29,12 @@
 	        android:layout_marginLeft="10dp"
 	        android:text="@string/select_hierarchy1_lbl" />
 	    
-	     <TableLayout xmlns:android="http://schemas.android.com/apk/res/android"
+	     <TableLayout android:shrinkColumns="0" xmlns:android="http://schemas.android.com/apk/res/android"
 	            android:layout_width="fill_parent"
 	            android:layout_height="wrap_content">  
 	        <TableRow> 
 	            <TextView
+	                android:id="@+id/hierarchy1Label"
 			        android:layout_width="wrap_content"
 			        android:layout_height="wrap_content"
 			        android:layout_marginLeft="10dp"
@@ -44,10 +46,13 @@
 			        android:layout_width="wrap_content"
 			        android:layout_height="wrap_content"
 			        android:layout_marginLeft="10dp"
+			 		android:textColor="@color/ohds_value"
+                    android:textStyle="bold" 
 			        android:textAppearance="?android:attr/textAppearanceSmall"  />
 	        </TableRow>
 	        <TableRow>
 	            <TextView
+	                android:id="@+id/hierarchy1LabelExtId"
 			        android:layout_width="wrap_content"
 			        android:layout_height="wrap_content"
 			        android:layout_marginLeft="10dp"
@@ -60,12 +65,15 @@
 			        android:layout_height="wrap_content"
 			        android:layout_marginLeft="10dp"
 			        android:paddingBottom="5dp"
+			        android:textColor="@color/ohds_value"
+                    android:textStyle="bold" 
 			        android:textAppearance="?android:attr/textAppearanceSmall"  />
 	        </TableRow> 
 		</TableLayout>
 	   
 	    	
 	    <Button
+                android:textSize="15sp"
                 android:drawableLeft="@drawable/ic_map_teal"
                 android:drawablePadding="8dp"
 	        style="@style/Widget.OpenHDS.Button.Secondary"
@@ -77,11 +85,12 @@
 	        android:layout_marginLeft="10dp"
 	        android:text="@string/select_hierarchy2_lbl" /> 
 	    
-	    <TableLayout xmlns:android="http://schemas.android.com/apk/res/android"
+	    <TableLayout android:shrinkColumns="0" xmlns:android="http://schemas.android.com/apk/res/android"
 	            android:layout_width="fill_parent"
 	            android:layout_height="wrap_content">
 	        <TableRow> 
 	            <TextView
+	                android:id="@+id/hierarchy2Label"
 			        android:layout_width="wrap_content"
 			        android:layout_height="wrap_content"
 			        android:layout_marginLeft="10dp"
@@ -93,10 +102,13 @@
 			        android:layout_width="wrap_content"
 			        android:layout_height="wrap_content"
 			        android:layout_marginLeft="10dp"
+			        android:textColor="@color/ohds_value"
+                    android:textStyle="bold" 
 			        android:textAppearance="?android:attr/textAppearanceSmall"  />
 	        </TableRow>
 	        <TableRow>
 	            <TextView
+	                android:id="@+id/hierarchy2LabelExtId"
 			        android:layout_width="wrap_content"
 			        android:layout_height="wrap_content"
 			        android:layout_marginLeft="10dp"
@@ -109,11 +121,14 @@
 			        android:layout_height="wrap_content"
 			        android:layout_marginLeft="10dp"
 			        android:paddingBottom="5dp"
+			        android:textColor="@color/ohds_value"
+                    android:textStyle="bold" 
 			        android:textAppearance="?android:attr/textAppearanceSmall"  />
 	        </TableRow> 
 		</TableLayout>
 		    
 	    <Button
+                android:textSize="15sp"
                 android:drawableLeft="@drawable/ic_map_teal"
                 android:drawablePadding="8dp"
 	        style="@style/Widget.OpenHDS.Button.Secondary"
@@ -124,11 +139,12 @@
 	        android:layout_marginLeft="10dp"
 	        android:text="@string/select_hierarchy3_lbl" />
 	    
-	     <TableLayout xmlns:android="http://schemas.android.com/apk/res/android"
+	     <TableLayout android:shrinkColumns="0" xmlns:android="http://schemas.android.com/apk/res/android"
 	            android:layout_width="fill_parent"
 	            android:layout_height="wrap_content">  
 	        <TableRow> 
 	            <TextView
+	                android:id="@+id/hierarchy3Label" 
 			        android:layout_width="wrap_content"
 			        android:layout_height="wrap_content"
 			        android:layout_marginLeft="1dp"
@@ -140,10 +156,13 @@
 			        android:layout_width="wrap_content"
 			        android:layout_height="wrap_content"
 			        android:layout_marginLeft="1dp"
+			        android:textColor="@color/ohds_value"
+                    android:textStyle="bold" 
 			        android:textAppearance="?android:attr/textAppearanceSmall"  />
 	        </TableRow>
 	        <TableRow>
 	            <TextView
+	                android:id="@+id/hierarchy3LabelExtId"
 			        android:layout_width="wrap_content"
 			        android:layout_height="wrap_content"
 			        android:layout_marginLeft="1dp"
@@ -156,11 +175,14 @@
 			        android:layout_height="wrap_content"
 			        android:layout_marginLeft="1dp"
 			        android:paddingBottom="5dp"
+			        android:textColor="@color/ohds_value"
+                    android:textStyle="bold" 
 			        android:textAppearance="?android:attr/textAppearanceSmall"  />
 	        </TableRow> 
 		</TableLayout>
 
         <Button
+                android:textSize="15sp"
                 android:drawableLeft="@drawable/ic_map_teal"
                 android:drawablePadding="8dp"
 	        style="@style/Widget.OpenHDS.Button.Secondary"
@@ -171,11 +193,12 @@
             android:layout_marginLeft="10dp"
             android:text="@string/select_hierarchy4_lbl" />
         
-         <TableLayout xmlns:android="http://schemas.android.com/apk/res/android"
+         <TableLayout android:shrinkColumns="0" xmlns:android="http://schemas.android.com/apk/res/android"
                 android:layout_width="fill_parent"
                 android:layout_height="wrap_content">  
             <TableRow> 
                 <TextView
+	                android:id="@+id/hierarchy4Label"                    
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginLeft="10dp"
@@ -187,10 +210,13 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginLeft="10dp"
+                    android:textColor="@color/ohds_value"
+                    android:textStyle="bold" 
                     android:textAppearance="?android:attr/textAppearanceSmall"  />
             </TableRow>
             <TableRow>
                 <TextView
+ 	                android:id="@+id/hierarchy4LabelExtId"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginLeft="10dp"
@@ -203,13 +229,232 @@
                     android:layout_height="wrap_content"
                     android:layout_marginLeft="10dp"
                     android:paddingBottom="5dp"
+                    android:textColor="@color/ohds_value"
+                    android:textStyle="bold" 
                     android:textAppearance="?android:attr/textAppearanceSmall"  />
             </TableRow> 
         </TableLayout>         
          	    
-	   
+	    <Button
+                android:textSize="15sp"
+                android:drawableLeft="@drawable/ic_map_teal"
+                android:drawablePadding="8dp"
+	        style="@style/Widget.OpenHDS.Button.Secondary"
+            android:id="@+id/hierarchy5Btn"
+            android:layout_width="match_parent"
+	        android:layout_marginRight="10dp"
+            android:layout_height="wrap_content"
+            android:layout_marginLeft="10dp"
+            android:text="@string/select_hierarchy5_lbl" />
+        
+         <TableLayout android:shrinkColumns="0" xmlns:android="http://schemas.android.com/apk/res/android"
+                android:layout_width="fill_parent"
+                android:layout_height="wrap_content">  
+            <TableRow> 
+                <TextView
+	                android:id="@+id/hierarchy5Label"                    
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginLeft="10dp"
+                    android:text="@string/hierarchy5_lbl"
+                    android:textAppearance="?android:attr/textAppearanceSmall"  />
+    
+                <TextView
+                    android:id="@+id/hierarchy5Name"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginLeft="10dp"
+                    android:textColor="@color/ohds_value"
+                    android:textStyle="bold" 
+                    android:textAppearance="?android:attr/textAppearanceSmall"  />
+            </TableRow>
+            <TableRow>
+                <TextView
+	                android:id="@+id/hierarchy5LabelExtId"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginLeft="10dp"
+                    android:text="@string/extid_lbl"
+                    android:textAppearance="?android:attr/textAppearanceSmall"  />
+            
+                <TextView
+                    android:id="@+id/hierarchy5ExtId"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginLeft="10dp"
+                    android:paddingBottom="5dp"
+                    android:textColor="@color/ohds_value"
+                    android:textStyle="bold" 
+                    android:textAppearance="?android:attr/textAppearanceSmall"  />
+            </TableRow> 
+        </TableLayout>         
+         
+    	    <Button
+                android:textSize="15sp"
+                android:drawableLeft="@drawable/ic_map_teal"
+                android:drawablePadding="8dp"
+	        style="@style/Widget.OpenHDS.Button.Secondary"
+            android:id="@+id/hierarchy6Btn"
+            android:layout_width="match_parent"
+	        android:layout_marginRight="10dp"
+            android:layout_height="wrap_content"
+            android:layout_marginLeft="10dp"
+            android:text="" />
+        
+         <TableLayout android:shrinkColumns="0" xmlns:android="http://schemas.android.com/apk/res/android"
+                android:layout_width="fill_parent"
+                android:layout_height="wrap_content">  
+            <TableRow> 
+                <TextView
+	                android:id="@+id/hierarchy6Label"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginLeft="10dp"
+                    android:text=""
+                    android:textAppearance="?android:attr/textAppearanceSmall"  />
+    
+                <TextView
+                    android:id="@+id/hierarchy6Name"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginLeft="10dp"
+                    android:textColor="@color/ohds_value"
+                    android:textStyle="bold" 
+                    android:textAppearance="?android:attr/textAppearanceSmall"  />
+            </TableRow>
+            <TableRow>
+                <TextView
+	                android:id="@+id/hierarchy6LabelExtId"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginLeft="10dp"
+                    android:text="@string/extid_lbl"
+                    android:textAppearance="?android:attr/textAppearanceSmall"  />
+            
+                <TextView
+                    android:id="@+id/hierarchy6ExtId"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginLeft="10dp"
+                    android:paddingBottom="5dp"
+                    android:textColor="@color/ohds_value"
+                    android:textStyle="bold" 
+                    android:textAppearance="?android:attr/textAppearanceSmall"  />
+            </TableRow> 
+        </TableLayout>  
+        
+         
+        	    <Button
+                android:textSize="15sp"
+                android:drawableLeft="@drawable/ic_map_teal"
+                android:drawablePadding="8dp"
+	        style="@style/Widget.OpenHDS.Button.Secondary"
+            android:id="@+id/hierarchy7Btn"
+            android:layout_width="match_parent"
+	        android:layout_marginRight="10dp"
+            android:layout_height="wrap_content"
+            android:layout_marginLeft="10dp"
+            android:text="" />
+        
+         <TableLayout android:shrinkColumns="0" xmlns:android="http://schemas.android.com/apk/res/android"
+                android:layout_width="fill_parent"
+                android:layout_height="wrap_content">  
+            <TableRow> 
+                <TextView
+	                android:id="@+id/hierarchy7Label"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginLeft="10dp"
+                    android:text=""
+                    android:textAppearance="?android:attr/textAppearanceSmall"  />
+    
+                <TextView
+                    android:id="@+id/hierarchy7Name"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginLeft="10dp"
+                    android:textColor="@color/ohds_value"
+                    android:textStyle="bold" 
+                    android:textAppearance="?android:attr/textAppearanceSmall"  />
+            </TableRow>
+            <TableRow>
+                <TextView
+	                android:id="@+id/hierarchy7LabelExtId"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginLeft="10dp"
+                    android:text="@string/extid_lbl"
+                    android:textAppearance="?android:attr/textAppearanceSmall"  />
+            
+                <TextView
+                    android:id="@+id/hierarchy7ExtId"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginLeft="10dp"
+                    android:paddingBottom="5dp"
+                    android:textColor="@color/ohds_value"
+                    android:textStyle="bold" 
+                    android:textAppearance="?android:attr/textAppearanceSmall"  />
+            </TableRow> 
+        </TableLayout>  
+        
+         
+        	    <Button
+                android:textSize="15sp"
+                android:drawableLeft="@drawable/ic_map_teal"
+                android:drawablePadding="8dp"
+	        style="@style/Widget.OpenHDS.Button.Secondary"
+            android:id="@+id/hierarchy8Btn"
+            android:layout_width="match_parent"
+	        android:layout_marginRight="10dp"
+            android:layout_height="wrap_content"
+            android:layout_marginLeft="10dp"
+            android:text="" />
+        
+         <TableLayout android:shrinkColumns="0" xmlns:android="http://schemas.android.com/apk/res/android"
+                android:layout_width="fill_parent"
+                android:layout_height="wrap_content">  
+            <TableRow> 
+                <TextView
+	                android:id="@+id/hierarchy8Label"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginLeft="10dp"
+                    android:text=""
+                    android:textAppearance="?android:attr/textAppearanceSmall"  />
+    
+                <TextView
+                    android:id="@+id/hierarchy8Name"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginLeft="10dp"
+                    android:textColor="@color/ohds_value"
+                    android:textStyle="bold" 
+                    android:textAppearance="?android:attr/textAppearanceSmall"  />
+            </TableRow>
+            <TableRow>
+                <TextView
+	                android:id="@+id/hierarchy8LabelExtId"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginLeft="10dp"
+                    android:text="@string/extid_lbl"
+                    android:textAppearance="?android:attr/textAppearanceSmall"  />
+            
+                <TextView
+                    android:id="@+id/hierarchy8ExtId"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginLeft="10dp"
+                    android:paddingBottom="5dp"
+                    android:textColor="@color/ohds_value"
+                    android:textStyle="bold" 
+                    android:textAppearance="?android:attr/textAppearanceSmall"  />
+            </TableRow> 
+        </TableLayout>   
 
-      <Button
+    <Button
+                android:textSize="15sp"
                 android:drawableLeft="@drawable/ic_event_teal"
                 android:drawablePadding="8dp"
 	        style="@style/Widget.OpenHDS.Button.Secondary"
@@ -220,7 +465,7 @@
           android:layout_marginLeft="10dp"
           android:text="@string/roundBtn_lbl" />
       
-         <TableLayout xmlns:android="http://schemas.android.com/apk/res/android"
+	     <TableLayout android:shrinkColumns="0" xmlns:android="http://schemas.android.com/apk/res/android"
              android:layout_width="fill_parent"
              android:layout_height="wrap_content">  
           <TableRow> 
@@ -237,6 +482,8 @@
               android:layout_width="wrap_content"
               android:layout_height="wrap_content"
               android:layout_marginLeft="10dp"
+              android:textColor="@color/ohds_value"
+                    android:textStyle="bold" 
               android:textAppearance="?android:attr/textAppearanceSmall"  />
           </TableRow>
           <TableRow>
@@ -253,6 +500,8 @@
               android:layout_width="wrap_content"
               android:layout_height="wrap_content"
               android:layout_marginLeft="10dp"
+              android:textColor="@color/ohds_value"
+                    android:textStyle="bold" 
               android:textAppearance="?android:attr/textAppearanceSmall"  />
         </TableRow> 
         <TableRow>
@@ -270,11 +519,14 @@
               android:layout_height="wrap_content"
               android:layout_marginLeft="10dp"
               android:paddingBottom="5dp"
+              android:textColor="@color/ohds_value"
+                    android:textStyle="bold" 
               android:textAppearance="?android:attr/textAppearanceSmall"  />
         </TableRow> 
     </TableLayout>       
        	    	        
 	    <Button
+                android:textSize="15sp"
                 android:drawableLeft="@drawable/ic_place_teal"
                 android:drawablePadding="8dp"
 	        style="@style/Widget.OpenHDS.Button.Secondary"
@@ -285,7 +537,7 @@
 	        android:layout_marginLeft="10dp"
 	        android:text="@string/locationBtn_lbl" />
 	     
-	      <TableLayout xmlns:android="http://schemas.android.com/apk/res/android"
+	      <TableLayout android:shrinkColumns="0" xmlns:android="http://schemas.android.com/apk/res/android"
 	           android:layout_width="fill_parent"
 	           android:layout_height="wrap_content">  
 	        <TableRow> 
@@ -302,6 +554,8 @@
 			        android:layout_width="wrap_content"
 			        android:layout_height="wrap_content"
 			        android:layout_marginLeft="10dp"
+			        android:textColor="@color/ohds_value"
+                    android:textStyle="bold" 
 			        android:textAppearance="?android:attr/textAppearanceSmall"  />
 	       	</TableRow>
 	        <TableRow>
@@ -318,6 +572,8 @@
 			        android:layout_width="wrap_content"
 			        android:layout_height="wrap_content"
 			        android:layout_marginLeft="10dp"
+			        android:textColor="@color/ohds_value"
+                    android:textStyle="bold" 
 			        android:textAppearance="?android:attr/textAppearanceSmall"  />
 	    	</TableRow> 
 	    	<TableRow>
@@ -334,6 +590,8 @@
 			        android:layout_width="wrap_content"
 			        android:layout_height="wrap_content"
 			        android:layout_marginLeft="10dp"
+			        android:textColor="@color/ohds_value"
+                    android:textStyle="bold" 
 			        android:textAppearance="?android:attr/textAppearanceSmall"  />
 	    	</TableRow> 
 	    	<TableRow>
@@ -351,18 +609,23 @@
 			        android:layout_height="wrap_content"
 			        android:layout_marginLeft="10dp"
 			        android:paddingBottom="5dp"
+			        android:textColor="@color/ohds_value"
+                    android:textStyle="bold" 
 			        android:textAppearance="?android:attr/textAppearanceSmall"  />
 	    	</TableRow> 
 		</TableLayout>
 		   <Button
+                android:textSize="15sp"
                 android:drawableLeft="@drawable/ic_search"
                 android:drawablePadding="8dp"
 	        android:id="@+id/searchlBtn"
-	        android:layout_width="182dp"
+	        android:layout_width="match_parent"
 	        android:layout_height="wrap_content"
 	        android:layout_marginLeft="10dp"
+	        android:layout_marginRight="10dp"
 	        android:text="@string/searchlBtn_lbl" />
 	    <Button
+                android:textSize="15sp"
                 android:drawableLeft="@drawable/ic_person_teal"
                 android:drawablePadding="8dp"
 	        style="@style/Widget.OpenHDS.Button.Secondary"
@@ -373,7 +636,7 @@
 	        android:layout_marginLeft="10dp"
 	        android:text="@string/individualBtn_lbl" />
 	    
-		      <TableLayout xmlns:android="http://schemas.android.com/apk/res/android"
+		    <TableLayout android:shrinkColumns="0" xmlns:android="http://schemas.android.com/apk/res/android"
 	           android:layout_width="fill_parent"
 	           android:layout_height="wrap_content">  
 	        <TableRow> 
@@ -390,6 +653,8 @@
 			        android:layout_width="wrap_content"
 			        android:layout_height="wrap_content"
 			        android:layout_marginLeft="10dp"
+			        android:textColor="@color/ohds_value"
+                    android:textStyle="bold" 
 			        android:textAppearance="?android:attr/textAppearanceSmall"  />
 	       	</TableRow>
 	        <TableRow>
@@ -406,6 +671,8 @@
 			        android:layout_width="wrap_content"
 			        android:layout_height="wrap_content"
 			        android:layout_marginLeft="10dp"
+			        android:textColor="@color/ohds_value"
+                    android:textStyle="bold" 
 			        android:textAppearance="?android:attr/textAppearanceSmall"  />
 	    	</TableRow> 
 	    	<TableRow>
@@ -422,6 +689,8 @@
 			        android:layout_width="wrap_content"
 			        android:layout_height="wrap_content"
 			        android:layout_marginLeft="10dp"
+			        android:textColor="@color/ohds_value"
+                    android:textStyle="bold" 
 			        android:textAppearance="?android:attr/textAppearanceSmall"  />
 	    	</TableRow> 
 	    	<TableRow>
@@ -439,27 +708,11 @@
 			        android:layout_height="wrap_content"
 			        android:layout_marginLeft="10dp"
 			        android:paddingBottom="5dp"
+			        android:textColor="@color/ohds_value"
+                    android:textStyle="bold" 
 			        android:textAppearance="?android:attr/textAppearanceSmall"  />
 	    	</TableRow> 
-	    	<TableRow>
-	            <TextView
-			        android:id="@+id/individualHHid"
-			        android:layout_width="wrap_content"
-			        android:layout_height="wrap_content"
-			        android:layout_marginLeft="10dp"
-			        android:text="@string/socialgroup_id_lbl"
-			        android:textAppearance="?android:attr/textAppearanceSmall"  />
-		    
-		     	<TextView
-			        android:id="@+id/individualHHidText"
-			        android:layout_width="wrap_content"
-			        android:layout_height="wrap_content"
-			        android:layout_marginLeft="10dp"
-			        android:paddingBottom="5dp"
-			        android:textAppearance="?android:attr/textAppearanceSmall"  />
-	    	</TableRow> 	    	
 		</TableLayout>
-			 
-	    
+		
 	</LinearLayout>
 </ScrollView>

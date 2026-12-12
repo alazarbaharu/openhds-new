@@ -4,6 +4,7 @@ import static org.openhds.mobile.utilities.MessageUtils.showLongToast;
 
 import org.mindrot.jbcrypt.BCrypt;
 import org.openhds.mobile.R;
+import org.openhds.mobile.activity.OpeningActivity;
 import org.openhds.mobile.activity.BaselineActivity;
 import org.openhds.mobile.activity.UpdateActivity;
 import org.openhds.mobile.database.queries.Converter;
@@ -44,6 +45,7 @@ public class FieldWorkerLoginFragment extends Fragment implements
 				false);
 		TextView title = (TextView) v.findViewById(R.id.titleTextView);
 		title.setText(R.string.fieldworker_login);
+		OpeningActivity.fitInLoginCard(v, container);
 
 		usernameEditText = (EditText) v.findViewById(R.id.usernameEditText);
 		

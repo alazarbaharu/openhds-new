@@ -519,6 +519,31 @@ public class SelectionFragment extends Fragment implements OnClickListener {
                 : b == individualBtn ? (current ? R.drawable.ic_person : R.drawable.ic_person_teal)
                 : (current ? R.drawable.ic_map : R.drawable.ic_map_teal);
         b.setCompoundDrawablesWithIntrinsicBounds(icon, 0, 0, 0);
+        if (current) {
+            scrollIntoView(b);
+        }
+    }
+
+    /** On small screens the next step can be below the fold: bring it into view. */
+    private void scrollIntoView(final View b) {
+        final View root = getView();
+        if (!(root instanceof android.widget.ScrollView)) {
+            return;
+        }
+        root.post(new Runnable() {
+            public void run() {
+                android.widget.ScrollView sv = (android.widget.ScrollView) root;
+                int top = 0;
+                for (View v = b; v != null && v != sv; v = (View) v.getParent()) {
+                    top += v.getTop();
+                }
+                int bottom = top + b.getHeight();
+                int pad = (int) (24 * getResources().getDisplayMetrics().density);
+                if (top < sv.getScrollY() || bottom > sv.getScrollY() + sv.getHeight()) {
+                    sv.smoothScrollTo(0, Math.max(0, top - pad));
+                }
+            }
+        });
     }
 
     private void hideIndividualInfo(){

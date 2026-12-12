@@ -7,6 +7,7 @@ import org.openhds.mobile.fragment.SupervisorLoginFragment;
 import org.openhds.mobile.utilities.PermissionsHelper;
 
 import android.app.Activity;
+import android.app.Fragment;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager.NameNotFoundException;
 import android.os.Bundle;
@@ -15,7 +16,11 @@ import android.view.Menu;
 import android.view.MenuInflater;
 import android.view.MenuItem;
 import android.view.View;
+import android.view.ViewGroup;
+import android.widget.AdapterView;
+import android.widget.ArrayAdapter;
 import android.widget.FrameLayout;
+import android.widget.Spinner;
 
 public class OpeningActivity extends Activity implements SharedPreferences.OnSharedPreferenceChangeListener {
 	
@@ -32,6 +37,8 @@ public class OpeningActivity extends Activity implements SharedPreferences.OnSha
 
 		loginPrefContainer = (FrameLayout) findViewById(R.id.login_pref_container);
 
+		setUpRoleChoice(savedInstanceState == null);
+
 		if (null != savedInstanceState) {
 			return;
 		}
@@ -39,12 +46,8 @@ public class OpeningActivity extends Activity implements SharedPreferences.OnSha
 		getFragmentManager()
 				.beginTransaction()
 				.add(R.id.login_pref_container, new LoginPreferenceFragment())
-				.add(R.id.field_worker_login_container,
-						new FieldWorkerLoginFragment())
-				.add(R.id.supervisor_login_container,
-						new SupervisorLoginFragment()).commit();
-		
-		
+				.commit();
+
 		try {
 			String version = getPackageManager().getPackageInfo(getPackageName(), 0).versionName;
 			CharSequence title = getTitle();
@@ -52,6 +55,65 @@ public class OpeningActivity extends Activity implements SharedPreferences.OnSha
 		} catch (NameNotFoundException e) {
 		}
 
+	}
+
+	/** Remembers which login was used last, so the tablet opens on it. */
+	private static final String PREF_LOGIN_ROLE = "login_role";
+	private static final int ROLE_FIELD_WORKER = 0;
+	private static final int ROLE_SUPERVISOR = 1;
+
+	/**
+	 * The drop-down at the top of the screen picks field worker or supervisor
+	 * login; the matching login form is shown below it.
+	 */
+	private void setUpRoleChoice(final boolean fresh) {
+		final SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(this);
+		Spinner role = (Spinner) findViewById(R.id.login_role);
+		ArrayAdapter<String> adapter = new ArrayAdapter<String>(this, android.R.layout.simple_spinner_item,
+				new String[] { getString(R.string.fieldworker_login), getString(R.string.supervisor_login) });
+		adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+		role.setAdapter(adapter);
+		int saved = prefs.getInt(PREF_LOGIN_ROLE, ROLE_FIELD_WORKER);
+		role.setSelection(saved == ROLE_SUPERVISOR ? ROLE_SUPERVISOR : ROLE_FIELD_WORKER, false);
+		if (fresh || getFragmentManager().findFragmentById(R.id.login_container) == null) {
+			showLogin(role.getSelectedItemPosition());
+		}
+		role.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+			public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
+				Fragment current = getFragmentManager().findFragmentById(R.id.login_container);
+				boolean same = position == ROLE_SUPERVISOR ? current instanceof SupervisorLoginFragment
+						: current instanceof FieldWorkerLoginFragment;
+				if (!same) {
+					showLogin(position);
+				}
+				prefs.edit().putInt(PREF_LOGIN_ROLE, position).apply();
+			}
+
+			public void onNothingSelected(AdapterView<?> parent) {
+			}
+		});
+	}
+
+	private void showLogin(int role) {
+		Fragment f = role == ROLE_SUPERVISOR ? new SupervisorLoginFragment() : new FieldWorkerLoginFragment();
+		getFragmentManager().beginTransaction().replace(R.id.login_container, f).commit();
+	}
+
+	/**
+	 * Login forms placed under the drop-down lose their own card and title,
+	 * since the drop-down already says which login it is.
+	 */
+	public static void fitInLoginCard(View form, ViewGroup container) {
+		if (container == null || container.getId() != R.id.login_container) {
+			return;
+		}
+		View title = form.findViewById(R.id.titleTextView);
+		if (title != null) {
+			title.setVisibility(View.GONE);
+		}
+		form.setBackgroundDrawable(null);
+		int top = (int) (8 * form.getResources().getDisplayMetrics().density);
+		form.setPadding(0, top, 0, 0);
 	}
 
 	@Override
@@ -66,10 +128,16 @@ public class OpeningActivity extends Activity implements SharedPreferences.OnSha
 	public boolean onOptionsItemSelected(MenuItem item) {
 		boolean isShowingPreferences = View.VISIBLE == loginPrefContainer
 				.getVisibility();
+		// On phones the settings take the whole screen while open.
+		boolean small = getResources().getConfiguration().smallestScreenWidthDp < 600;
 		if (isShowingPreferences) {
 			loginPrefContainer.setVisibility(View.GONE);
+			findViewById(R.id.login_column).setVisibility(View.VISIBLE);
 		} else {
 			loginPrefContainer.setVisibility(View.VISIBLE);
+			if (small) {
+				findViewById(R.id.login_column).setVisibility(View.GONE);
+			}
 		}
 		
 		return true;
@@ -91,6 +159,7 @@ public class OpeningActivity extends Activity implements SharedPreferences.OnSha
 		}
 		super.onResume();
 		PermissionsHelper.requestMissing(this);
+		org.openhds.mobile.utilities.CrashReport.offer(this);
 	}
 
 	@Override

@@ -38,6 +38,7 @@ public class OpenHDSApplication extends Application {
     @Override
     public void onCreate() {
         super.onCreate();
+        org.openhds.mobile.utilities.CrashReport.install(this);
         org.openhds.mobile.forms.FormStorage.init(this);
         org.openhds.mobile.forms.CustomFieldInjector.init(this);
         org.openhds.mobile.forms.FormInstaller.installAsync(this);

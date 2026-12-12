@@ -223,6 +223,7 @@
     <string name="login_username">የተጠቃሚ ስም</string>
     <string name="login_password">የይለፍ ቃል</string>
     <string name="fieldworker_login">የመረጃ ሰብሳቢ መግቢያ</string>
+    <string name="login_as">የመግቢያ አይነት</string>
     <string name="supervisor_bad_credentials">የተቆጣጣሪው የተጠቃሚ ስም ወይም የይለፍ ቃል ትክክል አይደለም</string>
     <string name="supervisor_connection_error">ከሰርቨሩ ጋር መገናኘት አልተቻለም!</string>
     <string name="preference_invalid_label">ያልተገባ!</string>
@@ -642,4 +643,8 @@
     </string-array>
     <string name="va_id_field_title">የቃል አውቶፕሲ መለያ መስክ</string>
     <string name="va_id_field_summary">በቃል አውቶፕሲ ቅጹ ውስጥ የሟቹን የOpenHDS መለያ የሚይዘው መስክ ስም (በሰርቨሩ ላይ የተመረጠው መስክ)። ቅጹ ከ«እዚህ የሞቱ» ሲከፈት መለያው ይሞላል።</string>
+    <string name="crash_title">መተግበሪያው ባለፈው ጊዜ ቆሟል</string>
+    <string name="crash_message">OpenHDS Mobile በስህተት ምክንያት ተዘግቷል። እንዲስተካከል እባክዎ ይህንን የስህተት ሪፖርት ለመረጃ አስተዳዳሪዎ ይላኩ።</string>
+    <string name="crash_send">ሪፖርት ላክ</string>
+    <string name="crash_dismiss">አሁን አይደለም</string>
 </resources>
