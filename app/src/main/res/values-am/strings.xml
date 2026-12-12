@@ -648,4 +648,23 @@
     <string name="crash_send">ሪፖርት ላክ</string>
     <string name="crash_dismiss">አሁን አይደለም</string>
     <string name="backup_readme">ይህ በታብሌት ላይ የተሰበሰበ መረጃ የOpenHDS ምትኬ ሲሆን በምትኬ የይለፍ ቃል የተቆለፈ ነው።\nለመመለስ OpenHDSን ይክፈቱ፣ ወደ «ዳታ አጋራ» ይሂዱ፣ «ከፋይል አስገባ»ን ይንኩና የምትኬ የይለፍ ቃሉን ያስገቡ። መጀመሪያ ሙሉ ምትኬውን፣ ከዚያ አዲሶቹን ያስገቡ።\n</string>
+    <string name="returned_title">የተመለሱ ቅጾች</string>
+    <string name="returned_help">የመረጃ አስተዳዳሪው ለእርማት የመለሳቸው ቅጾች። የተመለሱ ቅጾችን አምጣ እነዚህን ብቻ ያወርዳል። በታብሌቱ ላይ ያለ ሌላ መረጃ አይቀየርም።</string>
+    <string name="returned_get">የተመለሱ ቅጾችን አምጣ</string>
+    <string name="returned_getting">የተመለሱ ቅጾች እየመጡ ነው…</string>
+    <string name="returned_none">በዚህ ታብሌት ላይ የተመለሰ ቅጽ የለም።</string>
+    <string name="returned_failed">የተመለሱ ቅጾችን ማምጣት አልተቻለም፦ %1$s</string>
+    <string name="returned_nothing_new">አዲስ የተመለሰ ቅጽ የለም።</string>
+    <string name="returned_added">%1$d የተመለሱ ቅጾች ወርደዋል።</string>
+    <string name="returned_note_label">የመረጃ አስተዳዳሪ፦ %1$s</string>
+    <string name="returned_state_to_correct">የሚታረም</string>
+    <string name="returned_state_draft">ረቂቅ፣ ያልተጨረሰ</string>
+    <string name="returned_state_ready">ታርሟል፣ ለመላክ ዝግጁ</string>
+    <string name="returned_state_sent">እንደገና ተልኳል</string>
+    <string name="returned_subtitle">የተመለሰ፦ %1$s</string>
+    <string name="returned_note_title">በመረጃ አስተዳዳሪው የተመለሰ</string>
+    <string name="returned_check_questions">እባክዎ እነዚህን ጥያቄዎች ያረጋግጡ፦</string>
+    <string name="returned_send">የታረሙ ቅጾችን ላክ</string>
+    <string name="returned_sending">የታረሙ ቅጾች እየተላኩ ነው…</string>
+    <string name="returned_sent_result">የተላኩ፦ %1$d። ያልተሳኩ፦ %2$d።</string>
 </resources>

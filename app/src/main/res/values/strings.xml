@@ -679,4 +679,23 @@
     <string name="crash_message">OpenHDS Mobile closed because of an error. Please send this error report to your data manager so it can be fixed.</string>
     <string name="crash_send">Send report</string>
     <string name="crash_dismiss">Not now</string>
+    <string name="returned_title">Returned forms</string>
+    <string name="returned_help">Forms the data manager sent back for correction. Get returned forms downloads only these. No other data on the tablet changes.</string>
+    <string name="returned_get">Get returned forms</string>
+    <string name="returned_getting">Getting returned forms…</string>
+    <string name="returned_none">No returned forms on this tablet.</string>
+    <string name="returned_failed">Could not get returned forms: %1$s</string>
+    <string name="returned_nothing_new">No new returned forms.</string>
+    <string name="returned_added">%1$d returned form(s) downloaded.</string>
+    <string name="returned_note_label">Data manager: %1$s</string>
+    <string name="returned_state_to_correct">To correct</string>
+    <string name="returned_state_draft">Draft, not finished</string>
+    <string name="returned_state_ready">Corrected, ready to send</string>
+    <string name="returned_state_sent">Sent again</string>
+    <string name="returned_subtitle">Returned: %1$s</string>
+    <string name="returned_note_title">Returned by the data manager</string>
+    <string name="returned_check_questions">Please check these questions:</string>
+    <string name="returned_send">Send corrected forms</string>
+    <string name="returned_sending">Sending corrected forms…</string>
+    <string name="returned_sent_result">Sent: %1$d. Failed: %2$d.</string>
 </resources>

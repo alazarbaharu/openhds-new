@@ -19,6 +19,8 @@ public final class InstanceProviderAPI {
     public static final String STATUS_COMPLETE = "complete";
     public static final String STATUS_SUBMITTED = "submitted";
     public static final String STATUS_SUBMISSION_FAILED = "submissionFailed";
+    /** Sent back to the field by the data manager; waiting for correction. */
+    public static final String STATUS_RETURNED = "returned";
 
     /**
      * Notes table

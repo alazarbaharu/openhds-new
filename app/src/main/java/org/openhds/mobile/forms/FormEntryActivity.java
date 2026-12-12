@@ -89,6 +89,10 @@ public class FormEntryActivity extends Activity {
 	private QuestionWidget.TextWidget pendingScan;
 	private GestureDetector swipeDetector;
 
+	/** Note from the data manager when this form was returned to the field, else null. */
+	private String returnedNote;
+	private String returnedFields;
+
 	private static final int MENU_SAVE_DRAFT = 1;
 	private static final int MENU_GO_TO = 2;
 	private static final int MENU_LANGUAGE = 3;
@@ -110,6 +114,10 @@ public class FormEntryActivity extends Activity {
 			Object[] r = (Object[]) retained;
 			session = (FormSession) r[0];
 			instanceFile = (File) r[1];
+			wasSubmitted = (Boolean) r[2];
+			sentInstanceId = (String) r[3];
+			returnedNote = (String) r[4];
+			showReturnedSubtitle();
 			showScreen();
 		} else {
 			new LoadTask().execute();
@@ -123,7 +131,7 @@ public class FormEntryActivity extends Activity {
 			return null;
 		}
 		saveCurrentAnswers(false);
-		return new Object[] { session, instanceFile };
+		return new Object[] { session, instanceFile, wasSubmitted, sentInstanceId, returnedNote };
 	}
 
 	// ---------------- layout ----------------
@@ -198,7 +206,8 @@ public class FormEntryActivity extends Activity {
 			try {
 				FormStorage.init(FormEntryActivity.this);
 				Cursor c = getContentResolver().query(instanceUri, new String[] { InstanceColumns.JR_FORM_ID,
-						InstanceColumns.INSTANCE_FILE_PATH, FormsDatabaseHelper.INSTANCE_XML, InstanceColumns.STATUS },
+						InstanceColumns.INSTANCE_FILE_PATH, FormsDatabaseHelper.INSTANCE_XML, InstanceColumns.STATUS,
+						FormsDatabaseHelper.RETURNED_NOTE, FormsDatabaseHelper.RETURNED_FIELDS },
 						null, null, null);
 				if (c == null || !c.moveToFirst()) {
 					return getString(R.string.form_instance_missing);
@@ -206,7 +215,11 @@ public class FormEntryActivity extends Activity {
 				String jrFormId = c.getString(0);
 				instanceFile = new File(c.getString(1));
 				String savedXml = c.getString(2);
-				wasSubmitted = InstanceProviderAPI.STATUS_SUBMITTED.equals(c.getString(3));
+				boolean returned = InstanceProviderAPI.STATUS_RETURNED.equals(c.getString(3));
+				// A returned form was already sent once: saving it gives it a new instanceID.
+				wasSubmitted = returned || InstanceProviderAPI.STATUS_SUBMITTED.equals(c.getString(3));
+				returnedNote = c.isNull(4) ? null : c.getString(4);
+				returnedFields = c.isNull(5) ? null : c.getString(5);
 				c.close();
 
 				String formPath = findFormPath(jrFormId);
@@ -257,6 +270,7 @@ public class FormEntryActivity extends Activity {
 			}
 			session.step(true);
 			showScreen();
+			showReturnedNote();
 		}
 	}
 
@@ -628,6 +642,31 @@ public class FormEntryActivity extends Activity {
 			setResult(RESULT_OK);
 			finish();
 		}
+	}
+
+	private void showReturnedSubtitle() {
+		if (returnedNote != null && getActionBar() != null) {
+			getActionBar().setSubtitle(getString(R.string.returned_subtitle, returnedNote));
+		}
+	}
+
+	/** For a form returned to the field: shows the data manager's note and the questions to check. */
+	private void showReturnedNote() {
+		if (returnedNote == null) {
+			return;
+		}
+		showReturnedSubtitle();
+		StringBuilder msg = new StringBuilder(returnedNote);
+		if (returnedFields != null && returnedFields.trim().length() > 0) {
+			msg.append("\n\n").append(getString(R.string.returned_check_questions));
+			for (String f : returnedFields.split(",")) {
+				if (f.trim().length() > 0) {
+					msg.append("\n• ").append(session.questionLabel(f.trim()));
+				}
+			}
+		}
+		new AlertDialog.Builder(this).setTitle(R.string.returned_note_title).setMessage(msg.toString())
+				.setPositiveButton(android.R.string.ok, null).show();
 	}
 
 	/** Writes the answers to the instance file and SQLite. */

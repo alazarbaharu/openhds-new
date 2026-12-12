@@ -143,12 +143,12 @@ public class FormServerClient {
 			for (long id : ids) {
 				in.append(in.length() == 0 ? "" : ",").append(id);
 			}
-			where = InstanceColumns._ID + " IN (" + in + ") AND " + InstanceColumns.STATUS + "!=?";
-			args = new String[] { InstanceProviderAPI.STATUS_INCOMPLETE };
+			where = InstanceColumns._ID + " IN (" + in + ") AND " + InstanceColumns.STATUS + " NOT IN (?,?)";
+			args = new String[] { InstanceProviderAPI.STATUS_INCOMPLETE, InstanceProviderAPI.STATUS_RETURNED };
 		}
 		Cursor c = resolver.query(InstanceColumns.CONTENT_URI, new String[] { InstanceColumns._ID,
-				InstanceColumns.INSTANCE_FILE_PATH, InstanceColumns.DISPLAY_NAME, FormsDatabaseHelper.INSTANCE_XML },
-				where, args, InstanceColumns._ID);
+				InstanceColumns.INSTANCE_FILE_PATH, InstanceColumns.DISPLAY_NAME, FormsDatabaseHelper.INSTANCE_XML,
+				FormsDatabaseHelper.RETURNED_ID }, where, args, InstanceColumns._ID);
 		if (c == null) {
 			return result;
 		}
@@ -167,6 +167,9 @@ public class FormServerClient {
 					v.put(FormsDatabaseHelper.SUBMITTED_DATE, System.currentTimeMillis());
 					v.putNull(FormsDatabaseHelper.LAST_ERROR);
 					result.ok++;
+					if (!c.isNull(4)) {
+						ReturnedForms.notifyResubmitted(context, c.getLong(4), new String(body, "UTF-8"));
+					}
 				} catch (Exception e) {
 					Log.e(TAG, "Upload failed for " + name, e);
 					v.put(InstanceColumns.STATUS, InstanceProviderAPI.STATUS_SUBMISSION_FAILED);
