@@ -223,6 +223,7 @@
     <string name="login_username">የተጠቃሚ ስም</string>
     <string name="login_password">የይለፍ ቃል</string>
     <string name="fieldworker_login">የመረጃ ሰብሳቢ መግቢያ</string>
+    <string name="login_as">የመግቢያ አይነት</string>
     <string name="supervisor_bad_credentials">የተቆጣጣሪው የተጠቃሚ ስም ወይም የይለፍ ቃል ትክክል አይደለም</string>
     <string name="supervisor_connection_error">ከሰርቨሩ ጋር መገናኘት አልተቻለም!</string>
     <string name="preference_invalid_label">ያልተገባ!</string>

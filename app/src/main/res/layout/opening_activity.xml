@@ -1,37 +1,62 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- One login screen: a drop-down at the top chooses field worker or
+     supervisor, and the matching login form is shown below it. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/opening_activity"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:animateLayoutChanges="true"
     android:baselineAligned="false"
-    android:orientation="horizontal"
-    android:tag="@string/landscape_layout_tag" >
+    android:orientation="horizontal" >
 
-    <FrameLayout
-        android:id="@+id/field_worker_login_container"
+    <ScrollView
+        android:id="@+id/login_column"
         android:layout_width="0px"
         android:layout_height="match_parent"
         android:layout_weight="1"
-        android:paddingLeft="50dp"
-        android:paddingRight="30dp"
-        android:paddingTop="100dp" />
+        android:fillViewport="true" >
 
-    <FrameLayout
-        android:id="@+id/supervisor_login_container"
-        android:layout_width="0px"
-        android:layout_height="match_parent"
-        android:layout_weight="1"
-        android:paddingLeft="30dp"
-        android:paddingRight="50dp"
-        android:paddingTop="100dp" />
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_horizontal"
+            android:orientation="vertical"
+            android:paddingLeft="24dp"
+            android:paddingRight="24dp"
+            android:paddingTop="32dp"
+            android:paddingBottom="24dp" >
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                style="@style/OpenHDSCard" >
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/login_as"
+                    android:textAppearance="@style/TextAppearance.OpenHDS.Caption" />
+
+                <Spinner
+                    android:id="@+id/login_role"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:minHeight="48dp" />
+
+                <FrameLayout
+                    android:id="@+id/login_container"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content" />
+            </LinearLayout>
+        </LinearLayout>
+    </ScrollView>
 
     <FrameLayout
         android:id="@+id/login_pref_container"
         android:layout_width="0px"
         android:layout_height="match_parent"
         android:layout_weight="1"
-        android:paddingTop="100dp"
         android:visibility="gone" />
 
 </LinearLayout>
