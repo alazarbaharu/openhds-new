@@ -1843,10 +1843,7 @@ EventFragment.Listener, SelectionFragment.Listener, ValueFragment.OnlyOneEntryLi
 		
 	}
     private Cursor getCursorForFormsProvider(String name) {
-    	ContentResolver resolver = getContentResolver();
-        return resolver.query(FormsProviderAPI.FormsColumns.CONTENT_URI, new String[] {
-                FormsProviderAPI.FormsColumns.JR_FORM_ID, FormsProviderAPI.FormsColumns.FORM_FILE_PATH },
-                FormsProviderAPI.FormsColumns.JR_FORM_ID + " like ?", new String[] { name + "%" }, null);
+        return org.openhds.mobile.forms.FormLookup.find(getContentResolver(), name);
     }
     
 	public void handleResult(Entity entity) {

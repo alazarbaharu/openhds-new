@@ -98,9 +98,7 @@ public class OdkGeneratedFormLoadTask extends AsyncTask<Void, Void, Boolean> {
     }
 
     private Cursor getCursorForFormsProvider(String name) {
-        return resolver.query(FormsProviderAPI.FormsColumns.CONTENT_URI, new String[] {
-                FormsProviderAPI.FormsColumns.JR_FORM_ID, FormsProviderAPI.FormsColumns.FORM_FILE_PATH },
-                FormsProviderAPI.FormsColumns.JR_FORM_ID + " like ?", new String[] { name + "%" }, null);
+        return org.openhds.mobile.forms.FormLookup.find(resolver, name);
     }
 
     private String processXml(String jrFormId, String formFilePath) {

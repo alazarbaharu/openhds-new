@@ -2450,8 +2450,10 @@ public class UpdateActivity extends Activity implements ValueFragment.ValueListe
                         InstanceProviderAPI.InstanceColumns.JR_FORM_ID,
                         InstanceProviderAPI.InstanceColumns.LAST_STATUS_CHANGE_DATE,
                         InstanceProviderAPI.InstanceColumns.DISPLAY_NAME },
-                InstanceProviderAPI.InstanceColumns.JR_FORM_ID + " LIKE ? AND ("
-                        + android.text.TextUtils.join(" OR ", where) + ") AND "
+                InstanceProviderAPI.InstanceColumns.JR_FORM_ID + " LIKE ?"
+                        + org.openhds.mobile.forms.FormLookup.excludeCorrections(
+                                InstanceProviderAPI.InstanceColumns.JR_FORM_ID, form.getFormName())
+                        + " AND (" + android.text.TextUtils.join(" OR ", where) + ") AND "
                         + InstanceProviderAPI.InstanceColumns.DELETED_DATE + " IS NULL",
                 args.toArray(new String[args.size()]), InstanceProviderAPI.InstanceColumns._ID + " DESC");
         if (c == null) {
@@ -3241,10 +3243,7 @@ public class UpdateActivity extends Activity implements ValueFragment.ValueListe
 		
 	}
     private Cursor getCursorForFormsProvider(String name) {
-    	ContentResolver resolver = getContentResolver();
-        return resolver.query(FormsProviderAPI.FormsColumns.CONTENT_URI, new String[] {
-                FormsProviderAPI.FormsColumns.JR_FORM_ID, FormsProviderAPI.FormsColumns.FORM_FILE_PATH },
-                FormsProviderAPI.FormsColumns.JR_FORM_ID + " like ?", new String[] { name + "%" }, null);
+        return org.openhds.mobile.forms.FormLookup.find(getContentResolver(), name);
     }
 
 	public void handleResult(Entity entity) {
