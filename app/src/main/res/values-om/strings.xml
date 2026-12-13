@@ -776,4 +776,11 @@
         <item>Daqiiqaa 10</item>
         <item>Daqiiqaa 30</item>
     </string-array>
+    <string name="house_qr_menu">QR manaa sakatta\'i</string>
+    <string name="house_qr_prompt">Kaameraa QR koodii balbala manaa irra jiru irratti qabi</string>
+    <string name="house_qr_not_found">Manni ID %1$s qabu tabileetii kana irra hin jiru. Mallattoon kun naannoo keetiif ta\'uu mirkaneessi, ykn tabileetii wal simsiisi.</string>
+    <string name="house_qr_again">Irra deebi\'ii sakatta\'i</string>
+    <string name="house_qr_leave_visit">Daawwannaan %1$s banaadha. Kanaa mannaa %2$s banuu? Unkaaleen ammallee yoo barbaachisan dura daawwannaa banaa xumuri.</string>
+    <string name="house_qr_open">Mana bani</string>
+    <string name="house_qr_opened">%1$s banameera</string>
 </resources>

@@ -776,4 +776,11 @@
         <item>10 ደቒቕ</item>
         <item>30 ደቒቕ</item>
     </string-array>
+    <string name="house_qr_menu">QR ገዛ ስካን ግበር</string>
+    <string name="house_qr_prompt">ካሜራ ናብቲ ኣብ ማዕጾ ገዛ ዘሎ QR ኮድ ኣቕንዕ</string>
+    <string name="house_qr_not_found">መለለዪ %1$s ዘለዎ ገዛ ኣብዚ ታብለት የለን። እቲ ምልክት ናይ ከባቢኻ ምዃኑ ኣረጋግጽ ወይ ታብለት ኣመሳስል።</string>
+    <string name="house_qr_again">እንደገና ስካን</string>
+    <string name="house_qr_leave_visit">ናብ %1$s ዝተገብረ ምብጻሕ ክፉት እዩ። ኣብ ክንድኡ %2$s ክኸፍት? ገና ቅጥዕታት ዘድልዮ እንተኾይኑ ቅድም እቲ ክፉት ምብጻሕ ዛዝም።</string>
+    <string name="house_qr_open">ገዛ ክፈት</string>
+    <string name="house_qr_opened">%1$s ተኸፊቱ</string>
 </resources>

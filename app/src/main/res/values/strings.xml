@@ -841,4 +841,11 @@
         <item>10</item>
         <item>30</item>
     </string-array>
+    <string name="house_qr_menu">Scan house QR</string>
+    <string name="house_qr_prompt">Point the camera at the QR code on the house door</string>
+    <string name="house_qr_not_found">No house with ID %1$s is on this tablet. Check that the label belongs to your area, or sync the tablet.</string>
+    <string name="house_qr_again">Scan again</string>
+    <string name="house_qr_leave_visit">A visit to %1$s is open. Open %2$s instead? Finish the open visit first if it still needs forms.</string>
+    <string name="house_qr_open">Open house</string>
+    <string name="house_qr_opened">Opened %1$s</string>
 </resources>
