@@ -745,4 +745,17 @@
     <string name="work_meters">%1$d m away</string>
     <string name="work_km">%1$s km away</string>
     <string name="work_row">%1$d residents · %2$s</string>
+    <string name="mywork_title">My work</string>
+    <string name="mywork_today">Finished today</string>
+    <string name="mywork_week">Finished this week</string>
+    <string name="mywork_waiting">Waiting to send</string>
+    <string name="mywork_returned">Returned to correct</string>
+    <string name="mywork_drafts">Drafts</string>
+    <string name="mywork_last_sync">Last sync: %1$s</string>
+    <string name="mywork_last_sent">Last sent: %1$s</string>
+    <string name="mywork_never">never</string>
+    <string name="mywork_sent_week">Sent this week: %1$d</string>
+    <string name="mywork_failed">%1$d form(s) failed to send. Try again when there is a connection.</string>
+    <string name="mywork_send">Send %1$d finished form(s) now</string>
+    <string name="mywork_by_form">This week by form</string>
 </resources>

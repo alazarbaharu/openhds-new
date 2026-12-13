@@ -688,4 +688,17 @@
     <string name="work_meters">%1$d ሜ ርሑቕ</string>
     <string name="work_km">%1$s ኪሜ ርሑቕ</string>
     <string name="work_row">%1$d ነበርቲ · %2$s</string>
+    <string name="mywork_title">ናተይ ስራሕ</string>
+    <string name="mywork_today">ሎሚ ዝተወድኡ</string>
+    <string name="mywork_week">ኣብዚ ሰሙን ዝተወድኡ</string>
+    <string name="mywork_waiting">ንምልኣኽ ዝጽበዩ</string>
+    <string name="mywork_returned">ንእርማት ዝተመለሱ</string>
+    <string name="mywork_drafts">ረቂቓት</string>
+    <string name="mywork_last_sync">ናይ መወዳእታ ምትእስሳር፦ %1$s</string>
+    <string name="mywork_last_sent">ናይ መወዳእታ ምልኣኽ፦ %1$s</string>
+    <string name="mywork_never">ፈጺሙ</string>
+    <string name="mywork_sent_week">ኣብዚ ሰሙን ዝተሰዱ፦ %1$d</string>
+    <string name="mywork_failed">%1$d ቅጥዕታት ምልኣኽ ኣይተዓወተን። ርክብ ምስ ዝህሉ ደጊምኩም ፈትኑ።</string>
+    <string name="mywork_send">%1$d ዝተወድኡ ቅጥዕታት ሕጂ ስደድ</string>
+    <string name="mywork_by_form">ኣብዚ ሰሙን ብቕጥዒ</string>
 </resources>

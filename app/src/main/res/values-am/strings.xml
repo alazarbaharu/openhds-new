@@ -714,4 +714,17 @@
     <string name="work_meters">%1$d ሜ ርቀት</string>
     <string name="work_km">%1$s ኪሜ ርቀት</string>
     <string name="work_row">%1$d ነዋሪዎች · %2$s</string>
+    <string name="mywork_title">የእኔ ስራ</string>
+    <string name="mywork_today">ዛሬ የተጠናቀቁ</string>
+    <string name="mywork_week">በዚህ ሳምንት የተጠናቀቁ</string>
+    <string name="mywork_waiting">ለመላክ የሚጠብቁ</string>
+    <string name="mywork_returned">ለእርማት የተመለሱ</string>
+    <string name="mywork_drafts">ረቂቆች</string>
+    <string name="mywork_last_sync">የመጨረሻ አመሳስል፦ %1$s</string>
+    <string name="mywork_last_sent">የመጨረሻ መላክ፦ %1$s</string>
+    <string name="mywork_never">በጭራሽ</string>
+    <string name="mywork_sent_week">በዚህ ሳምንት የተላኩ፦ %1$d</string>
+    <string name="mywork_failed">%1$d ቅጾች መላክ አልተሳካም። ግንኙነት ሲኖር እንደገና ይሞክሩ።</string>
+    <string name="mywork_send">%1$d የተጠናቀቁ ቅጾችን አሁን ላክ</string>
+    <string name="mywork_by_form">በዚህ ሳምንት በቅጽ</string>
 </resources>
