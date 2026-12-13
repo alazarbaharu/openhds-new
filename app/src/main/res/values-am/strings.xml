@@ -677,4 +677,22 @@
     <string name="dup_advice">ያው ሰው ከሆነ ይመለሱ፦ እንደገና ከመመዝገብ ይልቅ ያለውን መለያ ይጠቀሙ (ተመልሶ ለመጣ ሰው የተመዘገበውን ሰው ፍልሰት ይመዝግቡ)።</string>
     <string name="dup_go_back">ተመለስና አረጋግጥ</string>
     <string name="dup_different">የተለየ ሰው ነው፣ አስቀምጥ</string>
+    <string name="chk_future">%1$s ወደፊት ያለ ቀን ነው።</string>
+    <string name="chk_too_old">ሰውየው %1$d ዓመት ይሆናቸዋል (ከ%2$d በላይ)።</string>
+    <string name="chk_before_birth">%1$s ከሰውየው የትውልድ ቀን በፊት ነው።</string>
+    <string name="chk_already_dead">%1$s ቀደም ሲል እንደሞቱ ተመዝግቧል።</string>
+    <string name="chk_death_twice">%1$s ቀደም ሲል እንደሞቱ ተመዝግቧል። ሞቱ ሁለት ጊዜ እንዳልተመዘገበ ያረጋግጡ።</string>
+    <string name="chk_pregnant_male">ለወንድ እርግዝና መመዝገብ አይቻልም።</string>
+    <string name="chk_mother_age">ሴቷ %1$d ዓመት ይሆናቸዋል (የተለመደው %2$d–%3$d)።</string>
+    <string name="chk_mother_male">እናት %1$s ወንድ ተብለው ተመዝግበዋል።</string>
+    <string name="chk_father_female">አባት %1$s ሴት ተብለው ተመዝግበዋል።</string>
+    <string name="chk_parent_younger">ወላጅ %1$s ከልጁ ያንሳሉ።</string>
+    <string name="chk_father_age">አባት %1$d ዓመት ይሆናቸዋል (ቢያንስ %2$d ይጠበቃል)።</string>
+    <string name="chk_no_pregnancy">ለእናት %1$s ክፍት እርግዝና አልተመዘገበም። የእርግዝና ምልከታ ይመዝግቡ ወይም የእናትን መለያ ያረጋግጡ።</string>
+    <string name="chk_errors_title">እባክዎ እነዚህን መልሶች ያስተካክሉ</string>
+    <string name="chk_warnings_title">እባክዎ እነዚህን መልሶች ያረጋግጡ</string>
+    <string name="chk_errors_intro">እነዚህ መልሶች የማይቻሉ ናቸው፦</string>
+    <string name="chk_warnings_intro">እነዚህ መልሶች ያልተለመዱ ናቸው፦</string>
+    <string name="chk_go_back">ተመለስና አስተካክል</string>
+    <string name="chk_confirm">እንደገባው ትክክል ነው፣ አስቀምጥ</string>
 </resources>

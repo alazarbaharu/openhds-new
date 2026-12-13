@@ -651,4 +651,22 @@
     <string name="dup_advice">Nama tokkicha yoo ta\'e deebi\'aa: irra deebi\'anii galmeessuu irra eenyummaa jiru fayyadamaa (nama deebi\'eef godaansa nama galmeeffamee galmeessaa).</string>
     <string name="dup_go_back">Deebi\'iitii mirkaneessi</string>
     <string name="dup_different">Nama biraa, olkaa\'i</string>
+    <string name="chk_future">%1$s gara fuulduraa jira.</string>
+    <string name="chk_too_old">Namichi waggaa %1$d ta\'a (%2$d ol).</string>
+    <string name="chk_before_birth">%1$s guyyaa dhaloota namichaa dura.</string>
+    <string name="chk_already_dead">%1$s duraan akka du\'etti galmeeffameera.</string>
+    <string name="chk_death_twice">%1$s duraan akka du\'etti galmeeffameera. Du\'aan si\'a lama akka hin galmeeffamne mirkaneessaa.</string>
+    <string name="chk_pregnant_male">Dhiiraaf ulfi galmeeffamuu hin danda\'u.</string>
+    <string name="chk_mother_age">Dubartiin waggaa %1$d taati (baratamaa %2$d–%3$d).</string>
+    <string name="chk_mother_male">Haati %1$s dhiira jedhamtee galmeeffamte.</string>
+    <string name="chk_father_female">Abbaan %1$s dhalaa jedhamee galmeeffame.</string>
+    <string name="chk_parent_younger">Maatiin %1$s mucaa irra xiqqaa dha.</string>
+    <string name="chk_father_age">Abbaan waggaa %1$d ta\'a (yoo xiqqaate %2$d eegama).</string>
+    <string name="chk_no_pregnancy">Haadha %1$s\'f ulfi banaan hin galmeeffamne. Hordoffii ulfaa galmeessaa, ykn eenyummaa haadhaa mirkaneessaa.</string>
+    <string name="chk_errors_title">Maaloo deebii kana sirreessaa</string>
+    <string name="chk_warnings_title">Maaloo deebii kana mirkaneessaa</string>
+    <string name="chk_errors_intro">Deebiin kun hin danda\'amu:</string>
+    <string name="chk_warnings_intro">Deebiin kun kan hin baratamne dha:</string>
+    <string name="chk_go_back">Deebi\'iitii sirreessi</string>
+    <string name="chk_confirm">Akkuma galfametti sirrii dha, olkaa\'i</string>
 </resources>

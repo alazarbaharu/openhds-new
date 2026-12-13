@@ -708,4 +708,22 @@
     <string name="dup_advice">If it is the same person, go back: use the existing ID (for someone who moved back, record an in-migration of the registered person) instead of registering them again.</string>
     <string name="dup_go_back">Go back and check</string>
     <string name="dup_different">Different person, save</string>
+    <string name="chk_future">%1$s is in the future.</string>
+    <string name="chk_too_old">The person would be %1$d years old (more than %2$d).</string>
+    <string name="chk_before_birth">%1$s is before the person\'s date of birth.</string>
+    <string name="chk_already_dead">%1$s is already recorded as dead.</string>
+    <string name="chk_death_twice">%1$s is already recorded as dead. Check that the death is not recorded twice.</string>
+    <string name="chk_pregnant_male">A pregnancy can\'t be recorded for a male.</string>
+    <string name="chk_mother_age">The woman would be %1$d years old (usual range %2$d–%3$d).</string>
+    <string name="chk_mother_male">The mother %1$s is recorded as male.</string>
+    <string name="chk_father_female">The father %1$s is recorded as female.</string>
+    <string name="chk_parent_younger">The parent %1$s is younger than the child.</string>
+    <string name="chk_father_age">The father would be %1$d years old (at least %2$d expected).</string>
+    <string name="chk_no_pregnancy">No open pregnancy is recorded for mother %1$s. Record the pregnancy observation, or check the mother ID.</string>
+    <string name="chk_errors_title">Please fix these answers</string>
+    <string name="chk_warnings_title">Please check these answers</string>
+    <string name="chk_errors_intro">These answers are not possible:</string>
+    <string name="chk_warnings_intro">These answers are unusual:</string>
+    <string name="chk_go_back">Go back and fix</string>
+    <string name="chk_confirm">Correct as entered, save</string>
 </resources>

@@ -95,6 +95,8 @@ public class FormEntryActivity extends Activity {
 
 	/** Set once the field worker has seen the possible-duplicates warning (or there were none). */
 	private boolean duplicatesChecked;
+	/** Set once the consistency checks passed or the field worker confirmed the warnings. */
+	private boolean consistencyChecked;
 
 	private static final int MENU_SAVE_DRAFT = 1;
 	private static final int MENU_GO_TO = 2;
@@ -639,6 +641,10 @@ public class FormEntryActivity extends Activity {
 			Toast.makeText(this, R.string.form_fix_errors, Toast.LENGTH_LONG).show();
 			return;
 		}
+		if (!consistencyChecked) {
+			new ConsistencyTask().execute();
+			return;
+		}
 		if (!duplicatesChecked && registersPerson()) {
 			new DuplicateTask().execute();
 			return;
@@ -708,6 +714,102 @@ public class FormEntryActivity extends Activity {
 							finishForm();
 						}
 					}).show();
+		}
+	}
+
+	private static final String[] CHECK_FIELDS = { "dateOfBirth", "dateOfDeath", "dateOfMigration", "recordedDate",
+			"visitDate", "individualId", "motherId", "fatherId" };
+
+	private class ConsistencyTask extends AsyncTask<Void, Void, java.util.List<org.openhds.mobile.utilities.ConsistencyCheck.Problem>> {
+		@Override
+		protected java.util.List<org.openhds.mobile.utilities.ConsistencyCheck.Problem> doInBackground(Void... v) {
+			java.util.Map<String, String> values = new java.util.HashMap<String, String>();
+			for (String k : CHECK_FIELDS) {
+				String val = session.valueOf(k);
+				if (val != null) {
+					values.put(k, val);
+				}
+			}
+			return org.openhds.mobile.utilities.ConsistencyCheck.check(session.getFormId(), values,
+					new TabletPeople(), org.openhds.mobile.utilities.ConsistencyCheck.Limits.from(FormEntryActivity.this),
+					new java.util.Date());
+		}
+
+		@Override
+		protected void onPostExecute(java.util.List<org.openhds.mobile.utilities.ConsistencyCheck.Problem> problems) {
+			if (isFinishing()) {
+				return;
+			}
+			if (problems.isEmpty()) {
+				consistencyChecked = true;
+				finishForm();
+				return;
+			}
+			boolean anyError = false;
+			for (org.openhds.mobile.utilities.ConsistencyCheck.Problem p : problems) {
+				anyError |= p.error;
+			}
+			StringBuilder msg = new StringBuilder(getString(anyError ? R.string.chk_errors_intro : R.string.chk_warnings_intro));
+			for (org.openhds.mobile.utilities.ConsistencyCheck.Problem p : problems) {
+				if (anyError && !p.error) {
+					continue; // show the impossible answers first
+				}
+				Object[] args = p.args.clone();
+				if ((p.message == R.string.chk_future || p.message == R.string.chk_before_birth) && args.length > 0) {
+					args[0] = session.questionLabel(String.valueOf(args[0]));
+				}
+				msg.append("\n\n• ").append(getString(p.message, args));
+			}
+			AlertDialog.Builder b = new AlertDialog.Builder(FormEntryActivity.this)
+					.setTitle(anyError ? R.string.chk_errors_title : R.string.chk_warnings_title)
+					.setMessage(msg.toString());
+			if (anyError) {
+				b.setPositiveButton(R.string.chk_go_back, null);
+			} else {
+				b.setNegativeButton(R.string.chk_go_back, null).setPositiveButton(R.string.chk_confirm,
+						new DialogInterface.OnClickListener() {
+							public void onClick(DialogInterface d, int w) {
+								consistencyChecked = true;
+								finishForm();
+							}
+						});
+			}
+			b.show();
+		}
+	}
+
+	/** People synced to the tablet, for the consistency checks. */
+	private class TabletPeople implements org.openhds.mobile.utilities.ConsistencyCheck.People {
+		private java.util.Map<String, ?> pending;
+
+		public org.openhds.mobile.utilities.ConsistencyCheck.Person get(String extId) {
+			android.database.Cursor c = getContentResolver().query(org.openhds.mobile.OpenHDS.Individuals.CONTENT_ID_URI_BASE,
+					new String[] { org.openhds.mobile.OpenHDS.Individuals.COLUMN_INDIVIDUAL_GENDER,
+							org.openhds.mobile.OpenHDS.Individuals.COLUMN_INDIVIDUAL_DOB,
+							org.openhds.mobile.OpenHDS.Individuals.COLUMN_RESIDENCE_END_TYPE },
+					org.openhds.mobile.OpenHDS.Individuals.COLUMN_INDIVIDUAL_EXTID + "=?", new String[] { extId }, null);
+			if (c == null) {
+				return null;
+			}
+			try {
+				if (!c.moveToFirst()) {
+					return null;
+				}
+				org.openhds.mobile.utilities.ConsistencyCheck.Person p = new org.openhds.mobile.utilities.ConsistencyCheck.Person();
+				p.gender = c.getString(0);
+				p.dob = org.openhds.mobile.database.CorrectionUpdate.parseTabletDate(c.getString(1));
+				p.endType = c.getString(2);
+				return p;
+			} finally {
+				c.close();
+			}
+		}
+
+		public boolean hasPendingPregnancy(String motherId) {
+			if (pending == null) {
+				pending = PregnancyTracker.pending(getContentResolver());
+			}
+			return pending.containsKey(motherId);
 		}
 	}
 
