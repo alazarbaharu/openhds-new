@@ -717,4 +717,14 @@
     <string name="bc_getting">Hordoffiin dhufaa jira…</string>
     <string name="bc_failed">Hordoffii fiduun hin danda\'amne: %1$s</string>
     <string name="bc_got">Hordoffii %1$d hojjetamu.</string>
+    <string name="auto_send_category">Unka erguu</string>
+    <string name="auto_send_title">Unka xumurame ofumaan ergi</string>
+    <string name="auto_send_summary">Yeroo tabileetiin interneetii qabu unka duubaan erga; Olkaa\'ii xumuri booda daqiiqaa tokko fi daqiiqaa 15 hundaan.</string>
+    <string name="auto_send_wifi_title">Wi-Fi qofaan</string>
+    <string name="auto_send_wifi_summary">Daataa mobaayilaa fayyadamuu mannaa Wi-Fi eegi.</string>
+    <string name="mywork_auto_on">Ofumaan erguun banaadha: unkaaleen yeroo tabileetiin interneetii qabu ni ergamu.</string>
+    <string name="mywork_auto_on_wifi">Ofumaan erguun banaadha (Wi-Fi qofaan).</string>
+    <string name="mywork_auto_off">Ofumaan erguun cufaadha. Erguuf qabduu armaan gadii fayyadami.</string>
+    <string name="mywork_auto_last">Erga ofumaan dhumaa: %1$s, %2$d ergameera.</string>
+    <string name="mywork_auto_last_failed">Erga ofumaan dhumaa: %1$s, %2$d hin ergamne. Irra deebi\'ee ni yaala.</string>
 </resources>

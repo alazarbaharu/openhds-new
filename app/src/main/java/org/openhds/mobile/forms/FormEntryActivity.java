@@ -658,6 +658,7 @@ public class FormEntryActivity extends Activity {
 		session.finalizeInstance();
 		if (save(true)) {
 			Toast.makeText(this, R.string.form_saved_complete, Toast.LENGTH_SHORT).show();
+			org.openhds.mobile.utilities.AutoSend.sendSoon(this);
 			setResult(RESULT_OK);
 			finish();
 		}

@@ -774,4 +774,14 @@
     <string name="bc_getting">Getting back-checks…</string>
     <string name="bc_failed">Could not get back-checks: %1$s</string>
     <string name="bc_got">%1$d back-check(s) to do.</string>
+    <string name="auto_send_category">Sending forms</string>
+    <string name="auto_send_title">Send finished forms automatically</string>
+    <string name="auto_send_summary">Sends forms in the background whenever the tablet is online, a minute after Save and finish and every 15 minutes.</string>
+    <string name="auto_send_wifi_title">Only on Wi-Fi</string>
+    <string name="auto_send_wifi_summary">Wait for Wi-Fi instead of using mobile data.</string>
+    <string name="mywork_auto_on">Automatic sending is on: forms go when the tablet is online.</string>
+    <string name="mywork_auto_on_wifi">Automatic sending is on (Wi-Fi only).</string>
+    <string name="mywork_auto_off">Automatic sending is off. Use the button below to send.</string>
+    <string name="mywork_auto_last">Last automatic send: %1$s, %2$d sent.</string>
+    <string name="mywork_auto_last_failed">Last automatic send: %1$s, %2$d failed. It will try again.</string>
 </resources>

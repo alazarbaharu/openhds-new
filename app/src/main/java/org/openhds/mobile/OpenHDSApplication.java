@@ -25,6 +25,7 @@ public class OpenHDSApplication extends Application {
         org.openhds.mobile.forms.CustomFieldInjector.init(this);
         org.openhds.mobile.forms.FormInstaller.installAsync(this);
         org.openhds.mobile.utilities.Backup.schedule(this);
+        org.openhds.mobile.utilities.AutoSend.schedule(this, false);
     }
 
     /**

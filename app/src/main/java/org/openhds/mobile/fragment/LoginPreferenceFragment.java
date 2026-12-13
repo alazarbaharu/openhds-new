@@ -108,6 +108,11 @@ public class LoginPreferenceFragment extends PreferenceFragment implements
 
 	public void onSharedPreferenceChanged(SharedPreferences sharedPreferences,
 			String key) {
+		if (org.openhds.mobile.utilities.AutoSend.PREF_ENABLED.equals(key)
+				|| org.openhds.mobile.utilities.AutoSend.PREF_WIFI_ONLY.equals(key)) {
+			org.openhds.mobile.utilities.AutoSend.schedule(getActivity(), true);
+			return;
+		}
 			
 		if((key.equals(getResourceString(getActivity(),
 				(R.string.openhds_server_url_key))))){

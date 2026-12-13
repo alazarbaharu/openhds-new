@@ -717,4 +717,14 @@
     <string name="bc_getting">ዳግመ-ምርመራታት ይመጹ ኣለዉ…</string>
     <string name="bc_failed">ዳግመ-ምርመራታት ምምጻእ ኣይተኻእለን፦ %1$s</string>
     <string name="bc_got">%1$d ዝግበሩ ዳግመ-ምርመራታት።</string>
+    <string name="auto_send_category">ቅጥዕታት ምልኣኽ</string>
+    <string name="auto_send_title">ዝተዛዘሙ ቅጥዕታት ብኣውቶማቲክ ስደድ</string>
+    <string name="auto_send_summary">ታብለት ኢንተርነት ኣብ ዘለዎ ግዜ ቅጥዕታት ብድሕሪት ይሰድድ፤ ድሕሪ ዓቅብን ዛዝምን ሓደ ደቒቕ ከምኡውን ኣብ ነፍሲ ወከፍ 15 ደቒቕ።</string>
+    <string name="auto_send_wifi_title">ብWi-Fi ጥራይ</string>
+    <string name="auto_send_wifi_summary">ሞባይል ዳታ ኣብ ክንዲ ምጥቃም Wi-Fi ተጸበ።</string>
+    <string name="mywork_auto_on">ኣውቶማቲክ ምልኣኽ ተወሊዑ ኣሎ፤ ታብለት ኢንተርነት ምስ ዝረክብ ቅጥዕታት ይኸዱ።</string>
+    <string name="mywork_auto_on_wifi">ኣውቶማቲክ ምልኣኽ ተወሊዑ ኣሎ (ብWi-Fi ጥራይ)።</string>
+    <string name="mywork_auto_off">ኣውቶማቲክ ምልኣኽ ጠፊኡ ኣሎ። ንምልኣኽ ኣብ ታሕቲ ዘሎ መጠወቒ ተጠቐም።</string>
+    <string name="mywork_auto_last">ናይ መወዳእታ ኣውቶማቲክ ምልኣኽ፦ %1$s፣ %2$d ተላኢኾም።</string>
+    <string name="mywork_auto_last_failed">ናይ መወዳእታ ኣውቶማቲክ ምልኣኽ፦ %1$s፣ %2$d ኣይተላእኩን። እንደገና ክፍትን እዩ።</string>
 </resources>
