@@ -677,4 +677,15 @@
     <string name="evt_intro">Sarvariin kana duraan qaba, tarii taabileti biraa irraa:</string>
     <string name="evt_continue">Haa ta\'u malee itti fufi</string>
     <string name="evt_close">Unkaa cufi</string>
+    <string name="work_menu">Tarree hojii</string>
+    <string name="work_title">%1$s · marsaa %2$s</string>
+    <string name="work_summary">Mana %2$d keessaa %1$d daawwatameera (%3$d%%)</string>
+    <string name="work_tab_to_visit">Kan daawwatamu</string>
+    <string name="work_tab_visited">Kan daawwatame</string>
+    <string name="work_all_done">Marsaa kana keessatti manneen hundi daawwatamaniiru.</string>
+    <string name="work_none_visited">Marsaa kana keessatti manni daawwatame hin jiru.</string>
+    <string name="work_no_distance">fageenyi hin beekamu</string>
+    <string name="work_meters">m %1$d fagaata</string>
+    <string name="work_km">km %1$s fagaata</string>
+    <string name="work_row">jiraattota %1$d · %2$s</string>
 </resources>

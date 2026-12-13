@@ -703,4 +703,15 @@
     <string name="evt_intro">ሰርቨሩ ይህንን አስቀድሞ ይዟል፣ ምናልባት ከሌላ ታብሌት፦</string>
     <string name="evt_continue">ቢሆንም ቀጥል</string>
     <string name="evt_close">ቅጹን ዝጋ</string>
+    <string name="work_menu">የስራ ዝርዝር</string>
+    <string name="work_title">%1$s · ዙር %2$s</string>
+    <string name="work_summary">ከ%2$d ቤቶች %1$d ተጎብኝተዋል (%3$d%%)</string>
+    <string name="work_tab_to_visit">የሚጎበኙ</string>
+    <string name="work_tab_visited">የተጎበኙ</string>
+    <string name="work_all_done">በዚህ ዙር ሁሉም ቤቶች ተጎብኝተዋል።</string>
+    <string name="work_none_visited">በዚህ ዙር እስካሁን የተጎበኘ ቤት የለም።</string>
+    <string name="work_no_distance">ርቀቱ አይታወቅም</string>
+    <string name="work_meters">%1$d ሜ ርቀት</string>
+    <string name="work_km">%1$s ኪሜ ርቀት</string>
+    <string name="work_row">%1$d ነዋሪዎች · %2$s</string>
 </resources>

@@ -677,4 +677,15 @@
     <string name="evt_intro">ሰርቨር ነዚ ቅድሚ ሕጂ ሒዙዎ ኣሎ፡ ምናልባት ካብ ካልእ ታብሌት፦</string>
     <string name="evt_continue">ዋላ እንተኾነ ቀጽል</string>
     <string name="evt_close">ቅጥዒ ዕጸው</string>
+    <string name="work_menu">ዝርዝር ስራሕ</string>
+    <string name="work_title">%1$s · ዙር %2$s</string>
+    <string name="work_summary">ካብ %2$d ኣባይቲ %1$d ተበጺሖም (%3$d%%)</string>
+    <string name="work_tab_to_visit">ዝብጻሕ</string>
+    <string name="work_tab_visited">ዝተበጽሐ</string>
+    <string name="work_all_done">ኣብዚ ዙር ኩሎም ኣባይቲ ተበጺሖም።</string>
+    <string name="work_none_visited">ኣብዚ ዙር ክሳብ ሕጂ ዝተበጽሐ ገዛ የለን።</string>
+    <string name="work_no_distance">ርሕቀት ኣይፍለጥን</string>
+    <string name="work_meters">%1$d ሜ ርሑቕ</string>
+    <string name="work_km">%1$s ኪሜ ርሑቕ</string>
+    <string name="work_row">%1$d ነበርቲ · %2$s</string>
 </resources>

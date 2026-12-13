@@ -332,6 +332,8 @@ public class UpdateActivity extends Activity implements ValueFragment.ValueListe
         menu.add(0, MENU_DASHBOARD, 6, R.string.dashboard_title);
         menu.add(0, MENU_TRANSFER, 7, R.string.transfer_title);
         menu.add(0, MENU_BACKUP, 8, R.string.backup_title);
+        menu.add(0, MENU_WORK_LIST, 1, R.string.work_menu)
+                .setShowAsAction(MenuItem.SHOW_AS_ACTION_IF_ROOM | MenuItem.SHOW_AS_ACTION_WITH_TEXT);
         menu.add(0, MENU_RETURNED, 1, R.string.returned_title)
                 .setShowAsAction(MenuItem.SHOW_AS_ACTION_IF_ROOM | MenuItem.SHOW_AS_ACTION_WITH_TEXT);
         menu.add(0, MENU_CORRECT, 1, R.string.correct_menu)
@@ -351,6 +353,11 @@ public class UpdateActivity extends Activity implements ValueFragment.ValueListe
         if (extra != null) {
             extra.setVisible(locationVisit != null && locationVisit.getVisit() != null
                     && locationVisit.getLocation() != null);
+        }
+        MenuItem work = menu.findItem(MENU_WORK_LIST);
+        if (work != null) {
+            work.setVisible(locationVisit != null && locationVisit.getRound() != null
+                    && locationVisit.getLatestLevelExtId() != null);
         }
         MenuItem returned = menu.findItem(MENU_RETURNED);
         if (returned != null) {
@@ -429,6 +436,17 @@ public class UpdateActivity extends Activity implements ValueFragment.ValueListe
 		}
 		if (itemId == MENU_CORRECT) {
 			showCorrectionChooser();
+			return true;
+		}
+		if (itemId == MENU_WORK_LIST) {
+			String area = locationVisit.getLatestLevelExtId();
+			String name = null;
+			Cursor hc = Queries.getHierarchyByExtId(getContentResolver(), area);
+			if (hc != null) {
+				name = Converter.toHierarhcy(hc, true).getName();
+			}
+			startActivityForResult(WorkListActivity.intent(this, area, name, locationVisit.getRound().getRoundNumber()),
+					LOCATION_GEOPOINT);
 			return true;
 		}
 		if (itemId == MENU_RETURNED) {
@@ -563,6 +581,7 @@ public class UpdateActivity extends Activity implements ValueFragment.ValueListe
                 cursor = Queries.getLocationByExtId(resolver, extId);
                 Location location = Converter.toLocation(cursor);
                
+                Round keepRound = locationVisit.getRound(); // the work list keeps the chosen round
                 // * walk up the hierarchy from the location's level to the top
                 java.util.List<LocationHierarchy> chain = new java.util.ArrayList<LocationHierarchy>();
                 String parentId = location.getHierarchy();
@@ -582,11 +601,15 @@ public class UpdateActivity extends Activity implements ValueFragment.ValueListe
                     setHierarchyLevel(level + 1, chain.get(level));
                 }
 
-                cursor = Queries.allRounds(resolver);
-                Round round = Converter.convertToRound(cursor);
-                locationVisit.setRound(round);
+                if (keepRound != null) {
+                    locationVisit.setRound(keepRound);
+                } else {
+                    cursor = Queries.allRounds(resolver);
+                    Round round = Converter.convertToRound(cursor);
+                    locationVisit.setRound(round);
+                    cursor.close();
+                }
                 locationVisit.setLocation(location);
-                cursor.close();
 
                 sf.setLocationVisit(locationVisit);
                 sf.setAll();
@@ -1343,6 +1366,7 @@ public class UpdateActivity extends Activity implements ValueFragment.ValueListe
     private static final int MENU_TRANSFER = 9107;
     private static final int MENU_BACKUP = 9120;
     private static final int MENU_RETURNED = 9121;
+    private static final int MENU_WORK_LIST = 9122;
     private static final int MENU_CORRECT = 9108;
 
     // ---------------- corrections ----------------
