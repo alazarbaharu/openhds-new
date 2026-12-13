@@ -669,4 +669,12 @@
     <string name="chk_warnings_intro">Deebiin kun kan hin baratamne dha:</string>
     <string name="chk_go_back">Deebi\'iitii sirreessi</string>
     <string name="chk_confirm">Akkuma galfametti sirrii dha, olkaa\'i</string>
+    <string name="evt_death">Du\'aan %1$s guyyaa %2$s galmeeffameera (daawwannaa %3$s).</string>
+    <string name="evt_outmigration">%1$s guyyaa %2$s akka bahetti galmeeffameera (daawwannaa %3$s).</string>
+    <string name="evt_outcome">Bu\'aan ulfaa haadha %1$s guyyaa %2$s galmeeffameera (daawwannaa %3$s).</string>
+    <string name="evt_observation">Ulfi %1$s guyyaa %2$s galmeeffameera (daawwannaa %3$s), bu\'aan isaa ammallee hin galmeeffamne.</string>
+    <string name="evt_title">Duraan galmeeffameera</string>
+    <string name="evt_intro">Sarvariin kana duraan qaba, tarii taabileti biraa irraa:</string>
+    <string name="evt_continue">Haa ta\'u malee itti fufi</string>
+    <string name="evt_close">Unkaa cufi</string>
 </resources>

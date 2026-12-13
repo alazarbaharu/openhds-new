@@ -97,6 +97,8 @@ public class FormEntryActivity extends Activity {
 	private boolean duplicatesChecked;
 	/** Set once the consistency checks passed or the field worker confirmed the warnings. */
 	private boolean consistencyChecked;
+	/** Opened for the first time (prefilled by OpenHDS, not yet saved by the field worker). */
+	private boolean isNewForm;
 
 	private static final int MENU_SAVE_DRAFT = 1;
 	private static final int MENU_GO_TO = 2;
@@ -246,6 +248,7 @@ public class FormEntryActivity extends Activity {
 				}
 				// The first time a form is opened, run its preloads (start time, device ID).
 				boolean isNew = savedXml == null;
+				isNewForm = isNew;
 				String deviceId = Settings.Secure.getString(getContentResolver(), Settings.Secure.ANDROID_ID);
 				FileInputStream formIn = new FileInputStream(formPath);
 				try {
@@ -276,6 +279,9 @@ public class FormEntryActivity extends Activity {
 			session.step(true);
 			showScreen();
 			showReturnedNote();
+			if (isNewForm) {
+				new AlreadyRecordedTask().execute();
+			}
 		}
 	}
 
@@ -718,19 +724,64 @@ public class FormEntryActivity extends Activity {
 	}
 
 	private static final String[] CHECK_FIELDS = { "dateOfBirth", "dateOfDeath", "dateOfMigration", "recordedDate",
-			"visitDate", "individualId", "motherId", "fatherId" };
+			"visitDate", "individualId", "motherId", "fatherId", "visitId" };
+
+	private java.util.Map<String, String> checkValues() {
+		java.util.Map<String, String> values = new java.util.HashMap<String, String>();
+		for (String k : CHECK_FIELDS) {
+			String val = session.valueOf(k);
+			if (val != null) {
+				values.put(k, val);
+			}
+		}
+		return values;
+	}
+
+	/** Message text for a problem: question labels for field names, E.C. dates when that calendar is on. */
+	private String problemText(org.openhds.mobile.utilities.ConsistencyCheck.Problem p) {
+		Object[] args = p.args.clone();
+		if ((p.message == R.string.chk_future || p.message == R.string.chk_before_birth) && args.length > 0) {
+			args[0] = session.questionLabel(String.valueOf(args[0]));
+		}
+		if (args.length > 1 && (p.message == R.string.evt_death || p.message == R.string.evt_outmigration
+				|| p.message == R.string.evt_outcome || p.message == R.string.evt_observation)) {
+			args[1] = org.openhds.mobile.utilities.EthiopianCalendar.display(this, String.valueOf(args[1]));
+		}
+		return getString(p.message, args);
+	}
+
+	/** For a new form: warns at once when the server already has this event (e.g. from another tablet). */
+	private class AlreadyRecordedTask extends AsyncTask<Void, Void, java.util.List<org.openhds.mobile.utilities.ConsistencyCheck.Problem>> {
+		@Override
+		protected java.util.List<org.openhds.mobile.utilities.ConsistencyCheck.Problem> doInBackground(Void... v) {
+			return org.openhds.mobile.utilities.ConsistencyCheck.alreadyRecorded(session.getFormId(), checkValues(),
+					new TabletPeople());
+		}
+
+		@Override
+		protected void onPostExecute(java.util.List<org.openhds.mobile.utilities.ConsistencyCheck.Problem> problems) {
+			if (isFinishing() || problems.isEmpty()) {
+				return;
+			}
+			StringBuilder msg = new StringBuilder(getString(R.string.evt_intro));
+			for (org.openhds.mobile.utilities.ConsistencyCheck.Problem p : problems) {
+				msg.append("\n\n• ").append(problemText(p));
+			}
+			new AlertDialog.Builder(FormEntryActivity.this).setTitle(R.string.evt_title).setMessage(msg.toString())
+					.setPositiveButton(R.string.evt_continue, null)
+					.setNegativeButton(R.string.evt_close, new DialogInterface.OnClickListener() {
+						public void onClick(DialogInterface d, int w) {
+							setResult(RESULT_CANCELED);
+							finish();
+						}
+					}).show();
+		}
+	}
 
 	private class ConsistencyTask extends AsyncTask<Void, Void, java.util.List<org.openhds.mobile.utilities.ConsistencyCheck.Problem>> {
 		@Override
 		protected java.util.List<org.openhds.mobile.utilities.ConsistencyCheck.Problem> doInBackground(Void... v) {
-			java.util.Map<String, String> values = new java.util.HashMap<String, String>();
-			for (String k : CHECK_FIELDS) {
-				String val = session.valueOf(k);
-				if (val != null) {
-					values.put(k, val);
-				}
-			}
-			return org.openhds.mobile.utilities.ConsistencyCheck.check(session.getFormId(), values,
+			return org.openhds.mobile.utilities.ConsistencyCheck.check(session.getFormId(), checkValues(),
 					new TabletPeople(), org.openhds.mobile.utilities.ConsistencyCheck.Limits.from(FormEntryActivity.this),
 					new java.util.Date());
 		}
@@ -754,11 +805,7 @@ public class FormEntryActivity extends Activity {
 				if (anyError && !p.error) {
 					continue; // show the impossible answers first
 				}
-				Object[] args = p.args.clone();
-				if ((p.message == R.string.chk_future || p.message == R.string.chk_before_birth) && args.length > 0) {
-					args[0] = session.questionLabel(String.valueOf(args[0]));
-				}
-				msg.append("\n\n• ").append(getString(p.message, args));
+				msg.append("\n\n• ").append(problemText(p));
 			}
 			AlertDialog.Builder b = new AlertDialog.Builder(FormEntryActivity.this)
 					.setTitle(anyError ? R.string.chk_errors_title : R.string.chk_warnings_title)
@@ -803,6 +850,26 @@ public class FormEntryActivity extends Activity {
 			} finally {
 				c.close();
 			}
+		}
+
+		public java.util.List<org.openhds.mobile.utilities.ConsistencyCheck.Event> events(String extId) {
+			java.util.List<org.openhds.mobile.utilities.ConsistencyCheck.Event> out = new java.util.ArrayList<org.openhds.mobile.utilities.ConsistencyCheck.Event>();
+			android.database.Cursor c = getContentResolver().query(org.openhds.mobile.OpenHDS.Events.CONTENT_ID_URI_BASE,
+					new String[] { org.openhds.mobile.OpenHDS.Events.COLUMN_TYPE, org.openhds.mobile.OpenHDS.Events.COLUMN_DATE,
+							org.openhds.mobile.OpenHDS.Events.COLUMN_VISIT },
+					org.openhds.mobile.OpenHDS.Events.COLUMN_INDIVIDUAL + "=?", new String[] { extId },
+					org.openhds.mobile.OpenHDS.Events.COLUMN_DATE);
+			if (c == null) {
+				return out;
+			}
+			try {
+				while (c.moveToNext()) {
+					out.add(new org.openhds.mobile.utilities.ConsistencyCheck.Event(c.getString(0), c.getString(1), c.getString(2)));
+				}
+			} finally {
+				c.close();
+			}
+			return out;
 		}
 
 		public boolean hasPendingPregnancy(String motherId) {

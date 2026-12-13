@@ -726,4 +726,12 @@
     <string name="chk_warnings_intro">These answers are unusual:</string>
     <string name="chk_go_back">Go back and fix</string>
     <string name="chk_confirm">Correct as entered, save</string>
+    <string name="evt_death">The death of %1$s was already recorded on %2$s (visit %3$s).</string>
+    <string name="evt_outmigration">%1$s was already recorded as moved out on %2$s (visit %3$s).</string>
+    <string name="evt_outcome">A pregnancy outcome for mother %1$s was already recorded on %2$s (visit %3$s).</string>
+    <string name="evt_observation">A pregnancy of %1$s was already recorded on %2$s (visit %3$s) and has no outcome yet.</string>
+    <string name="evt_title">Already recorded</string>
+    <string name="evt_intro">The server already has this, probably from another tablet:</string>
+    <string name="evt_continue">Continue anyway</string>
+    <string name="evt_close">Close the form</string>
 </resources>

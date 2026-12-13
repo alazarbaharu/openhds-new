@@ -695,4 +695,12 @@
     <string name="chk_warnings_intro">እነዚህ መልሶች ያልተለመዱ ናቸው፦</string>
     <string name="chk_go_back">ተመለስና አስተካክል</string>
     <string name="chk_confirm">እንደገባው ትክክል ነው፣ አስቀምጥ</string>
+    <string name="evt_death">የ%1$s ሞት በ%2$s ተመዝግቧል (ጉብኝት %3$s)።</string>
+    <string name="evt_outmigration">%1$s በ%2$s እንደወጡ ተመዝግቧል (ጉብኝት %3$s)።</string>
+    <string name="evt_outcome">ለእናት %1$s የእርግዝና ውጤት በ%2$s ተመዝግቧል (ጉብኝት %3$s)።</string>
+    <string name="evt_observation">የ%1$s እርግዝና በ%2$s ተመዝግቧል (ጉብኝት %3$s)፣ ውጤቱ ገና አልተመዘገበም።</string>
+    <string name="evt_title">ቀደም ሲል ተመዝግቧል</string>
+    <string name="evt_intro">ሰርቨሩ ይህንን አስቀድሞ ይዟል፣ ምናልባት ከሌላ ታብሌት፦</string>
+    <string name="evt_continue">ቢሆንም ቀጥል</string>
+    <string name="evt_close">ቅጹን ዝጋ</string>
 </resources>
