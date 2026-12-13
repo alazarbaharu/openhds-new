@@ -344,6 +344,7 @@ public class UpdateActivity extends Activity implements ValueFragment.ValueListe
                 .setShowAsAction(MenuItem.SHOW_AS_ACTION_IF_ROOM | MenuItem.SHOW_AS_ACTION_WITH_TEXT);
         menu.add(0, MENU_WORK_LIST, 1, R.string.work_menu)
                 .setShowAsAction(MenuItem.SHOW_AS_ACTION_IF_ROOM | MenuItem.SHOW_AS_ACTION_WITH_TEXT);
+        menu.add(0, MENU_VILLAGE_MAP, 1, R.string.vmap_menu);
         menu.add(0, MENU_RETURNED, 1, R.string.returned_title)
                 .setShowAsAction(MenuItem.SHOW_AS_ACTION_IF_ROOM | MenuItem.SHOW_AS_ACTION_WITH_TEXT);
         menu.add(0, MENU_CORRECT, 1, R.string.correct_menu)
@@ -367,6 +368,11 @@ public class UpdateActivity extends Activity implements ValueFragment.ValueListe
         MenuItem work = menu.findItem(MENU_WORK_LIST);
         if (work != null) {
             work.setVisible(locationVisit != null && locationVisit.getRound() != null
+                    && locationVisit.getLatestLevelExtId() != null);
+        }
+        MenuItem vmap = menu.findItem(MENU_VILLAGE_MAP);
+        if (vmap != null) {
+            vmap.setVisible(locationVisit != null && locationVisit.getRound() != null
                     && locationVisit.getLatestLevelExtId() != null);
         }
         MenuItem returned = menu.findItem(MENU_RETURNED);
@@ -457,15 +463,16 @@ public class UpdateActivity extends Activity implements ValueFragment.ValueListe
 			org.openhds.mobile.utilities.HouseQr.scan(this);
 			return true;
 		}
-		if (itemId == MENU_WORK_LIST) {
+		if (itemId == MENU_WORK_LIST || itemId == MENU_VILLAGE_MAP) {
 			String area = locationVisit.getLatestLevelExtId();
 			String name = null;
 			Cursor hc = Queries.getHierarchyByExtId(getContentResolver(), area);
 			if (hc != null) {
 				name = Converter.toHierarhcy(hc, true).getName();
 			}
-			startActivityForResult(WorkListActivity.intent(this, area, name, locationVisit.getRound().getRoundNumber()),
-					LOCATION_GEOPOINT);
+			String roundNo = locationVisit.getRound().getRoundNumber();
+			startActivityForResult(itemId == MENU_VILLAGE_MAP ? VillageMapActivity.intent(this, area, name, roundNo)
+					: WorkListActivity.intent(this, area, name, roundNo), LOCATION_GEOPOINT);
 			return true;
 		}
 		if (itemId == MENU_RETURNED) {
@@ -1434,6 +1441,7 @@ public class UpdateActivity extends Activity implements ValueFragment.ValueListe
     private static final int MENU_BACKUP = 9120;
     private static final int MENU_RETURNED = 9121;
     private static final int MENU_WORK_LIST = 9122;
+    private static final int MENU_VILLAGE_MAP = 9125;
     private static final int MENU_MY_WORK = 9123;
     private static final int MENU_SCAN_HOUSE = 9124;
     private static final int MENU_CORRECT = 9108;

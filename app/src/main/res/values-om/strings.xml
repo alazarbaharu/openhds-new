@@ -783,4 +783,20 @@
     <string name="house_qr_leave_visit">Daawwannaan %1$s banaadha. Kanaa mannaa %2$s banuu? Unkaaleen ammallee yoo barbaachisan dura daawwannaa banaa xumuri.</string>
     <string name="house_qr_open">Mana bani</string>
     <string name="house_qr_opened">%1$s banameera</string>
+    <string name="vmap_menu">Kaartaa gandaa</string>
+    <string name="vmap_title">Kaartaa: %1$s</string>
+    <string name="vmap_no_position">Bakka GPS keessanii eegaa jira…</string>
+    <string name="vmap_legend">%1$d kan daawwatamu · %2$d kan daawwatame</string>
+    <string name="vmap_no_gps">Manneen %1$d tuqaa GPS hin qaban</string>
+    <string name="vmap_points_only">Tuqaalee manaa qofa (faayilii kaartaa hin jiru)</string>
+    <string name="vmap_map_file">Faayilii kaartaa: %1$s</string>
+    <string name="vmap_visited">Marsaa %1$s keessatti daawwatame</string>
+    <string name="vmap_not_visited">Marsaa %1$s keessatti hin daawwatamne</string>
+    <string name="vmap_residents">Jiraattota %1$d</string>
+    <string name="vmap_choose_file">Faayilii kaartaa filadhu</string>
+    <string name="vmap_add_file">Faayilii kaartaa dabali</string>
+    <string name="vmap_how_to_copy">Faayiloonni kaartaa faayiloota .mbtiles dha (QGIS, MOBAC fi kkf tiin hojjataman). Downloads keessaa filachuuf \"Faayilii kaartaa dabali\" fayyadami, yookaan USB dhaan gara foolderii kanaatti garagalchi:</string>
+    <string name="vmap_help">Faayilii kaartaa akkamitti argachuu</string>
+    <string name="vmap_copying">Faayilii kaartaa garagalchaa jira…</string>
+    <string name="vmap_bad_file">Faayiliin kaartaa kun hojii irra ooluu hin danda\'u: %1$s</string>
 </resources>

@@ -809,4 +809,20 @@
     <string name="house_qr_leave_visit">ወደ %1$s የተደረገ ጉብኝት ክፍት ነው። በምትኩ %2$s ይክፈቱ? አሁንም ቅጾች የሚያስፈልጉት ከሆነ መጀመሪያ ክፍት ጉብኝቱን ይጨርሱ።</string>
     <string name="house_qr_open">ቤቱን ክፈት</string>
     <string name="house_qr_opened">%1$s ተከፍቷል</string>
+    <string name="vmap_menu">የመንደር ካርታ</string>
+    <string name="vmap_title">ካርታ፦ %1$s</string>
+    <string name="vmap_no_position">የእርስዎን GPS ቦታ በመጠበቅ ላይ…</string>
+    <string name="vmap_legend">%1$d የሚጎበኙ · %2$d የተጎበኙ</string>
+    <string name="vmap_no_gps">%1$d ቤቶች GPS ነጥብ የላቸውም</string>
+    <string name="vmap_points_only">የቤት ነጥቦች ብቻ (የካርታ ፋይል የለም)</string>
+    <string name="vmap_map_file">የካርታ ፋይል፦ %1$s</string>
+    <string name="vmap_visited">በዙር %1$s ተጎብኝቷል</string>
+    <string name="vmap_not_visited">በዙር %1$s አልተጎበኘም</string>
+    <string name="vmap_residents">%1$d ነዋሪዎች</string>
+    <string name="vmap_choose_file">የካርታ ፋይል ይምረጡ</string>
+    <string name="vmap_add_file">የካርታ ፋይል ያክሉ</string>
+    <string name="vmap_how_to_copy">የካርታ ፋይሎች .mbtiles ፋይሎች ናቸው (በQGIS፣ MOBAC ወይም በመሳሰሉት የሚሠሩ)። ከDownloads ለመምረጥ \"የካርታ ፋይል ያክሉ\"ን ይጠቀሙ፣ ወይም በUSB ወደዚህ አቃፊ ይቅዱ፦</string>
+    <string name="vmap_help">የካርታ ፋይሎችን እንዴት ማግኘት ይቻላል</string>
+    <string name="vmap_copying">የካርታ ፋይል በመቅዳት ላይ…</string>
+    <string name="vmap_bad_file">ይህ የካርታ ፋይል ጥቅም ላይ ሊውል አይችልም፦ %1$s</string>
 </resources>
