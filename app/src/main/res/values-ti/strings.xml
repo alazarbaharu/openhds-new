@@ -783,4 +783,20 @@
     <string name="house_qr_leave_visit">ናብ %1$s ዝተገብረ ምብጻሕ ክፉት እዩ። ኣብ ክንድኡ %2$s ክኸፍት? ገና ቅጥዕታት ዘድልዮ እንተኾይኑ ቅድም እቲ ክፉት ምብጻሕ ዛዝም።</string>
     <string name="house_qr_open">ገዛ ክፈት</string>
     <string name="house_qr_opened">%1$s ተኸፊቱ</string>
+    <string name="vmap_menu">ካርታ ዓዲ</string>
+    <string name="vmap_title">ካርታ፦ %1$s</string>
+    <string name="vmap_no_position">ናይ GPS ቦታኹም ይጽበ ኣሎ…</string>
+    <string name="vmap_legend">%1$d ዝብጻሕ · %2$d ዝተበጽሐ</string>
+    <string name="vmap_no_gps">%1$d ገዛውቲ GPS ነጥቢ የብሎምን</string>
+    <string name="vmap_points_only">ነጥብታት ገዛ ጥራይ (ፋይል ካርታ የለን)</string>
+    <string name="vmap_map_file">ፋይል ካርታ፦ %1$s</string>
+    <string name="vmap_visited">ኣብ ዙር %1$s ተበጺሑ</string>
+    <string name="vmap_not_visited">ኣብ ዙር %1$s ኣይተበጽሐን</string>
+    <string name="vmap_residents">%1$d ነበርቲ</string>
+    <string name="vmap_choose_file">ፋይል ካርታ ምረጽ</string>
+    <string name="vmap_add_file">ፋይል ካርታ ወስኽ</string>
+    <string name="vmap_how_to_copy">ፋይላት ካርታ .mbtiles ፋይላት እዮም (ብQGIS፣ MOBAC ወዘተ ዝስርሑ)። ካብ Downloads ንምምራጽ \"ፋይል ካርታ ወስኽ\" ተጠቐም፣ ወይ ብUSB ናብዚ ፎልደር ቕዳሕ፦</string>
+    <string name="vmap_help">ፋይላት ካርታ ብኸመይ ይርከቡ</string>
+    <string name="vmap_copying">ፋይል ካርታ ይቕዳሕ ኣሎ…</string>
+    <string name="vmap_bad_file">እዚ ፋይል ካርታ ክጥቀመሉ ኣይከኣልን፦ %1$s</string>
 </resources>

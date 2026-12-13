@@ -55,6 +55,7 @@ public class WorkListActivity extends Activity {
 		String extId, name;
 		double lat, lng;
 		boolean hasGps;
+		boolean visited;
 		int residents;
 		float distance = -1;
 	}
@@ -219,9 +220,27 @@ public class WorkListActivity extends Activity {
 
 	/** Reads the area's houses, this round's visits and the residents. Background thread. */
 	private void load() {
-		Set<String> areas = descendants(area);
+		for (House h : loadHouses(this, area, round)) {
+			(h.visited ? visited : toVisit).add(h);
+		}
+		Location here = lastKnown();
+		hadPosition = here != null;
+		if (here != null) {
+			applyPosition(here);
+		} else {
+			Collections.sort(toVisit, ORDER);
+			Collections.sort(visited, ORDER);
+		}
+	}
+
+	/**
+	 * The houses in the area (and every area below it), with this round's
+	 * visits and the number of residents. Also used by the village map.
+	 */
+	static List<House> loadHouses(Context ctx, String area, String round) {
+		Set<String> areas = descendants(ctx, area);
 		Map<String, House> houses = new HashMap<String, House>();
-		Cursor c = getContentResolver().query(OpenHDS.Locations.CONTENT_ID_URI_BASE,
+		Cursor c = ctx.getContentResolver().query(OpenHDS.Locations.CONTENT_ID_URI_BASE,
 				new String[] { OpenHDS.Locations.COLUMN_LOCATION_EXTID, OpenHDS.Locations.COLUMN_LOCATION_NAME,
 						OpenHDS.Locations.COLUMN_LOCATION_LATITUDE, OpenHDS.Locations.COLUMN_LOCATION_LONGITUDE,
 						OpenHDS.Locations.COLUMN_LOCATION_HIERARCHY },
@@ -249,7 +268,7 @@ public class WorkListActivity extends Activity {
 			}
 		}
 		Set<String> done = new HashSet<String>();
-		c = getContentResolver().query(OpenHDS.Visits.CONTENT_ID_URI_BASE,
+		c = ctx.getContentResolver().query(OpenHDS.Visits.CONTENT_ID_URI_BASE,
 				new String[] { OpenHDS.Visits.COLUMN_VISIT_LOCATION }, OpenHDS.Visits.COLUMN_VISIT_ROUND + "=?",
 				new String[] { round }, null);
 		if (c != null) {
@@ -261,7 +280,7 @@ public class WorkListActivity extends Activity {
 				c.close();
 			}
 		}
-		c = getContentResolver().query(OpenHDS.Individuals.CONTENT_ID_URI_BASE,
+		c = ctx.getContentResolver().query(OpenHDS.Individuals.CONTENT_ID_URI_BASE,
 				new String[] { OpenHDS.Individuals.COLUMN_INDIVIDUAL_RESIDENCE, OpenHDS.Individuals.COLUMN_RESIDENCE_END_TYPE },
 				null, null, null);
 		if (c != null) {
@@ -277,23 +296,17 @@ public class WorkListActivity extends Activity {
 				c.close();
 			}
 		}
-		for (House h : houses.values()) {
-			(done.contains(h.extId) ? visited : toVisit).add(h);
+		List<House> out = new ArrayList<House>(houses.values());
+		for (House h : out) {
+			h.visited = done.contains(h.extId);
 		}
-		Location here = lastKnown();
-		hadPosition = here != null;
-		if (here != null) {
-			applyPosition(here);
-		} else {
-			Collections.sort(toVisit, ORDER);
-			Collections.sort(visited, ORDER);
-		}
+		return out;
 	}
 
 	/** The area and every hierarchy item below it. */
-	private Set<String> descendants(String root) {
+	static Set<String> descendants(Context ctx, String root) {
 		Map<String, List<String>> children = new HashMap<String, List<String>>();
-		Cursor c = getContentResolver().query(OpenHDS.HierarchyItems.CONTENT_ID_URI_BASE,
+		Cursor c = ctx.getContentResolver().query(OpenHDS.HierarchyItems.CONTENT_ID_URI_BASE,
 				new String[] { OpenHDS.HierarchyItems.COLUMN_HIERARCHY_EXTID, OpenHDS.HierarchyItems.COLUMN_HIERARCHY_PARENT },
 				null, null, null);
 		if (c != null) {

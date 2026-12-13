@@ -848,4 +848,20 @@
     <string name="house_qr_leave_visit">A visit to %1$s is open. Open %2$s instead? Finish the open visit first if it still needs forms.</string>
     <string name="house_qr_open">Open house</string>
     <string name="house_qr_opened">Opened %1$s</string>
+    <string name="vmap_menu">Village map</string>
+    <string name="vmap_title">Map: %1$s</string>
+    <string name="vmap_no_position">Waiting for your GPS position…</string>
+    <string name="vmap_legend">%1$d to visit · %2$d visited</string>
+    <string name="vmap_no_gps">%1$d houses have no GPS point</string>
+    <string name="vmap_points_only">House points only (no map file)</string>
+    <string name="vmap_map_file">Map file: %1$s</string>
+    <string name="vmap_visited">Visited in round %1$s</string>
+    <string name="vmap_not_visited">Not visited in round %1$s</string>
+    <string name="vmap_residents">%1$d residents</string>
+    <string name="vmap_choose_file">Choose map file</string>
+    <string name="vmap_add_file">Add map file</string>
+    <string name="vmap_how_to_copy">Map files are .mbtiles files (made with QGIS, MOBAC or similar). Use Add map file to pick one from Downloads, or copy it by USB into this folder:</string>
+    <string name="vmap_help">How to get map files</string>
+    <string name="vmap_copying">Copying map file…</string>
+    <string name="vmap_bad_file">This map file cannot be used: %1$s</string>
 </resources>
