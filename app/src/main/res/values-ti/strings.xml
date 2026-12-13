@@ -641,4 +641,14 @@
     <string name="returned_send">ዝተኣረሙ ቅጥዕታት ስደድ</string>
     <string name="returned_sending">ዝተኣረሙ ቅጥዕታት ይስደዱ ኣለዉ…</string>
     <string name="returned_sent_result">ዝተሰዱ፦ %1$d። ዘይተዓወቱ፦ %2$d።</string>
+    <string name="dup_title">ተመሳሳሊ ክኸውን ይኽእል</string>
+    <string name="dup_message">%1$s ቅድሚ ሕጂ ተመዝጊቡ ክኸውን ይኽእል፦</string>
+    <string name="dup_details">%1$s · ዝተወልደ %2$s · ገዛ %3$s</string>
+    <string name="dup_female">ኣንስተይቲ</string>
+    <string name="dup_male">ተባዕታይ</string>
+    <string name="dup_dead">ሞይቱ</string>
+    <string name="dup_moved_out">ወጺኡ</string>
+    <string name="dup_advice">ሓደ ሰብ እንተኾይኑ ተመለሱ፦ ደጊምኩም ካብ ምምዝጋብ ነቲ ዘሎ መለለዪ ተጠቐሙ (ንዝተመልሰ ሰብ ፍልሰት ናይቲ ዝተመዝገበ ሰብ መዝግቡ)።</string>
+    <string name="dup_go_back">ተመለስ ኣረጋግጽ</string>
+    <string name="dup_different">ካልእ ሰብ፡ ዓቅብ</string>
 </resources>
