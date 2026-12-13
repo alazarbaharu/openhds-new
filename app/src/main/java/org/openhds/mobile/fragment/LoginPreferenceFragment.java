@@ -67,6 +67,10 @@ public class LoginPreferenceFragment extends PreferenceFragment implements
 			org.openhds.mobile.utilities.ConfigQr.scan(this);
 			return true;
 		}
+		if ("app_pin".equals(preference.getKey())) {
+			org.openhds.mobile.utilities.AppLock.changePin(getActivity());
+			return true;
+		}
 		if ("app_update".equals(preference.getKey())) {
 			org.openhds.mobile.utilities.AppUpdate.checkNow(getActivity());
 			return true;

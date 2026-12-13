@@ -58,6 +58,9 @@ public class SupervisorMainActivity extends Activity implements OnClickListener,
 	public void onCreate(Bundle savedInstanceState) {
 		super.onCreate(savedInstanceState);
 		setContentView(R.layout.supervisor_main);
+		if (savedInstanceState == null) {
+			org.openhds.mobile.utilities.AppLock.afterLogin(this, null);
+		}
 
 		prefContainer = (FrameLayout) findViewById(R.id.login_pref_container);
 		supervisorOptionsList = (LinearLayout) findViewById(R.id.supervisor_activity_options);

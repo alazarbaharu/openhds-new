@@ -745,4 +745,35 @@
     <string name="update_download_failed">Appii buufachuun hin danda\'amne: %1$s</string>
     <string name="update_not_newer">Appiin sarvara irra jiru (gosa %1$s) kan kana (gosa %2$s) caalaa haaraa miti.</string>
     <string name="update_allow_install">OpenHDS appii akka fe\'u eeyyami, sana booda Haaromsi irra deebi\'ii tuqi.</string>
+    <string name="pin_category">PIN appii</string>
+    <string name="pin_change_title">PIN appii jijjiiri</string>
+    <string name="pin_change_summary">PIN appii erga duubatti ture booda banu.</string>
+    <string name="pin_timeout_title">PIN kan gaafatu booda</string>
+    <string name="pin_set_title">PIN appii kaa\'i</string>
+    <string name="pin_set_message">PIN lakkoofsa 4 hanga 8 qabu filadhu. Tabileetiin yoo bade ykn kophaa yoo hafe namni biraa daataa akka hin argine, appiin yeroo turee booda ni gaafata.</string>
+    <string name="pin_new_hint">PIN haaraa</string>
+    <string name="pin_again_hint">PIN haaraa irra deebi\'ii</string>
+    <string name="pin_current_hint">PIN ammaa</string>
+    <string name="pin_invalid">Lakkoofsa %1$d hanga %2$d fayyadami.</string>
+    <string name="pin_saved">PIN appii olkaa\'ameera.</string>
+    <string name="pin_enter_title">PIN kee galchi</string>
+    <string name="pin_enter_message">Daataa eeguuf appiin cufameera.</string>
+    <string name="pin_hint">PIN</string>
+    <string name="pin_unlock">Bani</string>
+    <string name="pin_wrong">PIN dogoggora. Irra deebi\'ii yaali.</string>
+    <string name="pin_wait">PIN dogoggoraa baay\'eedha. Sekondii %1$d eegi.</string>
+    <string name="pin_forgot">PIN irraanfatte?</string>
+    <string name="pin_forgot_message">Maqaa fayyadamaa fi jecha icciitii keetiin irra deebi\'ii seeni, sana booda PIN haaraa filadhu. Unkaaleen banamanii hin olkaa\'amne ni badu.</string>
+    <string name="pin_forgot_login">Irra deebi\'ii seeni</string>
+    <string name="secure_title">Tabileetiin kun cufaa iskiriinii hin qabu</string>
+    <string name="secure_message">Cufaa iskiriinii (PIN, fakkii ykn jecha icciitii) malee Android daataa tabileetii kana irra jiru guutummaatti hin eegu. Maaloo Android settings > Security keessatti cufaa iskiriinii kaa\'i.</string>
+    <string name="secure_open_settings">Settings bani</string>
+    <string-array name="pin_timeout_entries">
+        <item>Hatattamaan</item>
+        <item>Daqiiqaa 1</item>
+        <item>Daqiiqaa 2</item>
+        <item>Daqiiqaa 5</item>
+        <item>Daqiiqaa 10</item>
+        <item>Daqiiqaa 30</item>
+    </string-array>
 </resources>

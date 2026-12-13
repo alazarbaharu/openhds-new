@@ -771,4 +771,35 @@
     <string name="update_download_failed">መተግበሪያውን ማውረድ አልተቻለም፦ %1$s</string>
     <string name="update_not_newer">በሰርቨሩ ላይ ያለው መተግበሪያ (ስሪት %1$s) ከዚህኛው (ስሪት %2$s) አዲስ አይደለም።</string>
     <string name="update_allow_install">OpenHDS መተግበሪያዎችን እንዲጭን ይፍቀዱ፣ ከዚያ እንደገና አዘምን ይንኩ።</string>
+    <string name="pin_category">የመተግበሪያ PIN</string>
+    <string name="pin_change_title">የመተግበሪያ PIN ቀይር</string>
+    <string name="pin_change_summary">መተግበሪያው ከጀርባ ከቆየ በኋላ የሚከፍተው PIN።</string>
+    <string name="pin_timeout_title">PIN የሚጠየቀው ከ</string>
+    <string name="pin_set_title">የመተግበሪያ PIN ያስገቡ</string>
+    <string name="pin_set_message">ከ4 እስከ 8 አሃዝ ያለው PIN ይምረጡ። ታብሌቱ ቢጠፋ ወይም ብቻውን ቢቀር ሌላ ሰው መረጃውን እንዳያይ መተግበሪያው ለተወሰነ ጊዜ ከተተወ ይጠይቀዋል።</string>
+    <string name="pin_new_hint">አዲስ PIN</string>
+    <string name="pin_again_hint">አዲሱን PIN እንደገና</string>
+    <string name="pin_current_hint">የአሁኑ PIN</string>
+    <string name="pin_invalid">ከ%1$d እስከ %2$d አሃዞች ይጠቀሙ።</string>
+    <string name="pin_saved">የመተግበሪያው PIN ተቀምጧል።</string>
+    <string name="pin_enter_title">PINዎን ያስገቡ</string>
+    <string name="pin_enter_message">መረጃውን ለመጠበቅ መተግበሪያው ተቆልፏል።</string>
+    <string name="pin_hint">PIN</string>
+    <string name="pin_unlock">ክፈት</string>
+    <string name="pin_wrong">የተሳሳተ PIN። እንደገና ይሞክሩ።</string>
+    <string name="pin_wait">ብዙ የተሳሳቱ PINዎች። %1$d ሰከንድ ይጠብቁ።</string>
+    <string name="pin_forgot">PIN ረሱ?</string>
+    <string name="pin_forgot_message">በተጠቃሚ ስምና በይለፍ ቃልዎ እንደገና ይግቡ፣ ከዚያ አዲስ PIN ይምረጡ። ክፍት የነበሩና ያልተቀመጡ ቅጾች ይጠፋሉ።</string>
+    <string name="pin_forgot_login">እንደገና ግባ</string>
+    <string name="secure_title">ይህ ታብሌት የስክሪን መቆለፊያ የለውም</string>
+    <string name="secure_message">የስክሪን መቆለፊያ (PIN፣ ስርዓተ-ጥለት ወይም የይለፍ ቃል) ከሌለ Android በዚህ ታብሌት ላይ ያለውን መረጃ ሙሉ በሙሉ አይጠብቅም። እባክዎ በAndroid settings > Security ውስጥ የስክሪን መቆለፊያ ያዘጋጁ።</string>
+    <string name="secure_open_settings">Settings ክፈት</string>
+    <string-array name="pin_timeout_entries">
+        <item>ወዲያውኑ</item>
+        <item>1 ደቂቃ</item>
+        <item>2 ደቂቃ</item>
+        <item>5 ደቂቃ</item>
+        <item>10 ደቂቃ</item>
+        <item>30 ደቂቃ</item>
+    </string-array>
 </resources>

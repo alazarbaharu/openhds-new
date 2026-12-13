@@ -183,6 +183,9 @@ EventFragment.Listener, SelectionFragment.Listener, ValueFragment.OnlyOneEntryLi
 
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        if (savedInstanceState == null) {
+            org.openhds.mobile.utilities.AppLock.afterLogin(this, null);
+        }
 
       	 Cursor curs = Queries.getAllHierarchyLevels(getContentResolver());
          List<LocationHierarchyLevel> lhll = Converter.toLocationHierarchyLevelList(curs); 
