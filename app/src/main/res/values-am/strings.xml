@@ -753,4 +753,22 @@
     <string name="mywork_auto_off">በራስ-ሰር መላክ ጠፍቷል። ለመላክ ከታች ያለውን ቁልፍ ይጠቀሙ።</string>
     <string name="mywork_auto_last">የመጨረሻ ራስ-ሰር መላክ፦ %1$s፣ %2$d ተልከዋል።</string>
     <string name="mywork_auto_last_failed">የመጨረሻ ራስ-ሰር መላክ፦ %1$s፣ %2$d አልተላኩም። እንደገና ይሞክራል።</string>
+    <string name="update_title">የመተግበሪያ ማዘመኛ</string>
+    <string name="update_pref_title">የመተግበሪያ ማዘመኛ</string>
+    <string name="update_pref_summary">ይህ መተግበሪያ፦ ስሪት %1$s። በOpenHDS ሰርቨር ላይ አዲስ ስሪት ለመፈለግ ይንኩ።</string>
+    <string name="update_checking">በሰርቨሩ ላይ አዲስ መተግበሪያ በመፈለግ ላይ…</string>
+    <string name="update_check_failed">የOpenHDS ሰርቨርን ማግኘት አልተቻለም፦ %1$s</string>
+    <string name="update_none_on_server">ሰርቨሩ ላይ የታብሌት መተግበሪያ ገና የለም። አስተዳዳሪው በድር መተግበሪያው Configuration > Tablet app ገጽ ላይ ያስቀምጠዋል።</string>
+    <string name="update_up_to_date">ይህ ታብሌት አዲሱ መተግበሪያ አለው (ስሪት %1$s)።</string>
+    <string name="update_available">አዲስ የOpenHDS መተግበሪያ ስሪት በሰርቨሩ ላይ አለ፦ %1$s (የተቀመጠው %2$s)።\nይህ ታብሌት ስሪት %3$s አለው።\n\nማውረዱ %4$s MB ነው። ማዘመን በዚህ ታብሌት ላይ ያለውን ሁሉንም መረጃ ያስቀምጣል።</string>
+    <string name="update_unsent">%1$d የተጠናቀቁ ቅጾች ገና አልተላኩም። በታብሌቱ ላይ ይቆያሉ፣ ግን መጀመሪያ መላክ ይሻላል።</string>
+    <string name="update_now">አሁን አዘምን</string>
+    <string name="update_later">በኋላ</string>
+    <string name="update_downloading">አዲሱን መተግበሪያ በማውረድ ላይ…</string>
+    <string name="update_bad_download">የወረደው ፋይል ተበላሽቷል (checksum አይዛመድም)። እንደገና ይሞክሩ።</string>
+    <string name="update_not_openhds">በሰርቨሩ ላይ ያለው ፋይል የOpenHDS ታብሌት መተግበሪያ አይደለም።</string>
+    <string name="update_other_key">በሰርቨሩ ላይ ያለው መተግበሪያ በሌላ ቁልፍ ስለተፈረመ Android በዚህ ላይ አይጭነውም። አስተዳዳሪውን በተለመደው ቁልፍ የተፈረመ መተግበሪያ ይጠይቁ።</string>
+    <string name="update_download_failed">መተግበሪያውን ማውረድ አልተቻለም፦ %1$s</string>
+    <string name="update_not_newer">በሰርቨሩ ላይ ያለው መተግበሪያ (ስሪት %1$s) ከዚህኛው (ስሪት %2$s) አዲስ አይደለም።</string>
+    <string name="update_allow_install">OpenHDS መተግበሪያዎችን እንዲጭን ይፍቀዱ፣ ከዚያ እንደገና አዘምን ይንኩ።</string>
 </resources>

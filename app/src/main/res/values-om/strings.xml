@@ -727,4 +727,22 @@
     <string name="mywork_auto_off">Ofumaan erguun cufaadha. Erguuf qabduu armaan gadii fayyadami.</string>
     <string name="mywork_auto_last">Erga ofumaan dhumaa: %1$s, %2$d ergameera.</string>
     <string name="mywork_auto_last_failed">Erga ofumaan dhumaa: %1$s, %2$d hin ergamne. Irra deebi\'ee ni yaala.</string>
+    <string name="update_title">Haaromsa appii</string>
+    <string name="update_pref_title">Haaromsa appii</string>
+    <string name="update_pref_summary">Appiin kun: gosa %1$s. Gosa haaraa sarvara OpenHDS irratti barbaaduuf tuqi.</string>
+    <string name="update_checking">Appii haaraa sarvara irratti barbaadaa jira…</string>
+    <string name="update_check_failed">Sarvara OpenHDS argachuun hin danda\'amne: %1$s</string>
+    <string name="update_none_on_server">Sarvarri appii tabileetii hin qabu ammaaf. Bulchaan fuula Configuration > Tablet app irra kaa\'a.</string>
+    <string name="update_up_to_date">Tabileetiin kun appii haaraa qaba (gosa %1$s).</string>
+    <string name="update_available">Gosni haaraan appii OpenHDS sarvara irra jira: %1$s (kan kaa\'ame %2$s).\nTabileetiin kun gosa %3$s qaba.\n\nBuufachuun %4$s MB dha. Haaromsuun daataa tabileetii kana irra jiru hunda eega.</string>
+    <string name="update_unsent">Unka xumurame %1$d hin ergamne ammaaf. Tabileetii irra turu, garuu dura erguun wayya.</string>
+    <string name="update_now">Amma haaromsi</string>
+    <string name="update_later">Booda</string>
+    <string name="update_downloading">Appii haaraa buufachaa jira…</string>
+    <string name="update_bad_download">Faayilli buufatame miidhameera (checksum wal hin simu). Irra deebi\'ii yaali.</string>
+    <string name="update_not_openhds">Faayilli sarvara irra jiru appii tabileetii OpenHDS miti.</string>
+    <string name="update_other_key">Appiin sarvara irra jiru furtuu biraatiin mallattaa\'eera, kanaaf Android kana irratti hin fe\'u. Bulchaa appii furtuu baratameen mallattaa\'e gaafadhu.</string>
+    <string name="update_download_failed">Appii buufachuun hin danda\'amne: %1$s</string>
+    <string name="update_not_newer">Appiin sarvara irra jiru (gosa %1$s) kan kana (gosa %2$s) caalaa haaraa miti.</string>
+    <string name="update_allow_install">OpenHDS appii akka fe\'u eeyyami, sana booda Haaromsi irra deebi\'ii tuqi.</string>
 </resources>

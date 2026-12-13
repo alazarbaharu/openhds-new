@@ -71,6 +71,9 @@
                     android:entries="@array/calendar_entries"
                     android:entryValues="@array/calendar_values" />
 
+    <Preference android:key="app_update"
+                android:title="@string/update_pref_title" />
+
     <EditTextPreference android:title="@string/va_id_field_title"
                         android:summary="@string/va_id_field_summary"
                         android:key="va_id_field"

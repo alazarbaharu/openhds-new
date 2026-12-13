@@ -185,6 +185,8 @@ public class OpeningActivity extends Activity implements SharedPreferences.OnSha
 		super.onResume();
 		PermissionsHelper.requestMissing(this);
 		org.openhds.mobile.utilities.CrashReport.offer(this);
+		// A newer app on the OpenHDS server (Tablet app page)? At most once an hour.
+		org.openhds.mobile.utilities.AppUpdate.checkQuietly(this);
 	}
 
 	@Override

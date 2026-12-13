@@ -42,6 +42,11 @@ public class LoginPreferenceFragment extends PreferenceFragment implements
 		String current = org.openhds.mobile.utilities.Translations.language(getActivity());
 		languages.setValue(current);
 		languages.setSummary(languages.getEntry() != null ? languages.getEntry() : current);
+		Preference update = findPreference("app_update");
+		if (update != null) {
+			update.setSummary(getString(R.string.update_pref_summary,
+					org.openhds.mobile.utilities.AppUpdate.installedVersion(getActivity())));
+		}
 		languages.setOnPreferenceChangeListener(new Preference.OnPreferenceChangeListener() {
 			public boolean onPreferenceChange(Preference preference, Object value) {
 				String lang = String.valueOf(value);
@@ -60,6 +65,10 @@ public class LoginPreferenceFragment extends PreferenceFragment implements
 	public boolean onPreferenceTreeClick(android.preference.PreferenceScreen screen, Preference preference) {
 		if ("qr_scan_settings".equals(preference.getKey())) {
 			org.openhds.mobile.utilities.ConfigQr.scan(this);
+			return true;
+		}
+		if ("app_update".equals(preference.getKey())) {
+			org.openhds.mobile.utilities.AppUpdate.checkNow(getActivity());
 			return true;
 		}
 		if ("qr_show_settings".equals(preference.getKey())) {

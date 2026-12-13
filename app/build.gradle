@@ -13,8 +13,11 @@ android {
         // 34 so it installs on Android 14+. Runtime permissions are requested in
         // OpeningActivity (see PermissionsHelper).
         targetSdk 34
-        versionCode 2
-        versionName '1.6.1'
+        // Every build gets a higher number (yyMMddHH), so a tablet knows that the
+        // app on the server's Tablet app page is newer. -PversionCode=N overrides.
+        versionCode project.hasProperty('versionCode') ? project.versionCode.toInteger()
+                : new java.text.SimpleDateFormat('yyMMddHH').format(new Date()).toInteger()
+        versionName '1.7.0'
         multiDexEnabled true
     }
 
