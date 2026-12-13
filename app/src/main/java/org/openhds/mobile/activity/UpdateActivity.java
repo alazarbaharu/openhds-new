@@ -325,6 +325,7 @@ public class UpdateActivity extends Activity implements ValueFragment.ValueListe
         this.menuItemForm = menu.getItem(0);
         menu.add(0, MENU_DEATHS, 1, R.string.deaths_menu)
                 .setShowAsAction(MenuItem.SHOW_AS_ACTION_IF_ROOM | MenuItem.SHOW_AS_ACTION_WITH_TEXT);
+        menu.add(0, MENU_MY_WORK, 2, R.string.mywork_title);
         menu.add(0, MENU_COLLECTED_FORMS, 2, R.string.review_title);
         menu.add(0, MENU_BLANK_FORMS, 3, R.string.blank_forms_title);
         menu.add(0, MENU_NAVIGATE, 4, R.string.navigate_to_location);
@@ -436,6 +437,11 @@ public class UpdateActivity extends Activity implements ValueFragment.ValueListe
 		}
 		if (itemId == MENU_CORRECT) {
 			showCorrectionChooser();
+			return true;
+		}
+		if (itemId == MENU_MY_WORK) {
+			startActivity(MyWorkActivity.intent(this, locationVisit != null && locationVisit.getFieldWorker() != null
+					? locationVisit.getFieldWorker().getExtId() : null));
 			return true;
 		}
 		if (itemId == MENU_WORK_LIST) {
@@ -1367,6 +1373,7 @@ public class UpdateActivity extends Activity implements ValueFragment.ValueListe
     private static final int MENU_BACKUP = 9120;
     private static final int MENU_RETURNED = 9121;
     private static final int MENU_WORK_LIST = 9122;
+    private static final int MENU_MY_WORK = 9123;
     private static final int MENU_CORRECT = 9108;
 
     // ---------------- corrections ----------------

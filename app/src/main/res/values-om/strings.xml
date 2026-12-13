@@ -688,4 +688,17 @@
     <string name="work_meters">m %1$d fagaata</string>
     <string name="work_km">km %1$s fagaata</string>
     <string name="work_row">jiraattota %1$d · %2$s</string>
+    <string name="mywork_title">Hojii koo</string>
+    <string name="mywork_today">Har\'a kan xumurame</string>
+    <string name="mywork_week">Torban kana kan xumurame</string>
+    <string name="mywork_waiting">Ergamuuf kan eegu</string>
+    <string name="mywork_returned">Sirreeffamaaf kan deebi\'e</string>
+    <string name="mywork_drafts">Kalaqa</string>
+    <string name="mywork_last_sync">Walsimsiisa dhumaa: %1$s</string>
+    <string name="mywork_last_sent">Ergaa dhumaa: %1$s</string>
+    <string name="mywork_never">gonkumaa</string>
+    <string name="mywork_sent_week">Torban kana kan ergame: %1$d</string>
+    <string name="mywork_failed">Unkaaleen %1$d erguun hin milkoofne. Yeroo walqunnamtiin jiru irra deebi\'aa yaalaa.</string>
+    <string name="mywork_send">Unkaalee xumuraman %1$d amma ergi</string>
+    <string name="mywork_by_form">Torban kana unkaan</string>
 </resources>
