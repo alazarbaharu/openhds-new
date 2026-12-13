@@ -727,4 +727,22 @@
     <string name="mywork_auto_off">ኣውቶማቲክ ምልኣኽ ጠፊኡ ኣሎ። ንምልኣኽ ኣብ ታሕቲ ዘሎ መጠወቒ ተጠቐም።</string>
     <string name="mywork_auto_last">ናይ መወዳእታ ኣውቶማቲክ ምልኣኽ፦ %1$s፣ %2$d ተላኢኾም።</string>
     <string name="mywork_auto_last_failed">ናይ መወዳእታ ኣውቶማቲክ ምልኣኽ፦ %1$s፣ %2$d ኣይተላእኩን። እንደገና ክፍትን እዩ።</string>
+    <string name="update_title">ምሕዳስ ኣፕ</string>
+    <string name="update_pref_title">ምሕዳስ ኣፕ</string>
+    <string name="update_pref_summary">እዚ ኣፕ፦ ሕታም %1$s። ኣብ OpenHDS ሰርቨር ሓድሽ ሕታም ንምድላይ ጠውቕ።</string>
+    <string name="update_checking">ኣብ ሰርቨር ሓድሽ ኣፕ ይደሊ ኣሎ…</string>
+    <string name="update_check_failed">OpenHDS ሰርቨር ክርከብ ኣይከኣለን፦ %1$s</string>
+    <string name="update_none_on_server">ሰርቨር ገና ናይ ታብለት ኣፕ የብሉን። ኣመሓዳሪ ኣብ ገጽ Configuration > Tablet app የቐምጦ።</string>
+    <string name="update_up_to_date">እዚ ታብለት እቲ ሓድሽ ኣፕ ኣለዎ (ሕታም %1$s)።</string>
+    <string name="update_available">ሓድሽ ሕታም ናይ OpenHDS ኣፕ ኣብ ሰርቨር ኣሎ፦ %1$s (ዝተቐመጠሉ %2$s)።\nእዚ ታብለት ሕታም %3$s ኣለዎ።\n\nእቲ ምውራድ %4$s MB እዩ። ምሕዳስ ኣብዚ ታብለት ዘሎ ኩሉ ሓበሬታ ይዕቅብ።</string>
+    <string name="update_unsent">%1$d ዝተዛዘሙ ቅጥዕታት ገና ኣይተላእኩን። ኣብ ታብለት ይጸንሑ፣ ግን ቅድም ምልኣኽ ይሓይሽ።</string>
+    <string name="update_now">ሕጂ ሐድስ</string>
+    <string name="update_later">ደሓር</string>
+    <string name="update_downloading">ሓድሽ ኣፕ ይወርድ ኣሎ…</string>
+    <string name="update_bad_download">እቲ ዝወረደ ፋይል ተበላሺዩ (checksum ኣይሰማማዕን)። እንደገና ፈትን።</string>
+    <string name="update_not_openhds">እቲ ኣብ ሰርቨር ዘሎ ፋይል ናይ OpenHDS ታብለት ኣፕ ኣይኮነን።</string>
+    <string name="update_other_key">እቲ ኣብ ሰርቨር ዘሎ ኣፕ ብካልእ መፍትሕ ስለ ዝተፈረመ Android ኣብ ልዕሊ እዚ ኣይጽዕኖን። ኣመሓዳሪ ብልሙድ መፍትሕ ዝተፈረመ ኣፕ ሕተት።</string>
+    <string name="update_download_failed">ኣፕ ክወርድ ኣይከኣለን፦ %1$s</string>
+    <string name="update_not_newer">እቲ ኣብ ሰርቨር ዘሎ ኣፕ (ሕታም %1$s) ካብዚ (ሕታም %2$s) ኣይሓድሽን።</string>
+    <string name="update_allow_install">OpenHDS ኣፕ ክጽዕን ፍቐደሉ፣ ድሓር ሕጂ ሐድስ እንደገና ጠውቕ።</string>
 </resources>

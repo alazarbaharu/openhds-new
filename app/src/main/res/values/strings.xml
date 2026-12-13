@@ -784,4 +784,22 @@
     <string name="mywork_auto_off">Automatic sending is off. Use the button below to send.</string>
     <string name="mywork_auto_last">Last automatic send: %1$s, %2$d sent.</string>
     <string name="mywork_auto_last_failed">Last automatic send: %1$s, %2$d failed. It will try again.</string>
+    <string name="update_title">App update</string>
+    <string name="update_pref_title">App update</string>
+    <string name="update_pref_summary">This app: version %1$s. Tap to look for a newer version on the OpenHDS server.</string>
+    <string name="update_checking">Looking for a newer app on the server…</string>
+    <string name="update_check_failed">Could not reach the OpenHDS server: %1$s</string>
+    <string name="update_none_on_server">The server has no tablet app yet. The administrator puts it on the web app page Configuration > Tablet app.</string>
+    <string name="update_up_to_date">This tablet has the newest app (version %1$s).</string>
+    <string name="update_available">A new version of the OpenHDS app is on the server: %1$s (put there %2$s).\nThis tablet has version %3$s.\n\nThe download is %4$s MB. Updating keeps all the data on this tablet.</string>
+    <string name="update_unsent">%1$d finished form(s) are not sent yet. They stay on the tablet, but it is safer to send them first.</string>
+    <string name="update_now">Update now</string>
+    <string name="update_later">Later</string>
+    <string name="update_downloading">Downloading the new app…</string>
+    <string name="update_bad_download">The download was damaged (checksum does not match). Try again.</string>
+    <string name="update_not_openhds">The file on the server is not the OpenHDS tablet app.</string>
+    <string name="update_other_key">The app on the server was signed with a different key, so Android will not install it over this one. Ask the administrator for an app signed with the usual key.</string>
+    <string name="update_download_failed">Could not download the app: %1$s</string>
+    <string name="update_not_newer">The app on the server (version %1$s) is not newer than this one (version %2$s).</string>
+    <string name="update_allow_install">Allow OpenHDS to install apps, then tap Update again.</string>
 </resources>
