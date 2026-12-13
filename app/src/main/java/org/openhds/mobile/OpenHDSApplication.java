@@ -20,6 +20,7 @@ public class OpenHDSApplication extends Application {
     public void onCreate() {
         super.onCreate();
         org.openhds.mobile.utilities.CrashReport.install(this);
+        org.openhds.mobile.utilities.AppLock.install(this);
         org.openhds.mobile.utilities.Translations.register(this);
         org.openhds.mobile.forms.FormStorage.init(this);
         org.openhds.mobile.forms.CustomFieldInjector.init(this);

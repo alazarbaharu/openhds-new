@@ -745,4 +745,35 @@
     <string name="update_download_failed">ኣፕ ክወርድ ኣይከኣለን፦ %1$s</string>
     <string name="update_not_newer">እቲ ኣብ ሰርቨር ዘሎ ኣፕ (ሕታም %1$s) ካብዚ (ሕታም %2$s) ኣይሓድሽን።</string>
     <string name="update_allow_install">OpenHDS ኣፕ ክጽዕን ፍቐደሉ፣ ድሓር ሕጂ ሐድስ እንደገና ጠውቕ።</string>
+    <string name="pin_category">PIN ኣፕ</string>
+    <string name="pin_change_title">PIN ኣፕ ቀይር</string>
+    <string name="pin_change_summary">ኣፕ ድሕሪ ኣብ ድሕሪት ምጽናሑ ዝኸፍቶ PIN።</string>
+    <string name="pin_timeout_title">PIN ዝሕተተሉ ድሕሪ</string>
+    <string name="pin_set_title">PIN ኣፕ ኣእቱ</string>
+    <string name="pin_set_message">ካብ 4 ክሳብ 8 ኣሃዝ ዘለዎ PIN ምረጽ። ታብለት እንተጠፊኡ ወይ በይኑ እንተተሪፉ ካልእ ሰብ ሓበሬታ ከይርኢ፣ ኣፕ ንገለ ግዜ ምስ ተሓድገ ይሓቶ።</string>
+    <string name="pin_new_hint">ሓድሽ PIN</string>
+    <string name="pin_again_hint">ሓድሽ PIN እንደገና</string>
+    <string name="pin_current_hint">ናይ ሕጂ PIN</string>
+    <string name="pin_invalid">ካብ %1$d ክሳብ %2$d ኣሃዛት ተጠቐም።</string>
+    <string name="pin_saved">PIN ኣፕ ተዓቂቡ።</string>
+    <string name="pin_enter_title">PIN ኣእቱ</string>
+    <string name="pin_enter_message">ሓበሬታ ንምሕላው ኣፕ ተዓጽዩ።</string>
+    <string name="pin_hint">PIN</string>
+    <string name="pin_unlock">ክፈት</string>
+    <string name="pin_wrong">ጌጋ PIN። እንደገና ፈትን።</string>
+    <string name="pin_wait">ብዙሕ ጌጋ PIN። %1$d ካልኢት ተጸበ።</string>
+    <string name="pin_forgot">PIN ረሲዕካ?</string>
+    <string name="pin_forgot_message">ብስም ተጠቃሚን ፓስዎርድን እንደገና እቶ፣ ድሕሪኡ ሓድሽ PIN ምረጽ። ክፉታት ዝነበሩን ዘይተዓቀቡን ቅጥዕታት ይጠፍኡ።</string>
+    <string name="pin_forgot_login">እንደገና እቶ</string>
+    <string name="secure_title">እዚ ታብለት መዕጸዊ ስክሪን የብሉን</string>
+    <string name="secure_message">መዕጸዊ ስክሪን (PIN፣ ቅርጺ ወይ ፓስዎርድ) እንተዘየለ Android ኣብዚ ታብለት ዘሎ ሓበሬታ ብምሉኡ ኣይሕሉን። በጃኹም ኣብ Android settings > Security መዕጸዊ ስክሪን ኣዳልዉ።</string>
+    <string name="secure_open_settings">Settings ክፈት</string>
+    <string-array name="pin_timeout_entries">
+        <item>ብቕጽበት</item>
+        <item>1 ደቒቕ</item>
+        <item>2 ደቒቕ</item>
+        <item>5 ደቒቕ</item>
+        <item>10 ደቒቕ</item>
+        <item>30 ደቒቕ</item>
+    </string-array>
 </resources>

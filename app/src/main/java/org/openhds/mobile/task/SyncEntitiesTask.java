@@ -270,9 +270,18 @@ public class SyncEntitiesTask extends
 	 	// Android 11+ blocks creating /sdcard/Android/data/<package> by hand, which made
 	 	// every zipped download (locations, visits, individuals...) fail. getExternalFilesDir()
 	 	// asks Android to create the folder; fall back to internal storage if there's no SD card.
-	 	File baseDir = mContext.getExternalFilesDir("downloads");
-	 	if (baseDir == null) {
-	 		baseDir = new File(mContext.getFilesDir(), "downloads");
+	 	// Private storage: these files hold the whole population list, so they
+	 	// must not sit on the shared storage where USB or other apps can read them.
+	 	File baseDir = new File(mContext.getFilesDir(), "downloads");
+	 	File old = mContext.getExternalFilesDir("downloads");
+	 	if (old != null && old.isDirectory()) {
+	 		File[] left = old.listFiles();
+	 		if (left != null) {
+	 			for (File f : left) {
+	 				f.delete();
+	 			}
+	 		}
+	 		old.delete();
 	 	}
 	 	String destinationPath = baseDir.getAbsolutePath() + File.separator;
 	 	if (!baseDir.exists()) {

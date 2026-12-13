@@ -218,9 +218,16 @@ public class UpdateActivity extends Activity implements ValueFragment.ValueListe
         if (fw != null) {
             org.openhds.mobile.utilities.Backup.setCollector(this, fw.getExtId());
         }
-        if (savedInstanceState == null && org.openhds.mobile.utilities.Backup.password(this) == null) {
-            // Automatic backups need a password; ask once per session until one is set.
-            BackupsActivity.askPassword(this, null);
+        if (savedInstanceState == null) {
+            // First the app PIN (set once per tablet), then the backup password.
+            org.openhds.mobile.utilities.AppLock.afterLogin(this, new Runnable() {
+                public void run() {
+                    if (org.openhds.mobile.utilities.Backup.password(UpdateActivity.this) == null) {
+                        // Automatic backups need a password; ask once per session until one is set.
+                        BackupsActivity.askPassword(UpdateActivity.this, null);
+                    }
+                }
+            });
         }
 
         vf = new ValueFragment();

@@ -43,6 +43,20 @@
 
     </PreferenceCategory>
 
+    <PreferenceCategory android:title="@string/pin_category">
+        <Preference
+            android:key="app_pin"
+            android:title="@string/pin_change_title"
+            android:summary="@string/pin_change_summary" />
+        <ListPreference
+            android:key="pin_timeout_minutes"
+            android:defaultValue="2"
+            android:title="@string/pin_timeout_title"
+            android:summary="%s"
+            android:entries="@array/pin_timeout_entries"
+            android:entryValues="@array/pin_timeout_values" />
+    </PreferenceCategory>
+
     <PreferenceCategory android:title="@string/auto_send_category">
         <CheckBoxPreference
             android:key="auto_send"

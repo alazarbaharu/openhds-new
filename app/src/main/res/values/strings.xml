@@ -802,4 +802,43 @@
     <string name="update_download_failed">Could not download the app: %1$s</string>
     <string name="update_not_newer">The app on the server (version %1$s) is not newer than this one (version %2$s).</string>
     <string name="update_allow_install">Allow OpenHDS to install apps, then tap Update again.</string>
+    <string name="pin_category">App PIN</string>
+    <string name="pin_change_title">Change app PIN</string>
+    <string name="pin_change_summary">The PIN that opens the app after it was in the background.</string>
+    <string name="pin_timeout_title">Ask for the PIN after</string>
+    <string name="pin_set_title">Set an app PIN</string>
+    <string name="pin_set_message">Choose a PIN of 4 to 8 digits. The app asks for it when it was left for a while, so nobody else can see the data if the tablet is lost or left alone.</string>
+    <string name="pin_new_hint">New PIN</string>
+    <string name="pin_again_hint">New PIN again</string>
+    <string name="pin_current_hint">Current PIN</string>
+    <string name="pin_invalid">Use %1$d to %2$d digits.</string>
+    <string name="pin_saved">The app PIN is saved.</string>
+    <string name="pin_enter_title">Enter your PIN</string>
+    <string name="pin_enter_message">The app was locked to protect the data.</string>
+    <string name="pin_hint">PIN</string>
+    <string name="pin_unlock">Unlock</string>
+    <string name="pin_wrong">Wrong PIN. Try again.</string>
+    <string name="pin_wait">Too many wrong PINs. Wait %1$d seconds.</string>
+    <string name="pin_forgot">Forgot PIN?</string>
+    <string name="pin_forgot_message">Log in again with your username and password, then choose a new PIN. Forms that were open and not saved are lost.</string>
+    <string name="pin_forgot_login">Log in again</string>
+    <string name="secure_title">This tablet has no screen lock</string>
+    <string name="secure_message">Without a screen lock (PIN, pattern or password), Android does not fully protect the data stored on this tablet. Please set a screen lock in Android settings > Security.</string>
+    <string name="secure_open_settings">Open settings</string>
+    <string-array name="pin_timeout_entries">
+        <item>Immediately</item>
+        <item>1 minute</item>
+        <item>2 minutes</item>
+        <item>5 minutes</item>
+        <item>10 minutes</item>
+        <item>30 minutes</item>
+    </string-array>
+    <string-array name="pin_timeout_values" translatable="false">
+        <item>0</item>
+        <item>1</item>
+        <item>2</item>
+        <item>5</item>
+        <item>10</item>
+        <item>30</item>
+    </string-array>
 </resources>
