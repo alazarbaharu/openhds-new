@@ -734,4 +734,15 @@
     <string name="evt_intro">The server already has this, probably from another tablet:</string>
     <string name="evt_continue">Continue anyway</string>
     <string name="evt_close">Close the form</string>
+    <string name="work_menu">Work list</string>
+    <string name="work_title">%1$s · round %2$s</string>
+    <string name="work_summary">%1$d of %2$d houses visited (%3$d%%)</string>
+    <string name="work_tab_to_visit">To visit</string>
+    <string name="work_tab_visited">Visited</string>
+    <string name="work_all_done">All houses are visited in this round.</string>
+    <string name="work_none_visited">No house visited yet in this round.</string>
+    <string name="work_no_distance">distance unknown</string>
+    <string name="work_meters">%1$d m away</string>
+    <string name="work_km">%1$s km away</string>
+    <string name="work_row">%1$d residents · %2$s</string>
 </resources>
