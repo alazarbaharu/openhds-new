@@ -802,4 +802,11 @@
         <item>10 ደቂቃ</item>
         <item>30 ደቂቃ</item>
     </string-array>
+    <string name="house_qr_menu">የቤት QR ይቃኙ</string>
+    <string name="house_qr_prompt">ካሜራውን በቤቱ በር ላይ ባለው QR ኮድ ላይ ያነጣጥሩ</string>
+    <string name="house_qr_not_found">መለያ %1$s ያለው ቤት በዚህ ታብሌት ላይ የለም። መለያው የእርስዎ አካባቢ መሆኑን ያረጋግጡ ወይም ታብሌቱን አመሳስሉ።</string>
+    <string name="house_qr_again">እንደገና ቃኝ</string>
+    <string name="house_qr_leave_visit">ወደ %1$s የተደረገ ጉብኝት ክፍት ነው። በምትኩ %2$s ይክፈቱ? አሁንም ቅጾች የሚያስፈልጉት ከሆነ መጀመሪያ ክፍት ጉብኝቱን ይጨርሱ።</string>
+    <string name="house_qr_open">ቤቱን ክፈት</string>
+    <string name="house_qr_opened">%1$s ተከፍቷል</string>
 </resources>

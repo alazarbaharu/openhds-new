@@ -340,6 +340,8 @@ public class UpdateActivity extends Activity implements ValueFragment.ValueListe
         menu.add(0, MENU_DASHBOARD, 6, R.string.dashboard_title);
         menu.add(0, MENU_TRANSFER, 7, R.string.transfer_title);
         menu.add(0, MENU_BACKUP, 8, R.string.backup_title);
+        menu.add(0, MENU_SCAN_HOUSE, 0, R.string.house_qr_menu).setIcon(R.drawable.ic_qr)
+                .setShowAsAction(MenuItem.SHOW_AS_ACTION_IF_ROOM | MenuItem.SHOW_AS_ACTION_WITH_TEXT);
         menu.add(0, MENU_WORK_LIST, 1, R.string.work_menu)
                 .setShowAsAction(MenuItem.SHOW_AS_ACTION_IF_ROOM | MenuItem.SHOW_AS_ACTION_WITH_TEXT);
         menu.add(0, MENU_RETURNED, 1, R.string.returned_title)
@@ -451,6 +453,10 @@ public class UpdateActivity extends Activity implements ValueFragment.ValueListe
 					? locationVisit.getFieldWorker().getExtId() : null));
 			return true;
 		}
+		if (itemId == MENU_SCAN_HOUSE) {
+			org.openhds.mobile.utilities.HouseQr.scan(this);
+			return true;
+		}
 		if (itemId == MENU_WORK_LIST) {
 			String area = locationVisit.getLatestLevelExtId();
 			String name = null;
@@ -519,6 +525,10 @@ public class UpdateActivity extends Activity implements ValueFragment.ValueListe
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
     	ContentResolver resolver = getContentResolver();
     	Cursor cursor = null;
+    	if (requestCode == org.openhds.mobile.utilities.HouseQr.REQUEST_CODE) {
+    		handleHouseQr(resultCode, data);
+    		return;
+    	}
         switch (requestCode) {
         case SELECTED_XFORM:
         	handleXformResult(resultCode, data);
@@ -588,7 +598,53 @@ public class UpdateActivity extends Activity implements ValueFragment.ValueListe
             break;
         case LOCATION_GEOPOINT:
             if (resultCode == RESULT_OK) {
-                String extId = data.getExtras().getString("extId");
+                openLocation(data.getExtras().getString("extId"));
+            }
+        }
+    }
+
+    /** A house QR code was scanned: open that house, as the work list does. */
+    private void handleHouseQr(int resultCode, Intent data) {
+        final String extId = org.openhds.mobile.utilities.HouseQr.result(resultCode, data);
+        if (extId == null) {
+            return; // cancelled
+        }
+        final Location found = org.openhds.mobile.utilities.HouseQr.find(getContentResolver(), extId);
+        if (found == null) {
+            new AlertDialog.Builder(this).setTitle(R.string.house_qr_menu)
+                    .setMessage(getString(R.string.house_qr_not_found, extId))
+                    .setPositiveButton(android.R.string.ok, null)
+                    .setNeutralButton(R.string.house_qr_again, new DialogInterface.OnClickListener() {
+                        public void onClick(DialogInterface d, int w) {
+                            org.openhds.mobile.utilities.HouseQr.scan(UpdateActivity.this);
+                        }
+                    }).show();
+            return;
+        }
+        Location current = locationVisit.getLocation();
+        if (locationVisit.getVisit() != null && current != null && !found.getExtId().equals(current.getExtId())) {
+            // Don't drop an open visit without asking.
+            new AlertDialog.Builder(this).setTitle(R.string.house_qr_menu)
+                    .setMessage(getString(R.string.house_qr_leave_visit, label(current), label(found)))
+                    .setPositiveButton(R.string.house_qr_open, new DialogInterface.OnClickListener() {
+                        public void onClick(DialogInterface d, int w) {
+                            openLocation(found.getExtId());
+                        }
+                    }).setNegativeButton(android.R.string.cancel, null).show();
+            return;
+        }
+        openLocation(found.getExtId());
+        Toast.makeText(this, getString(R.string.house_qr_opened, label(found)), Toast.LENGTH_SHORT).show();
+    }
+
+    private static String label(Location l) {
+        return (l.getName() == null || l.getName().length() == 0 ? "" : l.getName() + " ") + "(" + l.getExtId() + ")";
+    }
+
+    /** Selects the house with this extId: its area levels, the round, then Create Visit. */
+    private void openLocation(String extId) {
+        ContentResolver resolver = getContentResolver();
+        Cursor cursor;
                 // a few things need to happen here:
                 // * get the location by extId
                 cursor = Queries.getLocationByExtId(resolver, extId);
@@ -628,8 +684,6 @@ public class UpdateActivity extends Activity implements ValueFragment.ValueListe
                 sf.setAll();
             	vf.onLoaderReset(null);
                 stateMachine.transitionTo("Create Visit");
-            }
-        }
     }
 
     private void setHierarchyLevel(int level, LocationHierarchy h) {
@@ -1381,6 +1435,7 @@ public class UpdateActivity extends Activity implements ValueFragment.ValueListe
     private static final int MENU_RETURNED = 9121;
     private static final int MENU_WORK_LIST = 9122;
     private static final int MENU_MY_WORK = 9123;
+    private static final int MENU_SCAN_HOUSE = 9124;
     private static final int MENU_CORRECT = 9108;
 
     // ---------------- corrections ----------------
