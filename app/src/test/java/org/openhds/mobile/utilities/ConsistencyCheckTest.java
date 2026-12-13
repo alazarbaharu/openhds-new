@@ -33,6 +33,19 @@ public class ConsistencyCheckTest {
 			return null;
 		}
 
+		public List<ConsistencyCheck.Event> events(String id) {
+			List<ConsistencyCheck.Event> l = new java.util.ArrayList<ConsistencyCheck.Event>();
+			if ("DAD".equals(id)) {
+				l.add(new ConsistencyCheck.Event("death", "2026-11-01", "V_OTHER"));
+				l.add(new ConsistencyCheck.Event("outmigration", "2026-10-01", "V_OTHER"));
+			}
+			if ("MOM".equals(id)) {
+				l.add(new ConsistencyCheck.Event("pregnancyobservation", "2026-08-15", "V1"));
+				l.add(new ConsistencyCheck.Event("pregnancyoutcome", "2026-11-20", "V_OTHER"));
+			}
+			return l;
+		}
+
 		public boolean hasPendingPregnancy(String m) {
 			return "MOM".equals(m);
 		}
@@ -70,5 +83,20 @@ public class ConsistencyCheckTest {
 		assertTrue(has(run("death_registration", "individualId", "DEAD", "dateOfDeath", "2026-12-01"), R.string.chk_death_twice, false));
 		assertTrue(has(run("pregnancy_outcome", "motherId", "OLDMOM", "recordedDate", "2026-12-01"), R.string.chk_no_pregnancy, false));
 		assertTrue(has(run("baseline", "dateOfBirth", "1900-01-01"), R.string.chk_too_old, false));
+	}
+
+	@Test
+	public void eventsFromOtherTabletsAreWarnings() {
+		assertTrue(has(run("death_registration", "individualId", "DAD", "visitId", "V9", "dateOfDeath", "2026-12-01"), R.string.evt_death, false));
+		assertEquals(0, ConsistencyCheck.alreadyRecorded("death_registration", map("individualId", "DAD", "visitId", "V_OTHER"), PEOPLE).size());
+		assertTrue(has(run("out_migration_registration", "individualId", "DAD", "visitId", "V9"), R.string.evt_outmigration, false));
+		assertTrue(has(run("pregnancy_outcome", "motherId", "MOM", "visitId", "V9", "recordedDate", "2026-12-01"), R.string.evt_outcome, false));
+		assertEquals(0, ConsistencyCheck.alreadyRecorded("pregnancy_observation", map("individualId", "MOM", "visitId", "V9", "recordedDate", "2026-12-01"), PEOPLE).size());
+	}
+
+	private static Map<String, String> map(String... kv) {
+		Map<String, String> v = new HashMap<String, String>();
+		for (int i = 0; i < kv.length; i += 2) v.put(kv[i], kv[i + 1]);
+		return v;
 	}
 }

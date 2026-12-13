@@ -669,4 +669,12 @@
     <string name="chk_warnings_intro">እዞም መልስታት ዘይልሙዳት እዮም፦</string>
     <string name="chk_go_back">ተመለስ ኣስተኻኽል</string>
     <string name="chk_confirm">ከም ዝኣተወ ቅኑዕ እዩ፡ ዓቅብ</string>
+    <string name="evt_death">ሞት %1$s ብ%2$s ተመዝጊቡ ኣሎ (ምብጻሕ %3$s)።</string>
+    <string name="evt_outmigration">%1$s ብ%2$s ከም ዝወጸ ተመዝጊቡ ኣሎ (ምብጻሕ %3$s)።</string>
+    <string name="evt_outcome">ውጽኢት ጥንሲ ናይ ኣደ %1$s ብ%2$s ተመዝጊቡ ኣሎ (ምብጻሕ %3$s)።</string>
+    <string name="evt_observation">ጥንሲ %1$s ብ%2$s ተመዝጊቡ ኣሎ (ምብጻሕ %3$s)፡ ውጽኢቱ ገና ኣይተመዝገበን።</string>
+    <string name="evt_title">ቅድሚ ሕጂ ተመዝጊቡ</string>
+    <string name="evt_intro">ሰርቨር ነዚ ቅድሚ ሕጂ ሒዙዎ ኣሎ፡ ምናልባት ካብ ካልእ ታብሌት፦</string>
+    <string name="evt_continue">ዋላ እንተኾነ ቀጽል</string>
+    <string name="evt_close">ቅጥዒ ዕጸው</string>
 </resources>

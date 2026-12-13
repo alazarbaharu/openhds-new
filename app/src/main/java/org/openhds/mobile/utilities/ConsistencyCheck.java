@@ -35,8 +35,22 @@ public final class ConsistencyCheck {
 		public String endType;
 	}
 
+	/** An event the server already has (from sync), e.g. recorded by another tablet. */
+	public static class Event {
+		public String type, date, visit;
+
+		public Event(String type, String date, String visit) {
+			this.type = type;
+			this.date = date;
+			this.visit = visit;
+		}
+	}
+
 	public interface People {
 		Person get(String extId);
+
+		/** Events the server already has for this person, oldest first. */
+		List<Event> events(String extId);
 
 		/** True when this woman has a recorded pregnancy without an outcome. */
 		boolean hasPendingPregnancy(String motherId);
@@ -159,6 +173,8 @@ public final class ConsistencyCheck {
 			}
 		}
 
+		out.addAll(alreadyRecorded(f, values, people));
+
 		// 6. A birth needs a recorded pregnancy.
 		String motherId = values.get("motherId");
 		if (f.startsWith("pregnancy_outcome") && motherId != null && mother != null
@@ -166,6 +182,73 @@ public final class ConsistencyCheck {
 			out.add(new Problem(false, R.string.chk_no_pregnancy, motherId));
 		}
 		return out;
+	}
+
+	/**
+	 * Events the server already has, usually recorded by another tablet: the same death,
+	 * out-migration, birth or pregnancy should not be recorded twice. Events from the same
+	 * visit (this form being edited again) are ignored.
+	 */
+	public static List<Problem> alreadyRecorded(String formId, Map<String, String> values, People people) {
+		List<Problem> out = new ArrayList<Problem>();
+		String f = formId == null ? "" : formId;
+		String visit = values.get("visitId");
+		if (f.startsWith("death")) {
+			Event e = last(people, values.get("individualId"), "death", visit);
+			if (e != null) {
+				out.add(new Problem(false, R.string.evt_death, values.get("individualId"), e.date, e.visit));
+			}
+		} else if (f.startsWith("out_migration")) {
+			Event e = last(people, values.get("individualId"), "outmigration", visit);
+			Event in = last(people, values.get("individualId"), "inmigration", null);
+			if (e != null && (in == null || after(e.date, in.date))) {
+				out.add(new Problem(false, R.string.evt_outmigration, values.get("individualId"), e.date, e.visit));
+			}
+		} else if (f.startsWith("pregnancy_outcome")) {
+			Event e = last(people, values.get("motherId"), "pregnancyoutcome", visit);
+			if (e != null && within(e.date, values.get("recordedDate"), 180)) {
+				out.add(new Problem(false, R.string.evt_outcome, values.get("motherId"), e.date, e.visit));
+			}
+		} else if (f.startsWith("pregnancy_observation")) {
+			Event e = last(people, values.get("individualId"), "pregnancyobservation", visit);
+			Event outcome = last(people, values.get("individualId"), "pregnancyoutcome", null);
+			if (e != null && (outcome == null || after(e.date, outcome.date))
+					&& within(e.date, values.get("recordedDate"), 270)) {
+				out.add(new Problem(false, R.string.evt_observation, values.get("individualId"), e.date, e.visit));
+			}
+		}
+		return out;
+	}
+
+	private static Event last(People people, String extId, String type, String excludeVisit) {
+		if (extId == null || extId.trim().length() == 0 || "UNK".equalsIgnoreCase(extId.trim())) {
+			return null;
+		}
+		Event found = null;
+		List<Event> events = people.events(extId.trim());
+		if (events == null) {
+			return null;
+		}
+		for (Event e : events) {
+			if (type.equals(e.type) && (excludeVisit == null || !excludeVisit.equals(e.visit))) {
+				found = e;
+			}
+		}
+		return found;
+	}
+
+	private static boolean after(String a, String b) {
+		Date da = date(a), db = date(b);
+		return da != null && db != null && da.after(db);
+	}
+
+	/** True when the two dates are at most this many days apart (or either is unknown). */
+	private static boolean within(String a, String b, int days) {
+		Date da = date(a), db = date(b);
+		if (da == null || db == null) {
+			return true;
+		}
+		return Math.abs(da.getTime() - db.getTime()) <= days * 86400000L;
 	}
 
 	private static void ageWarning(List<Problem> out, Date dob, Date at, int min, int max, int msg) {
