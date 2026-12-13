@@ -230,6 +230,7 @@ public class SyncEntitiesTask extends
 			downloadCustomFields();
 			downloadCalendar();
 			downloadTranslations();
+			downloadCheckLimits();
 		} catch (Exception e) {
 			if(e instanceof HttpException && e.getMessage() != null){
 				if(e.getMessage().equalsIgnoreCase(HttpTask.EndResult.NO_CONTENT.name())){
@@ -1217,6 +1218,42 @@ public class SyncEntitiesTask extends
 	 * Languages and translations, Tablet app). Best effort: an older server
 	 * without this keeps the app's own translations.
 	 */
+	/** Age limits for the consistency checks, set on the web app (best effort). */
+	private void downloadCheckLimits() {
+		try {
+			httpGet = new HttpGet(baseurl + API_PATH + "/tablet/checks");
+			InputStream in = getResponse();
+			if (in == null) {
+				return;
+			}
+			java.io.ByteArrayOutputStream buf = new java.io.ByteArrayOutputStream();
+			try {
+				byte[] b = new byte[4096];
+				int n;
+				while ((n = in.read(b)) != -1) {
+					buf.write(b, 0, n);
+				}
+			} finally {
+				in.close();
+			}
+			org.json.JSONObject o = new org.json.JSONObject(buf.toString("UTF-8"));
+			android.content.SharedPreferences.Editor e = android.preference.PreferenceManager
+					.getDefaultSharedPreferences(mContext).edit();
+			String[][] keys = { { "motherMinAge", org.openhds.mobile.utilities.ConsistencyCheck.PREF_MOTHER_MIN },
+					{ "motherMaxAge", org.openhds.mobile.utilities.ConsistencyCheck.PREF_MOTHER_MAX },
+					{ "fatherMinAge", org.openhds.mobile.utilities.ConsistencyCheck.PREF_FATHER_MIN },
+					{ "maxAge", org.openhds.mobile.utilities.ConsistencyCheck.PREF_MAX_AGE } };
+			for (String[] k : keys) {
+				if (o.has(k[0])) {
+					e.putInt(k[1], o.getInt(k[0]));
+				}
+			}
+			e.apply();
+		} catch (Exception e) {
+			Log.w("SyncEntitiesTask", "No consistency-check limits from the server", e);
+		}
+	}
+
 	private void downloadTranslations() {
 		try {
 			httpGet = new HttpGet(baseurl + API_PATH + "/translations/tablet?full=1");

@@ -651,4 +651,22 @@
     <string name="dup_advice">ሓደ ሰብ እንተኾይኑ ተመለሱ፦ ደጊምኩም ካብ ምምዝጋብ ነቲ ዘሎ መለለዪ ተጠቐሙ (ንዝተመልሰ ሰብ ፍልሰት ናይቲ ዝተመዝገበ ሰብ መዝግቡ)።</string>
     <string name="dup_go_back">ተመለስ ኣረጋግጽ</string>
     <string name="dup_different">ካልእ ሰብ፡ ዓቅብ</string>
+    <string name="chk_future">%1$s ናይ መጻኢ ዕለት እዩ።</string>
+    <string name="chk_too_old">እቲ ሰብ %1$d ዓመት ክኸውን እዩ (ካብ %2$d ንላዕሊ)።</string>
+    <string name="chk_before_birth">%1$s ቅድሚ ዕለት ልደት እቲ ሰብ እዩ።</string>
+    <string name="chk_already_dead">%1$s ቅድሚ ሕጂ ከም ዝሞተ ተመዝጊቡ ኣሎ።</string>
+    <string name="chk_death_twice">%1$s ቅድሚ ሕጂ ከም ዝሞተ ተመዝጊቡ ኣሎ። ሞት ክልተ ግዜ ከም ዘይተመዝገበ ኣረጋግጹ።</string>
+    <string name="chk_pregnant_male">ንተባዕታይ ጥንሲ ክምዝገብ ኣይክእልን።</string>
+    <string name="chk_mother_age">እታ ሰበይቲ %1$d ዓመት ክትከውን እያ (ልሙድ %2$d–%3$d)።</string>
+    <string name="chk_mother_male">ኣደ %1$s ከም ተባዕታይ ተመዝጊባ።</string>
+    <string name="chk_father_female">ኣቦ %1$s ከም ኣንስተይቲ ተመዝጊቡ።</string>
+    <string name="chk_parent_younger">ወላዲ %1$s ካብ ቆልዓ ይንእስ።</string>
+    <string name="chk_father_age">ኣቦ %1$d ዓመት ክኸውን እዩ (እንተወሓደ %2$d ይጽበ)።</string>
+    <string name="chk_no_pregnancy">ንኣደ %1$s ክፉት ጥንሲ ኣይተመዝገበን። ምክትታል ጥንሲ መዝግቡ ወይ መለለዪ ኣደ ኣረጋግጹ።</string>
+    <string name="chk_errors_title">በጃኹም ነዞም መልስታት ኣስተኻኽሉ</string>
+    <string name="chk_warnings_title">በጃኹም ነዞም መልስታት ኣረጋግጹ</string>
+    <string name="chk_errors_intro">እዞም መልስታት ዘይከኣሉ እዮም፦</string>
+    <string name="chk_warnings_intro">እዞም መልስታት ዘይልሙዳት እዮም፦</string>
+    <string name="chk_go_back">ተመለስ ኣስተኻኽል</string>
+    <string name="chk_confirm">ከም ዝኣተወ ቅኑዕ እዩ፡ ዓቅብ</string>
 </resources>
