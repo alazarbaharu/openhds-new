@@ -727,4 +727,20 @@
     <string name="mywork_failed">%1$d ቅጾች መላክ አልተሳካም። ግንኙነት ሲኖር እንደገና ይሞክሩ።</string>
     <string name="mywork_send">%1$d የተጠናቀቁ ቅጾችን አሁን ላክ</string>
     <string name="mywork_by_form">በዚህ ሳምንት በቅጽ</string>
+    <string name="bc_title">የክትትል ቁጥጥር ጉብኝቶች</string>
+    <string name="bc_summary">የመረጃ ሰብሳቢዎችን መረጃ ለማረጋገጥ የተመረጡ ቤቶችን እንደገና ይጎብኙ</string>
+    <string name="bc_help">ድር መተግበሪያው በዚህ ዙር ለቁጥጥር የመረጣቸው ቤቶች። ቤተሰቡን ይጠይቁ፤ የመረጃ ሰብሳቢው መልሶች አይታዩም።</string>
+    <string name="bc_get">የቁጥጥር ጉብኝቶችን አምጣ</string>
+    <string name="bc_send">የተጠናቀቁ ቁጥጥሮችን ላክ</string>
+    <string name="bc_none">በዚህ ታብሌት ላይ ቁጥጥር የለም። የቁጥጥር ጉብኝቶችን አምጣ ይጫኑ።</string>
+    <string name="bc_row">%1$s · መረጃ ሰብሳቢ %2$s · እስከ %3$s · %4$s</string>
+    <string name="bc_state_todo">የሚሰራ</string>
+    <string name="bc_state_draft">ተጀምሯል</string>
+    <string name="bc_state_ready">ለመላክ ዝግጁ</string>
+    <string name="bc_state_sent">ተልኳል</string>
+    <string name="bc_form_missing">የቁጥጥር ቅጹ በዚህ ታብሌት ላይ የለም። በቅጾች ስር ያውርዱት።</string>
+    <string name="bc_instance_name">ቁጥጥር %1$s</string>
+    <string name="bc_getting">የቁጥጥር ጉብኝቶች እየመጡ ነው…</string>
+    <string name="bc_failed">የቁጥጥር ጉብኝቶችን ማምጣት አልተቻለም፦ %1$s</string>
+    <string name="bc_got">%1$d የሚሰሩ ቁጥጥሮች።</string>
 </resources>

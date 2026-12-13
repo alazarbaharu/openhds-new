@@ -701,4 +701,20 @@
     <string name="mywork_failed">%1$d ቅጥዕታት ምልኣኽ ኣይተዓወተን። ርክብ ምስ ዝህሉ ደጊምኩም ፈትኑ።</string>
     <string name="mywork_send">%1$d ዝተወድኡ ቅጥዕታት ሕጂ ስደድ</string>
     <string name="mywork_by_form">ኣብዚ ሰሙን ብቕጥዒ</string>
+    <string name="bc_title">ዳግመ-ምርመራ ምብጻሓት</string>
+    <string name="bc_summary">ዳታ ሰራሕተኛታት መስክ ንምርግጋጽ ዝተመርጹ ኣባይቲ ደጊምኩም በጽሑ</string>
+    <string name="bc_help">ብዌብ ኣፕ ኣብዚ ዙር ንዳግመ-ምርመራ ዝተመርጹ ኣባይቲ። ንስድራቤት ሕተቱ፡ መልስታት ሰራሕተኛ መስክ ኣይርኣዩን።</string>
+    <string name="bc_get">ዳግመ-ምርመራታት ኣምጽእ</string>
+    <string name="bc_send">ዝተወድኡ ዳግመ-ምርመራታት ስደድ</string>
+    <string name="bc_none">ኣብዚ ታብሌት ዳግመ-ምርመራ የለን። ዳግመ-ምርመራታት ኣምጽእ ጠውቑ።</string>
+    <string name="bc_row">%1$s · ሰራሕተኛ መስክ %2$s · ክሳብ %3$s · %4$s</string>
+    <string name="bc_state_todo">ዝግበር</string>
+    <string name="bc_state_draft">ተጀሚሩ</string>
+    <string name="bc_state_ready">ንምልኣኽ ድሉው</string>
+    <string name="bc_state_sent">ተላኢኹ</string>
+    <string name="bc_form_missing">ቅጥዒ ዳግመ-ምርመራ ኣብዚ ታብሌት የለን። ኣብ ቅጥዕታት የውርድዎ።</string>
+    <string name="bc_instance_name">ዳግመ-ምርመራ %1$s</string>
+    <string name="bc_getting">ዳግመ-ምርመራታት ይመጹ ኣለዉ…</string>
+    <string name="bc_failed">ዳግመ-ምርመራታት ምምጻእ ኣይተኻእለን፦ %1$s</string>
+    <string name="bc_got">%1$d ዝግበሩ ዳግመ-ምርመራታት።</string>
 </resources>

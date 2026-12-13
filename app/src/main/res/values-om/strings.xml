@@ -701,4 +701,20 @@
     <string name="mywork_failed">Unkaaleen %1$d erguun hin milkoofne. Yeroo walqunnamtiin jiru irra deebi\'aa yaalaa.</string>
     <string name="mywork_send">Unkaalee xumuraman %1$d amma ergi</string>
     <string name="mywork_by_form">Torban kana unkaan</string>
+    <string name="bc_title">Daawwannaa hordoffii deebii</string>
+    <string name="bc_summary">Daataa hojjettoota dirree mirkaneessuuf manneen filataman irra deebi\'aa daawwadhaa</string>
+    <string name="bc_help">Manneen marsaa kana hordoffiif filataman. Maatii gaafadhaa; deebiin hojjetaa dirree hin mul\'atu.</string>
+    <string name="bc_get">Hordoffii fidi</string>
+    <string name="bc_send">Hordoffii xumurame ergi</string>
+    <string name="bc_none">Taabileti kana irra hordoffiin hin jiru. \'Hordoffii fidi\' tuqaa.</string>
+    <string name="bc_row">%1$s · hojjetaa dirree %2$s · hanga %3$s · %4$s</string>
+    <string name="bc_state_todo">kan hojjetamu</string>
+    <string name="bc_state_draft">eegaleera</string>
+    <string name="bc_state_ready">ergamuuf qophaa\'e</string>
+    <string name="bc_state_sent">ergameera</string>
+    <string name="bc_form_missing">Unkaan hordoffii taabileti kana irra hin jiru. Unkaalee jalatti buusaa.</string>
+    <string name="bc_instance_name">Hordoffii %1$s</string>
+    <string name="bc_getting">Hordoffiin dhufaa jira…</string>
+    <string name="bc_failed">Hordoffii fiduun hin danda\'amne: %1$s</string>
+    <string name="bc_got">Hordoffii %1$d hojjetamu.</string>
 </resources>

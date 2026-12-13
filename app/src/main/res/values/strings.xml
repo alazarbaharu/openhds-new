@@ -758,4 +758,20 @@
     <string name="mywork_failed">%1$d form(s) failed to send. Try again when there is a connection.</string>
     <string name="mywork_send">Send %1$d finished form(s) now</string>
     <string name="mywork_by_form">This week by form</string>
+    <string name="bc_title">Back-check visits</string>
+    <string name="bc_summary">Re-visit a sample of houses to check the field workers\' data</string>
+    <string name="bc_help">Houses the web app picked for a back-check this round. Ask the household; the field worker\'s answers are not shown.</string>
+    <string name="bc_get">Get back-checks</string>
+    <string name="bc_send">Send finished back-checks</string>
+    <string name="bc_none">No back-checks on this tablet. Tap Get back-checks.</string>
+    <string name="bc_row">%1$s · field worker %2$s · due %3$s · %4$s</string>
+    <string name="bc_state_todo">to do</string>
+    <string name="bc_state_draft">started</string>
+    <string name="bc_state_ready">ready to send</string>
+    <string name="bc_state_sent">sent</string>
+    <string name="bc_form_missing">The back-check form is not on this tablet. Download it under Forms.</string>
+    <string name="bc_instance_name">Back-check %1$s</string>
+    <string name="bc_getting">Getting back-checks…</string>
+    <string name="bc_failed">Could not get back-checks: %1$s</string>
+    <string name="bc_got">%1$d back-check(s) to do.</string>
 </resources>
