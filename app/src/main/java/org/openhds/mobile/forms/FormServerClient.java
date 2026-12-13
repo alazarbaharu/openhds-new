@@ -128,6 +128,29 @@ public class FormServerClient {
 	 * finished or previously failed one. Drafts are never sent.
 	 */
 	public Result upload(Context context, long[] ids) {
+		return upload(context, ids, 0);
+	}
+
+	/**
+	 * Like {@link #uploadFinished(Context)}, but leaves forms finished less than
+	 * {@code settleMs} ago: the screen that opened a form still reads it as
+	 * "complete" to update the tablet's database just after it is saved.
+	 */
+	public Result uploadFinishedSettled(Context context, long settleMs) {
+		return upload(context, null, settleMs);
+	}
+
+	private Result upload(Context context, long[] ids, long settleMs) {
+		// One send at a time, so automatic sending and a Send button never
+		// send the same form twice.
+		synchronized (UPLOAD_LOCK) {
+			return uploadLocked(context, ids, settleMs);
+		}
+	}
+
+	private static final Object UPLOAD_LOCK = new Object();
+
+	private Result uploadLocked(Context context, long[] ids, long settleMs) {
 		Result result = new Result();
 		ContentResolver resolver = context.getContentResolver();
 		String where;
@@ -135,6 +158,11 @@ public class FormServerClient {
 		if (ids == null) {
 			where = InstanceColumns.STATUS + "=? OR " + InstanceColumns.STATUS + "=?";
 			args = new String[] { InstanceProviderAPI.STATUS_COMPLETE, InstanceProviderAPI.STATUS_SUBMISSION_FAILED };
+			if (settleMs > 0) {
+				where = "(" + where + ") AND (" + InstanceColumns.LAST_STATUS_CHANGE_DATE + " IS NULL OR "
+						+ InstanceColumns.LAST_STATUS_CHANGE_DATE + "<=?)";
+				args = new String[] { args[0], args[1], String.valueOf(System.currentTimeMillis() - settleMs) };
+			}
 		} else {
 			if (ids.length == 0) {
 				return result;

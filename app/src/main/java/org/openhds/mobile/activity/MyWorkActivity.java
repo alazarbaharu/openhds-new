@@ -193,6 +193,7 @@ public class MyWorkActivity extends Activity {
 		text(status, getString(R.string.mywork_last_sent, n.lastSent == 0 ? getString(R.string.mywork_never)
 				: DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT).format(new Date(n.lastSent))), false);
 		text(status, getString(R.string.mywork_sent_week, n.sentWeek), false);
+		autoSendStatus(status, n);
 		if (n.failed > 0) {
 			text(status, getString(R.string.mywork_failed, n.failed), true);
 		}
@@ -228,6 +229,26 @@ public class MyWorkActivity extends Activity {
 			t.setTypeface(Typeface.DEFAULT_BOLD);
 			for (Map.Entry<String, Integer> e : n.weekByForm.entrySet()) {
 				text(byForm, e.getKey() + ": " + e.getValue(), false);
+			}
+		}
+	}
+
+	/** Automatic sending: on/off, and what its last try did. */
+	private void autoSendStatus(LinearLayout card, Numbers n) {
+		if (!org.openhds.mobile.utilities.AutoSend.enabled(this)) {
+			text(card, getString(R.string.mywork_auto_off), false);
+			return;
+		}
+		text(card, getString(org.openhds.mobile.utilities.AutoSend.wifiOnly(this) ? R.string.mywork_auto_on_wifi
+				: R.string.mywork_auto_on), false);
+		org.openhds.mobile.utilities.AutoSend.Status a = org.openhds.mobile.utilities.AutoSend.lastRun(this);
+		if (a.time > 0) {
+			String when = DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT).format(new Date(a.time));
+			if (a.failed > 0) {
+				text(card, getString(R.string.mywork_auto_last_failed, when, a.failed)
+						+ (a.error != null ? "\n" + a.error : ""), true);
+			} else {
+				text(card, getString(R.string.mywork_auto_last, when, a.ok), false);
 			}
 		}
 	}

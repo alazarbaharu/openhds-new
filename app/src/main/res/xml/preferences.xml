@@ -43,6 +43,20 @@
 
     </PreferenceCategory>
 
+    <PreferenceCategory android:title="@string/auto_send_category">
+        <CheckBoxPreference
+            android:key="auto_send"
+            android:defaultValue="true"
+            android:title="@string/auto_send_title"
+            android:summary="@string/auto_send_summary" />
+        <CheckBoxPreference
+            android:key="auto_send_wifi_only"
+            android:dependency="auto_send"
+            android:defaultValue="false"
+            android:title="@string/auto_send_wifi_title"
+            android:summary="@string/auto_send_wifi_summary" />
+    </PreferenceCategory>
+
   	<ListPreference   android:title="@string/display_language_title"
                       android:summary="@string/display_language_summary"
                       android:key="displayLanguage"

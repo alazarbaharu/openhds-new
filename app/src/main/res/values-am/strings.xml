@@ -743,4 +743,14 @@
     <string name="bc_getting">የቁጥጥር ጉብኝቶች እየመጡ ነው…</string>
     <string name="bc_failed">የቁጥጥር ጉብኝቶችን ማምጣት አልተቻለም፦ %1$s</string>
     <string name="bc_got">%1$d የሚሰሩ ቁጥጥሮች።</string>
+    <string name="auto_send_category">ቅጾችን መላክ</string>
+    <string name="auto_send_title">የተጠናቀቁ ቅጾችን በራስ-ሰር ላክ</string>
+    <string name="auto_send_summary">ታብሌቱ ኢንተርኔት ሲኖረው ቅጾችን ከጀርባ ይልካል፤ አስቀምጥና ጨርስ ከተጫነ ከአንድ ደቂቃ በኋላ እና በየ15 ደቂቃው።</string>
+    <string name="auto_send_wifi_title">በWi-Fi ብቻ</string>
+    <string name="auto_send_wifi_summary">የሞባይል ዳታ ከመጠቀም ይልቅ Wi-Fi ይጠብቁ።</string>
+    <string name="mywork_auto_on">በራስ-ሰር መላክ በርቷል፤ ታብሌቱ ኢንተርኔት ሲኖረው ቅጾች ይላካሉ።</string>
+    <string name="mywork_auto_on_wifi">በራስ-ሰር መላክ በርቷል (በWi-Fi ብቻ)።</string>
+    <string name="mywork_auto_off">በራስ-ሰር መላክ ጠፍቷል። ለመላክ ከታች ያለውን ቁልፍ ይጠቀሙ።</string>
+    <string name="mywork_auto_last">የመጨረሻ ራስ-ሰር መላክ፦ %1$s፣ %2$d ተልከዋል።</string>
+    <string name="mywork_auto_last_failed">የመጨረሻ ራስ-ሰር መላክ፦ %1$s፣ %2$d አልተላኩም። እንደገና ይሞክራል።</string>
 </resources>
