@@ -93,6 +93,9 @@ public class FormEntryActivity extends Activity {
 	private String returnedNote;
 	private String returnedFields;
 
+	/** Set once the field worker has seen the possible-duplicates warning (or there were none). */
+	private boolean duplicatesChecked;
+
 	private static final int MENU_SAVE_DRAFT = 1;
 	private static final int MENU_GO_TO = 2;
 	private static final int MENU_LANGUAGE = 3;
@@ -636,12 +639,80 @@ public class FormEntryActivity extends Activity {
 			Toast.makeText(this, R.string.form_fix_errors, Toast.LENGTH_LONG).show();
 			return;
 		}
+		if (!duplicatesChecked && registersPerson()) {
+			new DuplicateTask().execute();
+			return;
+		}
 		session.finalizeInstance();
 		if (save(true)) {
 			Toast.makeText(this, R.string.form_saved_complete, Toast.LENGTH_SHORT).show();
 			setResult(RESULT_OK);
 			finish();
 		}
+	}
+
+	/** True for forms that add a new person: they have first name and sex, and are not corrections. */
+	private boolean registersPerson() {
+		String id = session.getFormId();
+		if (id != null && id.contains("correction")) {
+			return false;
+		}
+		if (session.valueOf("firstName") == null || session.valueOf("gender") == null) {
+			return false;
+		}
+		// An internal in-migration moves a person who is already registered.
+		String type = session.valueOf("migrationType");
+		return type == null || !type.toUpperCase(java.util.Locale.ROOT).startsWith("INTERNAL");
+	}
+
+	private class DuplicateTask extends AsyncTask<Void, Void, java.util.List<org.openhds.mobile.utilities.DuplicateCheck.Match>> {
+		@Override
+		protected java.util.List<org.openhds.mobile.utilities.DuplicateCheck.Match> doInBackground(Void... v) {
+			java.util.Date dob = org.openhds.mobile.database.CorrectionUpdate.parseTabletDate(session.valueOf("dateOfBirth"));
+			String last = session.valueOf("lastName");
+			return org.openhds.mobile.utilities.DuplicateCheck.find(FormEntryActivity.this, session.valueOf("firstName"),
+					last, session.valueOf("gender"), dob, firstNonNull(session.valueOf("individualId"), session.valueOf("childId")));
+		}
+
+		@Override
+		protected void onPostExecute(java.util.List<org.openhds.mobile.utilities.DuplicateCheck.Match> matches) {
+			if (isFinishing()) {
+				return;
+			}
+			if (matches.isEmpty()) {
+				duplicatesChecked = true;
+				finishForm();
+				return;
+			}
+			StringBuilder msg = new StringBuilder(getString(R.string.dup_message, session.valueOf("firstName")
+					+ (session.valueOf("lastName") != null ? " " + session.valueOf("lastName") : "")));
+			for (org.openhds.mobile.utilities.DuplicateCheck.Match m : matches) {
+				msg.append("\n\n• ").append(m.firstName).append(m.lastName != null ? " " + m.lastName : "")
+						.append(" (").append(m.extId).append(")\n   ")
+						.append(getString(R.string.dup_details, "F".equals(m.gender) ? getString(R.string.dup_female)
+								: getString(R.string.dup_male),
+								m.dob == null ? "?" : org.openhds.mobile.utilities.EthiopianCalendar.display(FormEntryActivity.this, m.dob),
+								m.residence == null ? "?" : m.residence));
+				if ("DTH".equals(m.endType)) {
+					msg.append(" · ").append(getString(R.string.dup_dead));
+				} else if ("OMG".equals(m.endType)) {
+					msg.append(" · ").append(getString(R.string.dup_moved_out));
+				}
+			}
+			msg.append("\n\n").append(getString(R.string.dup_advice));
+			new AlertDialog.Builder(FormEntryActivity.this).setTitle(R.string.dup_title).setMessage(msg.toString())
+					.setNegativeButton(R.string.dup_go_back, null)
+					.setPositiveButton(R.string.dup_different, new DialogInterface.OnClickListener() {
+						public void onClick(DialogInterface d, int w) {
+							duplicatesChecked = true;
+							finishForm();
+						}
+					}).show();
+		}
+	}
+
+	private static String firstNonNull(String a, String b) {
+		return a != null ? a : b;
 	}
 
 	private void showReturnedSubtitle() {

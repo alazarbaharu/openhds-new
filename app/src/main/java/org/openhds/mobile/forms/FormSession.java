@@ -77,6 +77,12 @@ public class FormSession {
 		return controller;
 	}
 
+	/** The form's id (the id attribute of the instance root). */
+	public String getFormId() {
+		String id = formDef.getMainInstance().getRoot().getAttributeValue(null, "id");
+		return id != null ? id : formDef.getMainInstance().getRoot().getName();
+	}
+
 	public String getTitle() {
 		return formDef.getTitle();
 	}
@@ -387,6 +393,30 @@ public class FormSession {
 		}
 		dep.setValue(new org.javarosa.core.model.data.StringData(old.trim()));
 		id.setValue(new org.javarosa.core.model.data.StringData("uuid:" + java.util.UUID.randomUUID()));
+	}
+
+	/** The answer stored under the first field with this name (any depth), or null. */
+	public String valueOf(String name) {
+		TreeElement e = find(formDef.getMainInstance().getRoot(), name);
+		if (e == null || e.getValue() == null) {
+			return null;
+		}
+		String v = e.getValue().uncast().getString();
+		return v == null || v.trim().length() == 0 ? null : v.trim();
+	}
+
+	private static TreeElement find(TreeElement parent, String name) {
+		for (int i = 0; i < parent.getNumChildren(); i++) {
+			TreeElement c = parent.getChildAt(i);
+			if (name.equals(c.getName())) {
+				return c;
+			}
+			TreeElement f = find(c, name);
+			if (f != null) {
+				return f;
+			}
+		}
+		return null;
 	}
 
 	/** The label of the question whose field name is this, in the current language, or the name itself. */

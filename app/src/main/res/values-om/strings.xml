@@ -641,4 +641,14 @@
     <string name="returned_send">Unkaalee sirreeffaman ergi</string>
     <string name="returned_sending">Unkaaleen sirreeffaman ergamaa jiru…</string>
     <string name="returned_sent_result">Ergaman: %1$d. Kan hin milkoofne: %2$d.</string>
+    <string name="dup_title">Kan wal fakkaatu ta\'uu danda\'a</string>
+    <string name="dup_message">%1$s duraan galmeeffamee ta\'uu danda\'a:</string>
+    <string name="dup_details">%1$s · kan dhalate %2$s · mana %3$s</string>
+    <string name="dup_female">dhalaa</string>
+    <string name="dup_male">dhiira</string>
+    <string name="dup_dead">du\'e</string>
+    <string name="dup_moved_out">bahe</string>
+    <string name="dup_advice">Nama tokkicha yoo ta\'e deebi\'aa: irra deebi\'anii galmeessuu irra eenyummaa jiru fayyadamaa (nama deebi\'eef godaansa nama galmeeffamee galmeessaa).</string>
+    <string name="dup_go_back">Deebi\'iitii mirkaneessi</string>
+    <string name="dup_different">Nama biraa, olkaa\'i</string>
 </resources>
