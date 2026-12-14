@@ -126,6 +126,12 @@ public abstract class QuestionWidget extends LinearLayout {
 			return new SelectMultiWidget(c, p);
 		case Constants.CONTROL_TRIGGER:
 			return new TriggerWidget(c, p);
+		case Constants.CONTROL_UPLOAD:
+		case Constants.CONTROL_IMAGE_CHOOSE:
+			if (p.getDataType() == Constants.DATATYPE_BINARY) {
+				return new ImageWidget(c, p);
+			}
+			break;
 		default:
 			break;
 		}
@@ -142,6 +148,121 @@ public abstract class QuestionWidget extends LinearLayout {
 	}
 
 	// ---- Widgets ----
+
+	/** Photo or on-screen signature, saved as a file next to the form; the answer is the file name. */
+	public static class ImageWidget extends QuestionWidget {
+		private final boolean signature;
+		private final android.widget.ImageView preview;
+		private String fileName;
+
+		ImageWidget(Context c, FormEntryPrompt p) {
+			super(c, p);
+			String app = p.getAppearanceHint();
+			signature = app != null && app.toLowerCase(java.util.Locale.US).contains("signature");
+			IAnswerData v = p.getAnswerValue();
+			if (v != null && v.getDisplayText() != null && v.getDisplayText().length() > 0) {
+				fileName = v.getDisplayText();
+			}
+			LinearLayout box = new LinearLayout(c);
+			box.setOrientation(VERTICAL);
+			LinearLayout row = new LinearLayout(c);
+			if (signature) {
+				row.addView(button(c, R.string.consent_sign, new OnClickListener() {
+					public void onClick(View view) {
+						activity().startSignature(ImageWidget.this);
+					}
+				}));
+			} else {
+				row.addView(button(c, R.string.form_take_photo, new OnClickListener() {
+					public void onClick(View view) {
+						activity().startPhoto(ImageWidget.this, false);
+					}
+				}));
+				row.addView(button(c, R.string.form_choose_image, new OnClickListener() {
+					public void onClick(View view) {
+						activity().startPhoto(ImageWidget.this, true);
+					}
+				}));
+			}
+			row.addView(button(c, R.string.form_clear, new OnClickListener() {
+				public void onClick(View view) {
+					setFile(null);
+				}
+			}));
+			box.addView(row);
+			preview = new android.widget.ImageView(c);
+			preview.setAdjustViewBounds(true);
+			preview.setMaxHeight(dp(240));
+			preview.setScaleType(android.widget.ImageView.ScaleType.FIT_START);
+			preview.setPadding(0, dp(8), 0, 0);
+			box.addView(preview);
+			addInput(box);
+			refresh();
+		}
+
+		private Button button(Context c, int text, OnClickListener l) {
+			Button b = new Button(c);
+			b.setText(text);
+			b.setOnClickListener(l);
+			LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT);
+			lp.rightMargin = dp(8);
+			b.setLayoutParams(lp);
+			return b;
+		}
+
+		private FormEntryActivity activity() {
+			return (FormEntryActivity) getContext();
+		}
+
+		/** Stable key for this question, to find it again after the camera returns. */
+		public String key() {
+			return prompt.getIndex().getReference().toString();
+		}
+
+		public void setFile(String name) {
+			fileName = name;
+			refresh();
+		}
+
+		private void refresh() {
+			if (fileName == null || !(getContext() instanceof FormEntryActivity)) {
+				preview.setImageDrawable(null);
+				preview.setVisibility(GONE);
+				return;
+			}
+			java.io.File f = activity().mediaFile(fileName);
+			android.graphics.Bitmap b = f == null ? null : decode(f, dp(480));
+			if (b == null) {
+				preview.setImageDrawable(null);
+				preview.setVisibility(GONE);
+				setError(getContext().getString(R.string.form_image_missing, fileName));
+				return;
+			}
+			preview.setImageBitmap(b);
+			preview.setVisibility(VISIBLE);
+		}
+
+		static android.graphics.Bitmap decode(java.io.File f, int maxSide) {
+			android.graphics.BitmapFactory.Options o = new android.graphics.BitmapFactory.Options();
+			o.inJustDecodeBounds = true;
+			android.graphics.BitmapFactory.decodeFile(f.getAbsolutePath(), o);
+			if (o.outWidth <= 0) {
+				return null;
+			}
+			int s = 1;
+			while (Math.max(o.outWidth, o.outHeight) / (s * 2) >= maxSide) {
+				s *= 2;
+			}
+			o = new android.graphics.BitmapFactory.Options();
+			o.inSampleSize = s;
+			return android.graphics.BitmapFactory.decodeFile(f.getAbsolutePath(), o);
+		}
+
+		@Override
+		public IAnswerData getAnswer() {
+			return fileName == null ? null : new StringData(fileName);
+		}
+	}
 
 	static class ReadOnlyWidget extends QuestionWidget {
 		ReadOnlyWidget(Context c, FormEntryPrompt p) {

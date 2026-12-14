@@ -825,4 +825,21 @@
     <string name="vmap_help">የካርታ ፋይሎችን እንዴት ማግኘት ይቻላል</string>
     <string name="vmap_copying">የካርታ ፋይል በመቅዳት ላይ…</string>
     <string name="vmap_bad_file">ይህ የካርታ ፋይል ጥቅም ላይ ሊውል አይችልም፦ %1$s</string>
+    <string name="consent_menu">ስምምነት ይመዝግቡ</string>
+    <string name="consent_pick_person">የማን ስምምነት?</string>
+    <string name="consent_already">ለዚህ ሰው የስምምነት ቅጽ በዚህ ታብሌት ላይ ቀድሞ ተጠናቋል (%1$s)። አዲስ ይመዝግቡ?</string>
+    <string name="consent_new">አዲስ ይመዝግቡ</string>
+    <string name="consent_form_missing">የስምምነት ቅጹ በዚህ ታብሌት ላይ የለም። ከቅጽ ሰርቨሩ ያውርዱት (ባዶ ቅጾች)።</string>
+    <string name="consent_instance_name">ስምምነት፦ %1$s (%2$s)</string>
+    <string name="consent_sign">ይፈርሙ</string>
+    <string name="consent_signature_title">ፊርማ</string>
+    <string name="consent_sign_here">ከመስመሩ በላይ በጣትዎ ይፈርሙ።</string>
+    <string name="consent_sign_done">ጨርሻለሁ</string>
+    <string name="consent_sign_empty">እባክዎ መጀመሪያ ይፈርሙ።</string>
+    <string name="form_take_photo">ፎቶ ያንሱ</string>
+    <string name="form_choose_image">ምስል ይምረጡ</string>
+    <string name="form_image_missing">ምስሉ %1$s የለም። እንደገና ያንሱት።</string>
+    <string name="form_no_camera">ሊጠቀሙበት የሚችሉት የካሜራ መተግበሪያ የለም።</string>
+    <string name="form_no_gallery">ምስል የሚመርጥ መተግበሪያ የለም።</string>
+    <string name="form_photo_failed">ፎቶው ሊቀመጥ አልቻለም። እንደገና ይሞክሩ።</string>
 </resources>

@@ -347,6 +347,7 @@ public class UpdateActivity extends Activity implements ValueFragment.ValueListe
         menu.add(0, MENU_VILLAGE_MAP, 1, R.string.vmap_menu);
         menu.add(0, MENU_RETURNED, 1, R.string.returned_title)
                 .setShowAsAction(MenuItem.SHOW_AS_ACTION_IF_ROOM | MenuItem.SHOW_AS_ACTION_WITH_TEXT);
+        menu.add(0, MENU_CONSENT, 1, R.string.consent_menu);
         menu.add(0, MENU_CORRECT, 1, R.string.correct_menu)
                 .setShowAsAction(MenuItem.SHOW_AS_ACTION_IF_ROOM | MenuItem.SHOW_AS_ACTION_WITH_TEXT);
         super.onCreateOptionsMenu(menu);
@@ -380,6 +381,11 @@ public class UpdateActivity extends Activity implements ValueFragment.ValueListe
             int n = org.openhds.mobile.forms.ReturnedForms.countToCorrect(this);
             returned.setTitle(n > 0 ? getString(R.string.returned_title) + " (" + n + ")"
                     : getString(R.string.returned_title));
+        }
+        MenuItem consent = menu.findItem(MENU_CONSENT);
+        if (consent != null) {
+            consent.setVisible(locationVisit != null && locationVisit.getFieldWorker() != null
+                    && (locationVisit.getLocation() != null || locationVisit.getSelectedIndividual() != null));
         }
         MenuItem correct = menu.findItem(MENU_CORRECT);
         if (correct != null) {
@@ -448,6 +454,10 @@ public class UpdateActivity extends Activity implements ValueFragment.ValueListe
 				dash.putExtra(DashboardActivity.EXTRA_AREA, locationVisit.getLatestLevelExtId());
 			}
 			startActivityForResult(dash, LOCATION_GEOPOINT);
+			return true;
+		}
+		if (itemId == MENU_CONSENT) {
+			chooseConsentPerson();
 			return true;
 		}
 		if (itemId == MENU_CORRECT) {
@@ -1442,6 +1452,7 @@ public class UpdateActivity extends Activity implements ValueFragment.ValueListe
     private static final int MENU_RETURNED = 9121;
     private static final int MENU_WORK_LIST = 9122;
     private static final int MENU_VILLAGE_MAP = 9125;
+    private static final int MENU_CONSENT = 9126;
     private static final int MENU_MY_WORK = 9123;
     private static final int MENU_SCAN_HOUSE = 9124;
     private static final int MENU_CORRECT = 9108;
@@ -1495,6 +1506,37 @@ public class UpdateActivity extends Activity implements ValueFragment.ValueListe
                 .setItems(labels.toArray(new CharSequence[labels.size()]), new DialogInterface.OnClickListener() {
                     public void onClick(DialogInterface dialog, int which) {
                         actions.get(which).run();
+                    }
+                }).setNegativeButton(R.string.cancel_lbl, null).show();
+    }
+
+    /** Consent for the selected person, or for a resident of the selected house. */
+    private void chooseConsentPerson() {
+        final String fw = locationVisit.getFieldWorker().getExtId();
+        Individual selected = locationVisit.getSelectedIndividual();
+        if (selected != null) {
+            Individual f = freshIndividual(selected.getExtId());
+            org.openhds.mobile.utilities.ConsentCapture.open(this, f.getExtId() == null ? selected : f, fw);
+            return;
+        }
+        java.util.LinkedHashMap<String, Individual> unique = new java.util.LinkedHashMap<String, Individual>();
+        for (Individual i : Converter.toIndividualList(
+                Queries.getActiveIndividualsByResidency(getContentResolver(), locationVisit.getLocation().getExtId()))) {
+            unique.put(i.getExtId(), i);
+        }
+        final List<Individual> people = new ArrayList<Individual>(unique.values());
+        if (people.isEmpty()) {
+            Toast.makeText(this, R.string.no_individuals_found, Toast.LENGTH_LONG).show();
+            return;
+        }
+        CharSequence[] names = new CharSequence[people.size()];
+        for (int i = 0; i < names.length; i++) {
+            names[i] = personLabel(people.get(i));
+        }
+        new AlertDialog.Builder(this).setTitle(R.string.consent_pick_person)
+                .setItems(names, new DialogInterface.OnClickListener() {
+                    public void onClick(DialogInterface d, int which) {
+                        org.openhds.mobile.utilities.ConsentCapture.open(UpdateActivity.this, people.get(which), fw);
                     }
                 }).setNegativeButton(R.string.cancel_lbl, null).show();
     }

@@ -799,4 +799,21 @@
     <string name="vmap_help">ፋይላት ካርታ ብኸመይ ይርከቡ</string>
     <string name="vmap_copying">ፋይል ካርታ ይቕዳሕ ኣሎ…</string>
     <string name="vmap_bad_file">እዚ ፋይል ካርታ ክጥቀመሉ ኣይከኣልን፦ %1$s</string>
+    <string name="consent_menu">ፍቓድ መዝግብ</string>
+    <string name="consent_pick_person">ፍቓድ መን?</string>
+    <string name="consent_already">ናይዚ ሰብ ቅጥዒ ፍቓድ ኣቐዲሙ ኣብዚ ታብሌት ተዛዚሙ እዩ (%1$s)። ሓድሽ ክትምዝግብ?</string>
+    <string name="consent_new">ሓድሽ መዝግብ</string>
+    <string name="consent_form_missing">ቅጥዒ ፍቓድ ኣብዚ ታብሌት የለን። ካብ ሰርቨር ቅጥዕታት ኣውርዶ (ባዶ ቅጥዕታት)።</string>
+    <string name="consent_instance_name">ፍቓድ፦ %1$s (%2$s)</string>
+    <string name="consent_sign">ፈርም</string>
+    <string name="consent_signature_title">ፌርማ</string>
+    <string name="consent_sign_here">ልዕሊ እቲ መስመር ብኣጻብዕትኹም ፈርሙ።</string>
+    <string name="consent_sign_done">ወዲአ</string>
+    <string name="consent_sign_empty">በጃኹም ቅድም ፈርሙ።</string>
+    <string name="form_take_photo">ስእሊ ኣልዕል</string>
+    <string name="form_choose_image">ስእሊ ምረጽ</string>
+    <string name="form_image_missing">ስእሊ %1$s የለን። ደጊምኩም ኣልዕሉ።</string>
+    <string name="form_no_camera">ክጥቀሙሉ ዝኽእሉ ናይ ካሜራ ኣፕ የለን።</string>
+    <string name="form_no_gallery">ስእሊ ዝመርጽ ኣፕ የለን።</string>
+    <string name="form_photo_failed">እቲ ስእሊ ክዕቀብ ኣይከኣለን። ደጊምኩም ፈትኑ።</string>
 </resources>
