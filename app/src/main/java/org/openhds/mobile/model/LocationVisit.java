@@ -300,7 +300,8 @@ public class LocationVisit implements Serializable {
         org.openhds.mobile.utilities.IdFormat format = org.openhds.mobile.utilities.IdFormat.get();
         if (format.enabled) {
             // Area ID + the next number after the area's highest location (set on the web app).
-            return format.nextLocation(resolver, getLatestLevelExtId());
+            return format.nextLocation(resolver, getLatestLevelExtId(),
+                    fieldWorker == null ? null : fieldWorker.getExtId());
         }
         Cursor cursor = resolver.query(OpenHDS.Locations.CONTENT_ID_URI_BASE,
                 new String[] { OpenHDS.Locations.COLUMN_LOCATION_EXTID }, OpenHDS.Locations.COLUMN_LOCATION_EXTID

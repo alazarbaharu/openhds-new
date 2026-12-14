@@ -26,4 +26,13 @@ public class IdFormatTest {
 		f.visitDigits = 3;
 		assertEquals("TEB000072003", f.visit("TEB000072", "3"));
 	}
+
+	@Test
+	public void blockStartsAtItsFirstNumberThenCounts() {
+		IdFormat.Block b = new IdFormat.Block();
+		b.from = 500;
+		b.to = 999;
+		org.junit.Assert.assertEquals(500, IdFormat.inBlock(b, 0));
+		org.junit.Assert.assertEquals(501, IdFormat.inBlock(b, 500));
+	}
 }

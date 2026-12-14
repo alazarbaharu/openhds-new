@@ -27,6 +27,16 @@ public class IdFormat {
 	public int socialGroupDigits = 2;
 	public int individualDigits = 3;
 	public int visitDigits = 3;
+	/** Number blocks for villages where more than one field worker creates houses. */
+	public java.util.List<Block> blocks = new java.util.ArrayList<Block>();
+
+	/** Location numbers from..to in one area, kept for one field worker. */
+	public static class Block {
+		public String area;
+		public String fieldWorker;
+		public long from;
+		public long to;
+	}
 
 	private static Context app;
 
@@ -59,6 +69,23 @@ public class IdFormat {
 		f.socialGroupDigits = digits(o, "socialGroup", f.socialGroupDigits);
 		f.individualDigits = digits(o, "individual", f.individualDigits);
 		f.visitDigits = digits(o, "visit", f.visitDigits);
+		org.json.JSONArray a = o.optJSONArray("locationBlocks");
+		if (a != null) {
+			for (int i = 0; i < a.length(); i++) {
+				JSONObject x = a.optJSONObject(i);
+				if (x == null) {
+					continue;
+				}
+				Block b = new Block();
+				b.area = x.optString("area", "");
+				b.fieldWorker = x.optString("fieldWorker", "");
+				b.from = x.optLong("from", 0);
+				b.to = x.optLong("to", 0);
+				if (b.area.length() > 0 && b.fieldWorker.length() > 0 && b.from > 0 && b.to >= b.from) {
+					f.blocks.add(b);
+				}
+			}
+		}
 		return f;
 	}
 
@@ -128,8 +155,53 @@ public class IdFormat {
 	}
 
 	public String nextLocation(ContentResolver r, String area) {
-		return next(r, OpenHDS.Locations.CONTENT_ID_URI_BASE, OpenHDS.Locations.COLUMN_LOCATION_EXTID, area,
-				locationDigits);
+		return nextLocation(r, area, null);
+	}
+
+	/**
+	 * The next location of the area. When the web app gave this field worker a
+	 * number block in the area, the number is taken inside that block.
+	 */
+	public String nextLocation(ContentResolver r, String area, String fieldWorker) {
+		Block b = block(area, fieldWorker);
+		if (b == null) {
+			return next(r, OpenHDS.Locations.CONTENT_ID_URI_BASE, OpenHDS.Locations.COLUMN_LOCATION_EXTID, area,
+					locationDigits);
+		}
+		long max = 0;
+		Cursor c = r.query(OpenHDS.Locations.CONTENT_ID_URI_BASE,
+				new String[] { OpenHDS.Locations.COLUMN_LOCATION_EXTID },
+				OpenHDS.Locations.COLUMN_LOCATION_EXTID + " LIKE ?", new String[] { area + "%" }, null);
+		if (c != null) {
+			try {
+				while (c.moveToNext()) {
+					long n = number(c.getString(0), area, locationDigits);
+					if (n >= b.from && n <= b.to && n > max) {
+						max = n;
+					}
+				}
+			} finally {
+				c.close();
+			}
+		}
+		return area + pad(inBlock(b, max), locationDigits);
+	}
+
+	/** The next number in the block after the highest one used (0 = none used). */
+	public static long inBlock(Block b, long highestUsed) {
+		return highestUsed < b.from ? b.from : highestUsed + 1;
+	}
+
+	public Block block(String area, String fieldWorker) {
+		if (area == null || fieldWorker == null) {
+			return null;
+		}
+		for (Block b : blocks) {
+			if (b.area.equals(area) && b.fieldWorker.equalsIgnoreCase(fieldWorker)) {
+				return b;
+			}
+		}
+		return null;
 	}
 
 	public String nextSocialGroup(ContentResolver r, String location) {
