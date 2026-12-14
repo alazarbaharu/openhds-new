@@ -189,7 +189,7 @@
     <string name="update_unfinish_msg1">Unkaan jalqabame garuu hin olkaa\'amne. Unkaan kun ni haqama. Maal gochuu barbaadda?</string>
     <string name="update_unfinish_pos_button">Unka haqi</string>
     <string name="update_unfinish_neg_button">Unka gulaali</string>
-    <string name="update_xform_not_found_msg">Unkaan kun ammallee meeshaa kana irra hin jiru, buufamuu hin dandeenye. URL sarvarii unkaa Filannoo keessatti fi walqunnamtii mirkaneessi, achiis to\'ataan "Unkaalee sarvarii irraa fidi" akka tuqu gaafadhu.</string>
+    <string name="update_xform_not_found_msg">Unkaan kun ammallee meeshaa kana irra hin jiru. \"Unkaalee duwwaa\" bani, tarree unkaalee sarvarii irraa filadhuutii buusi.</string>
     <string name="visit_lbl">Daawwannaa</string>
     <string name="update_finish_not_all_visited_msg">Namoonni hundi taatee hin qaban. Ammas daawwannaa xumuruu barbaaddaa? Kun namoota bakka kana jiran hunda akka daawwatamanitti mallattoo godha.</string>
     <string name="update_finish_visit_msg">Taateewwan hunda galmeessitee daawwannaa xumuruu barbaaddaa?</string>
@@ -323,7 +323,6 @@
     <string name="form_server_username_title">Maqaa fayyadamaa sarvarii unkaa</string>
     <string name="form_server_username_summary">Seensa to\'ataa fayyadamuuf duwwaa dhiisi</string>
     <string name="form_server_password_title">Jecha icciitii sarvarii unkaa</string>
-    <string name="extra_forms_need_form_server">Tarreen unkaalee dabalataa walsimsiifameera. Unkaalee dabalataa ofii isaanii buusuuf URL sarvarii unkaa Filannoo keessatti kaa\'iitii "Unkaalee sarvarii irraa fidi" tuqi.</string>
     <string name="review_title">Unkaalee walitti qabaman</string>
     <string name="review_all_forms">Unkaalee hunda (%d)</string>
     <string name="review_show_ready">Erguuf qophaa\'e</string>

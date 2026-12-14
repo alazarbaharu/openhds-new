@@ -189,7 +189,7 @@
     <string name="update_unfinish_msg1">ፎርም ተጀሚሩ ግን ኣይተዓቀበን። እዚ ፎርም ክድምሰስ እዩ። እንታይ ክትገብር ትደሊ?</string>
     <string name="update_unfinish_pos_button">ፎርም ደምስስ</string>
     <string name="update_unfinish_neg_button">ፎርም ኣርም</string>
-    <string name="update_xform_not_found_msg">እዚ ፎርም ገና ኣብዚ መሳርሒ የለን፣ ክወርድ ውን ኣይከኣለን። ኣብ ምርጫታት URL ሰርቨር ፎርምን ምትእስሳርን ኣረጋግጽ፣ ድሕሪኡ ተቖጻጻሪ "ፎርማት ካብ ሰርቨር ኣምጽእ" ክጥውቕ ሕተት።</string>
+    <string name="update_xform_not_found_msg">እዚ ፎርም ገና ኣብዚ መሳርሒ የለን። \"ባዶ ፎርማት\" ክፈት፣ ካብ ዝርዝር ፎርማት ሰርቨር ምረጾ እሞ ኣውርዶ።</string>
     <string name="visit_lbl">በጻሕታ</string>
     <string name="update_finish_not_all_visited_msg">ኩሎም ሰባት ፍጻሜ የብሎምን። ገና በጻሕታ ክትዛዝም ትደሊ ዶ? እዚ ንኹሎም ኣብዚ ቦታ ዘለዉ ሰባት ከም ዝተበጽሑ ምልክት ይገብር።</string>
     <string name="update_finish_visit_msg">ኩሎም ፍጻሜታት መዝጊብካ በጻሕታ ክትዛዝም ትደሊ ዶ?</string>
@@ -323,7 +323,6 @@
     <string name="form_server_username_title">ስም ተጠቃሚ ሰርቨር ፎርም</string>
     <string name="form_server_username_summary">መእተዊ ተቖጻጻሪ ንምጥቃም ባዶ ግደፎ</string>
     <string name="form_server_password_title">ቃለ-ምስጢር ሰርቨር ፎርም</string>
-    <string name="extra_forms_need_form_server">ዝርዝር ተወሰኽቲ ፎርማት ተሰናንዩ። ነቶም ፎርማት ባዕሎም ንምውራድ ኣብ ምርጫታት URL ሰርቨር ፎርም ኣቐምጥ፣ ድሕሪኡ "ፎርማት ካብ ሰርቨር ኣምጽእ" ጠውቕ።</string>
     <string name="review_title">ዝተኣከቡ ፎርማት</string>
     <string name="review_all_forms">ኩሎም ፎርማት (%d)</string>
     <string name="review_show_ready">ንምልኣኽ ድሉው</string>
