@@ -822,4 +822,27 @@
     <string name="menu_group_forms">Unkaalee</string>
     <string name="menu_group_houses">Manneen barbaadi</string>
     <string name="menu_group_share">Qooduu fi kuusaa</string>
+    <string name="prob_menu">Rakkoolee daataa</string>
+    <string name="prob_title_area">Rakkoolee daataa · %1$s</string>
+    <string name="prob_intro">Rakkoolee daataa naannoo kanaa taabileeti kana irra jiran. Manneen ykn namoota ilaaluuf garee tuqaa, achiis sirreessuuf tokko tuqaa.</string>
+    <string name="prob_none">Naannoo kana keessatti rakkoon daataa hin argamne.</string>
+    <string name="prob_no_group">Manneen garee hawaasaa hin qabne</string>
+    <string name="prob_no_group_help">Namoonni ni jiraatu, garuu gareen hawaasaa (maatiin) hin galmoofne. Daawwannaa uumaa; qorannoon maatii abbaa warraa filattanii garee akka uumtan isin gaafata.</string>
+    <string name="prob_no_membership">Jiraattota miseensummaa hin qabne</string>
+    <string name="prob_no_membership_help">Namichi mana garee hawaasaa qabu keessa jiraata, garuu miseensa garee kamii miti. Daawwannaa uumaa; qorannoon maatii miseensummaa dabaluu ni dhiyeessa.</string>
+    <string name="prob_head">Gareewwan hawaasaa abbaa warraa sirrii hin qabne</string>
+    <string name="prob_head_help">Abbaan warraa hin jiru, du\'eera ykn bahee jira. Yeroo daawwannaa jijjiirama abbaa warraa galmeessaa.</string>
+    <string name="prob_person_data">Jiraattota saala ykn guyyaa dhalootaa hin qabne</string>
+    <string name="prob_person_data_help">Saala ykn guyyaa dhalootaa dhabame dabaluuf baafata Unkaalee keessaa Daataa sirreessi fayyadamaa.</string>
+    <string name="prob_empty">Manneen namni keessa hin jiraanne</string>
+    <string name="prob_empty_help">Jiraataan ammaa hin galmoofne. Mana sana mirkaneessaa; warra keessa jiraatan galmeessaa ykn sababa duwwaa ta\'eef galmeessaa.</string>
+    <string name="prob_no_gps">Manneen GPS hin qabne</string>
+    <string name="prob_no_gps_help">Manni qabxii GPS hin qabu. Balbala irra dhaabadhaa Daataa sirreessi (bakka) fayyadamuun galmeessaa.</string>
+    <string name="prob_missing_sex">saala hin qabu</string>
+    <string name="prob_missing_dob">guyyaa dhalootaa hin qabu</string>
+    <string name="prob_missing_both">saalaa fi guyyaa dhalootaa hin qabu</string>
+    <string name="prob_head_missing">abbaan warraa %1$s taabileeti kana irra hin jiru</string>
+    <string name="prob_head_dead">abbaan warraa %1$s du\'eera</string>
+    <string name="prob_head_moved">abbaan warraa %1$s bahee jira</string>
+    <string name="prob_selected">%1$s\n%2$s filatameera.\n\n%3$s</string>
 </resources>

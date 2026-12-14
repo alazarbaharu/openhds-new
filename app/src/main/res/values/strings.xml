@@ -887,4 +887,27 @@
     <string name="menu_group_forms">Forms</string>
     <string name="menu_group_houses">Find houses</string>
     <string name="menu_group_share">Share and backup</string>
+    <string name="prob_menu">Data problems</string>
+    <string name="prob_title_area">Data problems · %1$s</string>
+    <string name="prob_intro">Problems in the data on this tablet for this area. Tap a group to see the houses or people, then tap one to open its house and fix it.</string>
+    <string name="prob_none">No data problems found in this area.</string>
+    <string name="prob_no_group">Houses with no social group</string>
+    <string name="prob_no_group_help">People live here, but no social group (household) is recorded. Tap Create Visit; the household check asks you to choose the head and create the social group.</string>
+    <string name="prob_no_membership">Residents with no membership</string>
+    <string name="prob_no_membership_help">The person lives in a house that has a social group but is not a member of any. Tap Create Visit; the household check offers Add membership.</string>
+    <string name="prob_head">Social groups without a valid head</string>
+    <string name="prob_head_help">The head of household is missing, died or moved out. Tap Create Visit, then Change HoH to record the new head.</string>
+    <string name="prob_person_data">Residents missing sex or date of birth</string>
+    <string name="prob_person_data_help">Use Correct data in the Forms menu to add the missing sex or date of birth.</string>
+    <string name="prob_empty">Houses with nobody living there</string>
+    <string name="prob_empty_help">No current resident is recorded. Check the house: register the people who live there, or record why it is empty.</string>
+    <string name="prob_no_gps">Houses with no GPS</string>
+    <string name="prob_no_gps_help">The house has no GPS point. Stand at the door and use Correct data (location) to record it.</string>
+    <string name="prob_missing_sex">no sex</string>
+    <string name="prob_missing_dob">no date of birth</string>
+    <string name="prob_missing_both">no sex or date of birth</string>
+    <string name="prob_head_missing">head %1$s is not on this tablet</string>
+    <string name="prob_head_dead">head %1$s died</string>
+    <string name="prob_head_moved">head %1$s moved out</string>
+    <string name="prob_selected">%1$s\n%2$s is selected.\n\n%3$s</string>
 </resources>

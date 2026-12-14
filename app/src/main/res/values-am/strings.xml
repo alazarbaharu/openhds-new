@@ -848,4 +848,27 @@
     <string name="menu_group_forms">ቅጾች</string>
     <string name="menu_group_houses">ቤቶችን ፈልግ</string>
     <string name="menu_group_share">ማጋራትና ምትኬ</string>
+    <string name="prob_menu">የመረጃ ችግሮች</string>
+    <string name="prob_title_area">የመረጃ ችግሮች · %1$s</string>
+    <string name="prob_intro">በዚህ ታብሌት ላይ ለዚህ አካባቢ ያሉ የመረጃ ችግሮች። ቤቶቹን ወይም ሰዎቹን ለማየት ቡድኑን ይንኩ፤ ከዚያ ለማስተካከል አንዱን ይንኩ።</string>
+    <string name="prob_none">በዚህ አካባቢ የመረጃ ችግር አልተገኘም።</string>
+    <string name="prob_no_group">ማኅበራዊ ቡድን የሌላቸው ቤቶች</string>
+    <string name="prob_no_group_help">ሰዎች ይኖራሉ፣ ግን ማኅበራዊ ቡድን (ቤተሰብ) አልተመዘገበም። ጉብኝት ይፍጠሩ፤ የቤተሰብ ፍተሻው ኃላፊውን መርጠው ቡድኑን እንዲፈጥሩ ይጠይቃል።</string>
+    <string name="prob_no_membership">አባልነት የሌላቸው ነዋሪዎች</string>
+    <string name="prob_no_membership_help">ሰውየው ማኅበራዊ ቡድን ባለው ቤት ይኖራል፣ ግን የየትኛውም ቡድን አባል አይደለም። ጉብኝት ይፍጠሩ፤ የቤተሰብ ፍተሻው አባልነት ማከልን ያቀርባል።</string>
+    <string name="prob_head">ትክክለኛ ኃላፊ የሌላቸው ማኅበራዊ ቡድኖች</string>
+    <string name="prob_head_help">የቤተሰቡ ኃላፊ የለም፣ ሞቷል ወይም ወጥቷል። በጉብኝቱ ወቅት የኃላፊ ለውጥ ይመዝግቡ።</string>
+    <string name="prob_person_data">ጾታ ወይም የልደት ቀን የሌላቸው ነዋሪዎች</string>
+    <string name="prob_person_data_help">የጎደለውን ጾታ ወይም የልደት ቀን ለመጨመር በቅጾች ምናሌ ውስጥ መረጃ አስተካክልን ይጠቀሙ።</string>
+    <string name="prob_empty">ማንም የማይኖርባቸው ቤቶች</string>
+    <string name="prob_empty_help">የአሁን ነዋሪ አልተመዘገበም። ቤቱን ያረጋግጡ፤ የሚኖሩትን ይመዝግቡ ወይም ባዶ የሆነበትን ምክንያት ይመዝግቡ።</string>
+    <string name="prob_no_gps">GPS የሌላቸው ቤቶች</string>
+    <string name="prob_no_gps_help">ቤቱ የGPS ነጥብ የለውም። በበሩ ላይ ቆመው መረጃ አስተካክል (ቦታ) በመጠቀም ይመዝግቡ።</string>
+    <string name="prob_missing_sex">ጾታ የለም</string>
+    <string name="prob_missing_dob">የልደት ቀን የለም</string>
+    <string name="prob_missing_both">ጾታ እና የልደት ቀን የለም</string>
+    <string name="prob_head_missing">ኃላፊ %1$s በዚህ ታብሌት ላይ የለም</string>
+    <string name="prob_head_dead">ኃላፊ %1$s ሞቷል</string>
+    <string name="prob_head_moved">ኃላፊ %1$s ወጥቷል</string>
+    <string name="prob_selected">%1$s\n%2$s ተመርጧል።\n\n%3$s</string>
 </resources>

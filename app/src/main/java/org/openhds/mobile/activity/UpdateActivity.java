@@ -343,6 +343,7 @@ public class UpdateActivity extends Activity implements ValueFragment.ValueListe
 
         android.view.SubMenu houses = menu.addSubMenu(0, MENU_GROUP_HOUSES, 2, R.string.menu_group_houses);
         houses.add(0, MENU_WORK_LIST, 0, R.string.work_menu);
+        houses.add(0, MENU_DATA_PROBLEMS, 0, R.string.prob_menu);
         houses.add(0, MENU_VILLAGE_MAP, 1, R.string.vmap_menu);
         houses.add(0, MENU_NEARBY, 2, R.string.findLocationGeoPointBtn_lbl);
         houses.add(0, MENU_NAVIGATE, 3, R.string.navigate_to_location);
@@ -373,6 +374,10 @@ public class UpdateActivity extends Activity implements ValueFragment.ValueListe
         if (work != null) {
             work.setVisible(locationVisit != null && locationVisit.getRound() != null
                     && locationVisit.getLatestLevelExtId() != null);
+        }
+        MenuItem problems = menu.findItem(MENU_DATA_PROBLEMS);
+        if (problems != null) {
+            problems.setVisible(locationVisit != null && locationVisit.getLatestLevelExtId() != null);
         }
         MenuItem vmap = menu.findItem(MENU_VILLAGE_MAP);
         if (vmap != null) {
@@ -479,6 +484,16 @@ public class UpdateActivity extends Activity implements ValueFragment.ValueListe
 		}
 		if (itemId == MENU_SCAN_HOUSE) {
 			org.openhds.mobile.utilities.HouseQr.scan(this);
+			return true;
+		}
+		if (itemId == MENU_DATA_PROBLEMS) {
+			String area = locationVisit.getLatestLevelExtId();
+			String name = null;
+			Cursor hc = Queries.getHierarchyByExtId(getContentResolver(), area);
+			if (hc != null) {
+				name = Converter.toHierarhcy(hc, true).getName();
+			}
+			startActivityForResult(DataProblemsActivity.intent(this, area, name), LOCATION_GEOPOINT);
 			return true;
 		}
 		if (itemId == MENU_WORK_LIST || itemId == MENU_VILLAGE_MAP) {
@@ -624,6 +639,11 @@ public class UpdateActivity extends Activity implements ValueFragment.ValueListe
         case LOCATION_GEOPOINT:
             if (resultCode == RESULT_OK) {
                 openLocation(data.getExtras().getString("extId"));
+                String hint = data.getStringExtra(DataProblemsActivity.RESULT_HINT);
+                if (hint != null) {
+                    new AlertDialog.Builder(this).setTitle(R.string.prob_menu).setMessage(hint)
+                            .setPositiveButton(android.R.string.ok, null).show();
+                }
             }
         }
     }
@@ -1467,6 +1487,7 @@ public class UpdateActivity extends Activity implements ValueFragment.ValueListe
     private static final int MENU_BACKUP = 9120;
     private static final int MENU_RETURNED = 9121;
     private static final int MENU_WORK_LIST = 9122;
+    private static final int MENU_DATA_PROBLEMS = 9130;
     private static final int MENU_VILLAGE_MAP = 9125;
     private static final int MENU_CONSENT = 9126;
     private static final int MENU_GROUP_FORMS = 9127;
