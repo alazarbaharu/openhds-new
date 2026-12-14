@@ -68,20 +68,7 @@ public class OdkGeneratedFormLoadTask extends AsyncTask<Void, Void, Boolean> {
     protected Boolean doInBackground(Void... params) {
 
         Cursor cursor = getCursorForFormsProvider(filledForm.getFormName());
-        if (!cursor.moveToFirst()) {
-            // Not on the tablet yet (usually an extra form): fetch it from the form server, then look again.
-            cursor.close();
-            org.openhds.mobile.forms.FormServerClient client =
-                    org.openhds.mobile.forms.FormServerClient.fromPreferences(mContext);
-            if (client != null) {
-                try {
-                    client.downloadForms(mContext, filledForm.getFormName());
-                } catch (Exception e) {
-                    android.util.Log.w("OdkGeneratedFormLoadTask", "Could not download " + filledForm.getFormName(), e);
-                }
-            }
-            cursor = getCursorForFormsProvider(filledForm.getFormName());
-        }
+        // ODK forms are only downloaded from Blank forms. A form that is not on the tablet is reported to the user.
         if (cursor.moveToFirst()) {
             String jrFormId = cursor.getString(0);
             String formFilePath = cursor.getString(1);

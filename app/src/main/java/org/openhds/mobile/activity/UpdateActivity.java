@@ -1321,7 +1321,13 @@ public class UpdateActivity extends Activity implements ValueFragment.ValueListe
         AlertDialog.Builder alertDialogBuilder = new AlertDialog.Builder(this);
           alertDialogBuilder.setTitle(getString(R.string.warning_lbl));
           alertDialogBuilder.setMessage(getString(R.string.update_xform_not_found_msg));
-          alertDialogBuilder.setPositiveButton("Ok", new DialogInterface.OnClickListener() {
+          alertDialogBuilder.setPositiveButton(R.string.blank_forms_title, new DialogInterface.OnClickListener() {
+            public void onClick(DialogInterface dialog, int which) {
+                xFormNotFound = false;
+                startActivity(org.openhds.mobile.forms.BlankFormsActivity.intent(UpdateActivity.this, null, null));
+            }
+          });
+          alertDialogBuilder.setNegativeButton(android.R.string.cancel, new DialogInterface.OnClickListener() {
             public void onClick(DialogInterface dialog, int which) {
                 xFormNotFound = false;
             }

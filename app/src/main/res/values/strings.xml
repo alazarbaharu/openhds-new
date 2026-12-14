@@ -212,7 +212,7 @@
     <string name="update_unfinish_msg1">Form started but not saved. This form instance will be deleted. What do you want to do?</string>
     <string name="update_unfinish_pos_button">Delete form</string>
     <string name="update_unfinish_neg_button">Edit form</string>
-    <string name="update_xform_not_found_msg">This form is not on the tablet yet, and it could not be downloaded. Check the form server URL in Preferences and the connection, then ask a supervisor to tap Get forms from server.</string>
+    <string name="update_xform_not_found_msg">This form is not on the tablet yet. Open Blank forms, choose it from the list of forms on the server, and download it.</string>
     <string name="visit_lbl">Visit</string>
     <string name="update_finish_not_all_visited_msg">Not all individuals have an event. Do you still want to finish the visit? This will set the visited flag for all individuals in this location.</string>
     <string name="update_finish_visit_msg">Did you capture all events and want to finish the visit?</string>
@@ -354,7 +354,6 @@
     <string name="form_server_username_title">Form server username</string>
     <string name="form_server_username_summary">Leave empty to use the supervisor login</string>
     <string name="form_server_password_title">Form server password</string>
-    <string name="extra_forms_need_form_server">The list of extra forms is synced. To download the extra forms themselves, set the form server URL in Preferences, then tap Get forms from server.</string>
     <string name="review_title">Collected forms</string>
     <string name="review_all_forms">All forms (%d)</string>
     <string name="review_show_ready">Ready to send</string>

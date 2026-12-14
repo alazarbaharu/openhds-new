@@ -191,7 +191,7 @@
     <string name="update_unfinish_msg1">ቅፁ ተጀምሮ አልተቀመጠም። ይህ ቅፅ ይሰረዛል። ምን ማድረግ ይፈልጋሉ?</string>
     <string name="update_unfinish_pos_button">ቅፁን አጥፋ</string>
     <string name="update_unfinish_neg_button">ቅፁን አርም</string>
-    <string name="update_xform_not_found_msg">ይህ ቅፅ ገና በታብሌቱ ላይ የለም፤ ማውረድም አልተቻለም። በምርጫዎች ውስጥ የቅፅ ሰርቨሩን አድራሻ እና የኔትወርክ ግንኙነቱን ያረጋግጡ።</string>
+    <string name="update_xform_not_found_msg">ይህ ቅፅ ገና በታብሌቱ ላይ የለም። \"ባዶ ቅፆች\" ን ይክፈቱ፣ በሰርቨሩ ላይ ካሉት ቅፆች ዝርዝር ይምረጡትና ያውርዱት።</string>
     <string name="visit_lbl">ጉብኝት</string>
     <string name="update_finish_not_all_visited_msg">ሁሉም ግለሰቦች ክስተት አልተመዘገበላቸውም። ጉብኝቱን አሁንም መጨረስ ይፈልጋሉ? ይህ በዚህ ቤት ያሉ ሁሉንም ግለሰቦች እንደተጎበኙ ይመዘግባል።</string>
     <string name="update_finish_visit_msg">ሁሉንም ክስተቶች መዝግበው ጉብኝቱን መጨረስ ይፈልጋሉ?</string>
@@ -326,7 +326,6 @@
     <string name="form_server_username_title">የቅፅ ሰርቨር የተጠቃሚ ስም</string>
     <string name="form_server_username_summary">ባዶ ከተተወ የተቆጣጣሪው መግቢያ ጥቅም ላይ ይውላል</string>
     <string name="form_server_password_title">የቅፅ ሰርቨር የይለፍ ቃል</string>
-    <string name="extra_forms_need_form_server">የተጨማሪ ቅፆች ዝርዝር ተመሳስሏል። ቅፆቹን ራሳቸውን ለማውረድ በምርጫዎች ውስጥ የቅፅ ሰርቨሩን አድራሻ ያስገቡና \"ባዶ ቅፆች\" ን ይክፈቱ።</string>
     <string name="review_title">የተሰበሰቡ ቅፆች</string>
     <string name="review_all_forms">ሁሉም ቅፆች (%d)</string>
     <string name="review_show_ready">ለመላክ ዝግጁ</string>
