@@ -297,6 +297,11 @@ public class LocationVisit implements Serializable {
    
     
     private String generateLocationId(ContentResolver resolver) {
+        org.openhds.mobile.utilities.IdFormat format = org.openhds.mobile.utilities.IdFormat.get();
+        if (format.enabled) {
+            // Area ID + the next number after the area's highest location (set on the web app).
+            return format.nextLocation(resolver, getLatestLevelExtId());
+        }
         Cursor cursor = resolver.query(OpenHDS.Locations.CONTENT_ID_URI_BASE,
                 new String[] { OpenHDS.Locations.COLUMN_LOCATION_EXTID }, OpenHDS.Locations.COLUMN_LOCATION_EXTID
                         + " LIKE ?", new String[] { getLatestLevelExtId() + "%" }, OpenHDS.Locations.COLUMN_LOCATION_EXTID
@@ -324,7 +329,11 @@ public class LocationVisit implements Serializable {
     }
 
     public void createVisit(ContentResolver resolver) {
+        org.openhds.mobile.utilities.IdFormat format = org.openhds.mobile.utilities.IdFormat.get();
         String suffix= round.getRoundNumber();
+        if (format.enabled) {
+            suffix = org.openhds.mobile.utilities.IdFormat.pad(Long.parseLong("0" + suffix.replaceAll("[^0-9]", "")), format.visitDigits);
+        }
     	while(suffix.length() < 3){
     		suffix="0"+suffix;
     	}
@@ -364,6 +373,16 @@ public class LocationVisit implements Serializable {
 
     private String[] generateIndividualIds(ContentResolver resolver, int liveBirthCount) {
     	
+        org.openhds.mobile.utilities.IdFormat format = org.openhds.mobile.utilities.IdFormat.get();
+        if (format.enabled) {
+            String[] ids = new String[liveBirthCount];
+            String first = format.nextIndividual(resolver, location.getExtId());
+            long n = org.openhds.mobile.utilities.IdFormat.number(first, location.getExtId(), format.individualDigits);
+            for (int i = 0; i < liveBirthCount; i++) {
+                ids[i] = location.getExtId() + org.openhds.mobile.utilities.IdFormat.pad(n + i, format.individualDigits);
+            }
+            return ids;
+        }
         Cursor cursor = getCursor(resolver);
         int lastIndividualCount = 0;
         if (cursor.moveToFirst()) {
@@ -389,6 +408,29 @@ public class LocationVisit implements Serializable {
     // existing one
     public SocialGroup createSocialGroup(ContentResolver resolver) {
         SocialGroup sg = new SocialGroup();
+        org.openhds.mobile.utilities.IdFormat format = org.openhds.mobile.utilities.IdFormat.get();
+        if (format.enabled) {
+            // Location ID + digits: "00…" for the house's own group, else the next number.
+            String prefix = location.getExtId();
+            Cursor existing = resolver.query(OpenHDS.SocialGroups.CONTENT_ID_URI_BASE,
+                    new String[] { OpenHDS.SocialGroups.COLUMN_SOCIALGROUP_EXTID },
+                    OpenHDS.SocialGroups.COLUMN_SOCIALGROUP_EXTID + " LIKE ?", new String[] { prefix + "%" }, null);
+            boolean any = false;
+            if (existing != null) {
+                while (existing.moveToNext()) {
+                    if (org.openhds.mobile.utilities.IdFormat.number(existing.getString(0), prefix, format.socialGroupDigits) >= 0) {
+                        any = true;
+                    }
+                }
+                existing.close();
+            }
+            if (any && visitLevel.equalsIgnoreCase("location")) {
+                return null;
+            }
+            sg.setExtId(any ? format.nextSocialGroup(resolver, prefix)
+                    : prefix + org.openhds.mobile.utilities.IdFormat.pad(visitLevel.equalsIgnoreCase("location") ? 0 : 1, format.socialGroupDigits));
+            return sg;
+        }
 
         String socialGroupPrefix = getLatestLevelExtId() + location.getExtId().substring(3, 9);
 
@@ -493,6 +535,10 @@ public class LocationVisit implements Serializable {
     }
 
     public String generateIndividualId(ContentResolver resolver) {   	
+        org.openhds.mobile.utilities.IdFormat format = org.openhds.mobile.utilities.IdFormat.get();
+        if (format.enabled) {
+            return format.nextIndividual(resolver, location.getExtId());
+        }
     	
     	Cursor cursor=getCursor(resolver);
     	

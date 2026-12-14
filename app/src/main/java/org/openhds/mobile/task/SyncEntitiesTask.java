@@ -231,6 +231,7 @@ public class SyncEntitiesTask extends
 			downloadCalendar();
 			downloadTranslations();
 			downloadCheckLimits();
+			downloadIdFormat();
 			// consent rules of the web app for the villages on this tablet (best effort)
 			org.openhds.mobile.utilities.ConsentRules.download(mContext, baseurl,
 					org.openhds.mobile.utilities.ConsentRules.villagesOnTablet(mContext));
@@ -1263,6 +1264,32 @@ public class SyncEntitiesTask extends
 			e.apply();
 		} catch (Exception e) {
 			Log.w("SyncEntitiesTask", "No consistency-check limits from the server", e);
+		}
+	}
+
+	/** The ID settings of the web app (Configuration › ID settings); none = the old IDs. */
+	private void downloadIdFormat() {
+		try {
+			httpGet = new HttpGet(baseurl + API_PATH + "/tablet/idformat");
+			InputStream in = getResponse();
+			if (in == null) {
+				return;
+			}
+			java.io.ByteArrayOutputStream buf = new java.io.ByteArrayOutputStream();
+			try {
+				byte[] b = new byte[4096];
+				int n;
+				while ((n = in.read(b)) != -1) {
+					buf.write(b, 0, n);
+				}
+			} finally {
+				in.close();
+			}
+			String json = buf.toString("UTF-8");
+			org.openhds.mobile.utilities.IdFormat.parse(json); // check it before keeping it
+			org.openhds.mobile.utilities.IdFormat.save(mContext, json);
+		} catch (Exception e) {
+			Log.w("SyncEntitiesTask", "No ID settings from the server", e);
 		}
 	}
 
