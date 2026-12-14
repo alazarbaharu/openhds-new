@@ -36,19 +36,19 @@ public final class ConsentCapture {
 	private ConsentCapture() {
 	}
 
-	private static String subtext(String extId) {
-		return "consent:" + extId;
+	static String subtext(String extId, String study) {
+		return "consent:" + extId + "|" + study;
 	}
 
 	/** Opens the consent form for this person: a draft if there is one, otherwise a new form. */
-	public static void open(final Activity a, final Individual person, final String fieldWorker) {
+	public static void open(final Activity a, final Individual person, final String fieldWorker, final String study) {
 		if (person == null || person.getExtId() == null) {
 			return;
 		}
 		Cursor c = a.getContentResolver().query(InstanceColumns.CONTENT_URI,
 				new String[] { InstanceColumns._ID, InstanceColumns.STATUS, InstanceColumns.LAST_STATUS_CHANGE_DATE },
 				InstanceColumns.JR_FORM_ID + "=? AND " + InstanceColumns.DISPLAY_SUBTEXT + "=?",
-				new String[] { FORM_ID, subtext(person.getExtId()) }, InstanceColumns._ID + " DESC");
+				new String[] { FORM_ID, subtext(person.getExtId(), study) }, InstanceColumns._ID + " DESC");
 		long draft = -1;
 		long lastDone = 0;
 		if (c != null) {
@@ -76,15 +76,15 @@ public final class ConsentCapture {
 			new AlertDialog.Builder(a).setMessage(a.getString(R.string.consent_already, when))
 					.setPositiveButton(R.string.consent_new, new DialogInterface.OnClickListener() {
 						public void onClick(DialogInterface d, int w) {
-							create(a, person, fieldWorker);
+							create(a, person, fieldWorker, study);
 						}
 					}).setNegativeButton(android.R.string.cancel, null).show();
 			return;
 		}
-		create(a, person, fieldWorker);
+		create(a, person, fieldWorker, study);
 	}
 
-	private static void create(Activity a, Individual person, String fieldWorker) {
+	private static void create(Activity a, Individual person, String fieldWorker, String study) {
 		if (!formInstalled(a)) {
 			new AlertDialog.Builder(a).setMessage(R.string.consent_form_missing)
 					.setPositiveButton(android.R.string.ok, null).show();
@@ -94,7 +94,7 @@ public final class ConsentCapture {
 		String today = new SimpleDateFormat("yyyy-MM-dd", Locale.US).format(new Date());
 		String xml = "<consent id=\"consent\"><start/><end/><deviceid/><individualId>" + esc(person.getExtId())
 				+ "</individualId><individualName>" + esc(name) + "</individualName><fieldWorkerId>"
-				+ esc(fieldWorker == null ? "" : fieldWorker) + "</fieldWorkerId><study>HDSS</study><formVersion/>"
+				+ esc(fieldWorker == null ? "" : fieldWorker) + "</fieldWorkerId><study>" + esc(study) + "</study><formVersion/>"
 				+ "<consentDate>" + today + "</consentDate><status/><givenBy/><giverName/><method/><signature/>"
 				+ "<thumbprint/><witnessName/><note/><processedByMirth/><meta><instanceID/></meta></consent>";
 		try {
@@ -110,8 +110,8 @@ public final class ConsentCapture {
 				out.close();
 			}
 			ContentValues v = new ContentValues();
-			v.put(InstanceColumns.DISPLAY_NAME, a.getString(R.string.consent_instance_name, name, person.getExtId()));
-			v.put(InstanceColumns.DISPLAY_SUBTEXT, subtext(person.getExtId()));
+			v.put(InstanceColumns.DISPLAY_NAME, a.getString(R.string.consent_instance_name, name, person.getExtId()) + " · " + study);
+			v.put(InstanceColumns.DISPLAY_SUBTEXT, subtext(person.getExtId(), study));
 			v.put(InstanceColumns.JR_FORM_ID, FORM_ID);
 			v.put(InstanceColumns.INSTANCE_FILE_PATH, f.getAbsolutePath());
 			v.put(InstanceColumns.STATUS, InstanceProviderAPI.STATUS_INCOMPLETE);

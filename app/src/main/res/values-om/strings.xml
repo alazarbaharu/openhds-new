@@ -816,4 +816,18 @@
     <string name="form_no_camera">Appiin kaameraa itti fayyadamuu dandeessu hin jiru.</string>
     <string name="form_no_gallery">Appiin suuraa filatu hin jiru.</string>
     <string name="form_photo_failed">Suuraan kuufamuu hin dandeenye. Irra deebi\'ii yaali.</string>
+    <string name="consent_study_label">Qorannoo %1$s (%2$s)</string>
+    <string name="consent_hdss_label">Waliigaltee HDSS</string>
+    <string name="consent_state_needed">waliigalteen barbaachisa</string>
+    <string name="consent_state_given">walii gale</string>
+    <string name="consent_state_refused">dide, odeeffannoo qorannoo hin sassaabinaa</string>
+    <string name="consent_state_withdrawn">deebifate, odeeffannoo qorannoo hin sassaabinaa</string>
+    <string name="consent_nobody">Mana kana keessa namni waliigaltee barbaadu hin jiru.</string>
+    <string name="consent_refresh">Sarvarii irraa haaromsi</string>
+    <string name="consent_refreshed">Tarreen waliigaltee sarvarii irraa haaromfameera.</string>
+    <string name="consent_refresh_failed">Sarvarii argachuu hin dandeenye. Tarreen kuufame fayyada.</string>
+    <string name="consent_reminder_title">Waliigaltee</string>
+    <string name="consent_reminder_needed">Odeeffannoo qorannoo sassaabuu dura waliigaltee gaafadhaa:</string>
+    <string name="consent_reminder_refused">Isaan kanaaf odeeffannoo qorannoo hin sassaabinaa:</string>
+    <string name="consent_later">Booda</string>
 </resources>

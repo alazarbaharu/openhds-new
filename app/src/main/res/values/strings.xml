@@ -881,4 +881,18 @@
     <string name="form_no_camera">No camera app can be used.</string>
     <string name="form_no_gallery">No app can pick an image.</string>
     <string name="form_photo_failed">The photo could not be kept. Try again.</string>
+    <string name="consent_study_label">Study %1$s (%2$s)</string>
+    <string name="consent_hdss_label">HDSS consent</string>
+    <string name="consent_state_needed">consent needed</string>
+    <string name="consent_state_given">agreed</string>
+    <string name="consent_state_refused">refused, do not collect study data</string>
+    <string name="consent_state_withdrawn">withdrawn, do not collect study data</string>
+    <string name="consent_nobody">Nobody in this house needs consent.</string>
+    <string name="consent_refresh">Update from server</string>
+    <string name="consent_refreshed">Consent list updated from the server.</string>
+    <string name="consent_refresh_failed">Could not reach the server. The saved consent list is used.</string>
+    <string name="consent_reminder_title">Consent</string>
+    <string name="consent_reminder_needed">Ask for consent before collecting study data:</string>
+    <string name="consent_reminder_refused">Do not collect study data for:</string>
+    <string name="consent_later">Later</string>
 </resources>

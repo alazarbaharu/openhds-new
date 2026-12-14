@@ -816,4 +816,18 @@
     <string name="form_no_camera">ክጥቀሙሉ ዝኽእሉ ናይ ካሜራ ኣፕ የለን።</string>
     <string name="form_no_gallery">ስእሊ ዝመርጽ ኣፕ የለን።</string>
     <string name="form_photo_failed">እቲ ስእሊ ክዕቀብ ኣይከኣለን። ደጊምኩም ፈትኑ።</string>
+    <string name="consent_study_label">መጽናዕቲ %1$s (%2$s)</string>
+    <string name="consent_hdss_label">ፍቓድ HDSS</string>
+    <string name="consent_state_needed">ፍቓድ የድሊ</string>
+    <string name="consent_state_given">ተሰማሚዑ</string>
+    <string name="consent_state_refused">ኣብዩ፡ ሓበሬታ መጽናዕቲ ኣይትእከቡ</string>
+    <string name="consent_state_withdrawn">ፍቓዱ ስሒቡ፡ ሓበሬታ መጽናዕቲ ኣይትእከቡ</string>
+    <string name="consent_nobody">ኣብዚ ገዛ ፍቓድ ዘድልዮ ሰብ የለን።</string>
+    <string name="consent_refresh">ካብ ሰርቨር ኣሐድስ</string>
+    <string name="consent_refreshed">ዝርዝር ፍቓድ ካብ ሰርቨር ተሓዲሱ።</string>
+    <string name="consent_refresh_failed">ሰርቨር ክርከብ ኣይከኣለን። እቲ ዝተዓቀበ ዝርዝር ይጥቀም።</string>
+    <string name="consent_reminder_title">ፍቓድ</string>
+    <string name="consent_reminder_needed">ሓበሬታ መጽናዕቲ ቅድሚ ምእካብኩም ፍቓድ ሕተቱ፦</string>
+    <string name="consent_reminder_refused">ነዞም ዝስዕቡ ሓበሬታ መጽናዕቲ ኣይትእከቡ፦</string>
+    <string name="consent_later">ደሓር</string>
 </resources>

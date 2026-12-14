@@ -231,6 +231,9 @@ public class SyncEntitiesTask extends
 			downloadCalendar();
 			downloadTranslations();
 			downloadCheckLimits();
+			// consent rules of the web app for the villages on this tablet (best effort)
+			org.openhds.mobile.utilities.ConsentRules.download(mContext, baseurl,
+					org.openhds.mobile.utilities.ConsentRules.villagesOnTablet(mContext));
 		} catch (Exception e) {
 			if(e instanceof HttpException && e.getMessage() != null){
 				if(e.getMessage().equalsIgnoreCase(HttpTask.EndResult.NO_CONTENT.name())){

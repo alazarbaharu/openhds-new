@@ -842,4 +842,18 @@
     <string name="form_no_camera">ሊጠቀሙበት የሚችሉት የካሜራ መተግበሪያ የለም።</string>
     <string name="form_no_gallery">ምስል የሚመርጥ መተግበሪያ የለም።</string>
     <string name="form_photo_failed">ፎቶው ሊቀመጥ አልቻለም። እንደገና ይሞክሩ።</string>
+    <string name="consent_study_label">ጥናት %1$s (%2$s)</string>
+    <string name="consent_hdss_label">የHDSS ስምምነት</string>
+    <string name="consent_state_needed">ስምምነት ያስፈልጋል</string>
+    <string name="consent_state_given">ተስማምቷል</string>
+    <string name="consent_state_refused">አልተስማማም፤ የጥናት መረጃ አይሰብስቡ</string>
+    <string name="consent_state_withdrawn">ፈቃዱን አንስቷል፤ የጥናት መረጃ አይሰብስቡ</string>
+    <string name="consent_nobody">በዚህ ቤት ስምምነት የሚያስፈልገው ሰው የለም።</string>
+    <string name="consent_refresh">ከሰርቨሩ ያዘምኑ</string>
+    <string name="consent_refreshed">የስምምነት ዝርዝሩ ከሰርቨሩ ተዘምኗል።</string>
+    <string name="consent_refresh_failed">ሰርቨሩን ማግኘት አልተቻለም። የተቀመጠው የስምምነት ዝርዝር ጥቅም ላይ ይውላል።</string>
+    <string name="consent_reminder_title">ስምምነት</string>
+    <string name="consent_reminder_needed">የጥናት መረጃ ከመሰብሰብዎ በፊት ስምምነት ይጠይቁ፦</string>
+    <string name="consent_reminder_refused">ለሚከተሉት የጥናት መረጃ አይሰብስቡ፦</string>
+    <string name="consent_later">በኋላ</string>
 </resources>
