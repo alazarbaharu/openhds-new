@@ -336,6 +336,7 @@ public class UpdateActivity extends Activity implements ValueFragment.ValueListe
         this.menuItemForm = forms.add(0, R.id.extra_forms, 0, R.string.formmenu_extraforms);
         forms.add(0, MENU_DEATHS, 1, R.string.deaths_menu);
         forms.add(0, MENU_CONSENT, 2, R.string.consent_menu);
+        forms.add(0, MENU_STUDY_FORMS, 2, R.string.studyforms_menu);
         forms.add(0, MENU_CORRECT, 3, R.string.correct_menu);
         forms.add(0, MENU_RETURNED, 4, R.string.returned_title);
         forms.add(0, MENU_COLLECTED_FORMS, 5, R.string.review_title);
@@ -394,6 +395,11 @@ public class UpdateActivity extends Activity implements ValueFragment.ValueListe
                 group.setTitle(n > 0 ? getString(R.string.menu_group_forms) + " (" + n + ")"
                         : getString(R.string.menu_group_forms));
             }
+        }
+        MenuItem studyForms = menu.findItem(MENU_STUDY_FORMS);
+        if (studyForms != null) {
+            studyForms.setVisible(locationVisit != null && locationVisit.getVisit() != null
+                    && locationVisit.getLocation() != null && !studyTasks(false).isEmpty());
         }
         MenuItem consent = menu.findItem(MENU_CONSENT);
         if (consent != null) {
@@ -467,6 +473,10 @@ public class UpdateActivity extends Activity implements ValueFragment.ValueListe
 				dash.putExtra(DashboardActivity.EXTRA_AREA, locationVisit.getLatestLevelExtId());
 			}
 			startActivityForResult(dash, LOCATION_GEOPOINT);
+			return true;
+		}
+		if (itemId == MENU_STUDY_FORMS) {
+			chooseStudyForm();
 			return true;
 		}
 		if (itemId == MENU_CONSENT) {
@@ -730,7 +740,7 @@ public class UpdateActivity extends Activity implements ValueFragment.ValueListe
             	vf.onLoaderReset(null);
                 stateMachine.transitionTo("Create Visit");
                 invalidateOptionsMenu();
-                remindConsentForHouse();
+                remindForHouse();
     }
 
     private void setHierarchyLevel(int level, LocationHierarchy h) {
@@ -1490,6 +1500,7 @@ public class UpdateActivity extends Activity implements ValueFragment.ValueListe
     private static final int MENU_DATA_PROBLEMS = 9130;
     private static final int MENU_VILLAGE_MAP = 9125;
     private static final int MENU_CONSENT = 9126;
+    private static final int MENU_STUDY_FORMS = 9131;
     private static final int MENU_GROUP_FORMS = 9127;
     private static final int MENU_GROUP_HOUSES = 9128;
     private static final int MENU_GROUP_SHARE = 9129;
@@ -1665,13 +1676,13 @@ public class UpdateActivity extends Activity implements ValueFragment.ValueListe
      * data), refusals and withdrawals (no study data), and residents without HDSS consent when the
      * web app requires it.
      */
-    private void remindConsentForHouse() {
+    private AlertDialog remindConsentForHouse() {
         if (locationVisit.getLocation() == null || locationVisit.getFieldWorker() == null) {
-            return;
+            return null;
         }
         String key = locationVisit.getLocation().getExtId();
         if (key.equals(consentPromptedFor)) {
-            return;
+            return null;
         }
         java.util.LinkedHashMap<String, Individual> people = housePeople();
         StringBuilder needed = new StringBuilder();
@@ -1685,7 +1696,7 @@ public class UpdateActivity extends Activity implements ValueFragment.ValueListe
             }
         }
         if (needed.length() == 0 && refused.length() == 0) {
-            return;
+            return null;
         }
         consentPromptedFor = key;
         StringBuilder msg = new StringBuilder();
@@ -1709,7 +1720,154 @@ public class UpdateActivity extends Activity implements ValueFragment.ValueListe
         } else {
             b.setPositiveButton(android.R.string.ok, null);
         }
+        return b.show();
+    }
+
+    /** On opening a house: consent first, then the study forms still to collect. */
+    private void remindForHouse() {
+        AlertDialog consent = remindConsentForHouse();
+        if (consent == null) {
+            remindStudyFormsForHouse();
+        } else {
+            consent.setOnDismissListener(new DialogInterface.OnDismissListener() {
+                public void onDismiss(DialogInterface d) {
+                    remindStudyFormsForHouse();
+                }
+            });
+        }
+    }
+
+    // ---------------- study forms (ODK forms linked to nested studies on the web app) ----------------
+
+    private org.openhds.mobile.utilities.StudyForms studyForms;
+    private String studyFormsVillage;
+    private String studyFormsPromptedFor;
+
+    private org.openhds.mobile.utilities.StudyForms studyForms() {
+        String village = locationVisit == null || locationVisit.getLocation() == null ? null
+                : locationVisit.getLocation().getHierarchy();
+        if (studyForms == null || village == null || !village.equals(studyFormsVillage)) {
+            studyForms = org.openhds.mobile.utilities.StudyForms.forVillage(this, village);
+            studyFormsVillage = village;
+        }
+        return studyForms;
+    }
+
+    /** Study forms of this house's residents; with onlyMissing, those not collected on this tablet either. */
+    private List<org.openhds.mobile.utilities.StudyForms.Task> studyTasks(boolean onlyMissing) {
+        if (locationVisit == null || locationVisit.getLocation() == null) {
+            return new ArrayList<org.openhds.mobile.utilities.StudyForms.Task>();
+        }
+        List<String> ids = new ArrayList<String>(housePeople().keySet());
+        return onlyMissing ? studyForms().missingFor(this, ids) : studyForms().tasksFor(this, ids);
+    }
+
+    private String studyTaskLine(org.openhds.mobile.utilities.StudyForms.Task t, Individual p) {
+        String who = p == null ? t.extId : personLabel(p);
+        return who + " · " + t.form.title + " (" + (t.participantId == null ? t.study : t.participantId) + ")";
+    }
+
+    private void remindStudyFormsForHouse() {
+        if (locationVisit.getLocation() == null || locationVisit.getFieldWorker() == null) {
+            return;
+        }
+        String key = locationVisit.getLocation().getExtId();
+        if (key.equals(studyFormsPromptedFor)) {
+            return;
+        }
+        List<org.openhds.mobile.utilities.StudyForms.Task> missing = studyTasks(true);
+        if (missing.isEmpty()) {
+            return;
+        }
+        studyFormsPromptedFor = key;
+        java.util.LinkedHashMap<String, Individual> people = housePeople();
+        StringBuilder msg = new StringBuilder(getString(R.string.studyforms_reminder));
+        for (org.openhds.mobile.utilities.StudyForms.Task t : missing) {
+            msg.append("\n• ").append(studyTaskLine(t, people.get(t.extId)));
+        }
+        AlertDialog.Builder b = new AlertDialog.Builder(this).setTitle(R.string.studyforms_title);
+        if (locationVisit.getVisit() != null) {
+            b.setMessage(msg.toString()).setPositiveButton(R.string.studyforms_collect, new DialogInterface.OnClickListener() {
+                public void onClick(DialogInterface d, int w) {
+                    chooseStudyForm();
+                }
+            }).setNegativeButton(R.string.consent_later, null);
+        } else {
+            msg.append("\n\n").append(getString(R.string.studyforms_after_visit));
+            b.setMessage(msg.toString()).setPositiveButton(android.R.string.ok, null);
+        }
         b.show();
+    }
+
+    /** Pick a participant's study form and open it, filled with the person's IDs. */
+    private void chooseStudyForm() {
+        final java.util.LinkedHashMap<String, Individual> people = housePeople();
+        final List<org.openhds.mobile.utilities.StudyForms.Task> tasks = studyTasks(false);
+        if (tasks.isEmpty()) {
+            Toast.makeText(this, R.string.studyforms_none, Toast.LENGTH_LONG).show();
+            return;
+        }
+        CharSequence[] names = new CharSequence[tasks.size()];
+        for (int i = 0; i < names.length; i++) {
+            org.openhds.mobile.utilities.StudyForms.Task t = tasks.get(i);
+            names[i] = studyTaskLine(t, people.get(t.extId)) + "\n"
+                    + getString(t.doneOnTablet ? R.string.studyforms_done : R.string.studyforms_to_collect);
+        }
+        new AlertDialog.Builder(this).setTitle(R.string.studyforms_menu)
+                .setItems(names, new DialogInterface.OnClickListener() {
+                    public void onClick(DialogInterface d, int which) {
+                        openStudyForm(tasks.get(which), people.get(tasks.get(which).extId));
+                    }
+                }).setNegativeButton(R.string.cancel_lbl, null).show();
+    }
+
+    private void openStudyForm(org.openhds.mobile.utilities.StudyForms.Task t, Individual listed) {
+        if (locationVisit.getVisit() == null) {
+            Toast.makeText(this, R.string.studyforms_after_visit, Toast.LENGTH_LONG).show();
+            return;
+        }
+        Individual p = freshIndividual(t.extId);
+        if (p.getExtId() == null) {
+            p = listed;
+        }
+        if (p == null) {
+            return;
+        }
+        SocialGroup sg = null;
+        Cursor c = Queries.getSocialGroupsByIndividualExtId(getContentResolver(), p.getExtId());
+        if (c != null) {
+            if (c.moveToFirst()) {
+                sg = Converter.convertToSocialGroup(c);
+            }
+            c.close();
+        }
+        filledForm = formFiller.fillStudyForm(locationVisit, t.form.formId, sg, p, t.form.idField, t.participantId);
+        updatable = new ExtraFormUpdate();
+        loadForm(SELECTED_XFORM);
+    }
+
+    /** At Finish Visit: study forms of this house still not collected. */
+    private void checkStudyForms(final Runnable next) {
+        List<org.openhds.mobile.utilities.StudyForms.Task> missing = studyTasks(true);
+        if (missing.isEmpty()) {
+            next.run();
+            return;
+        }
+        java.util.LinkedHashMap<String, Individual> people = housePeople();
+        StringBuilder msg = new StringBuilder(getString(R.string.studyforms_not_collected));
+        for (org.openhds.mobile.utilities.StudyForms.Task t : missing) {
+            msg.append("\n• ").append(studyTaskLine(t, people.get(t.extId)));
+        }
+        new AlertDialog.Builder(this).setTitle(R.string.studyforms_title).setMessage(msg.toString())
+                .setPositiveButton(R.string.studyforms_collect, new DialogInterface.OnClickListener() {
+                    public void onClick(DialogInterface d, int w) {
+                        chooseStudyForm();
+                    }
+                }).setNegativeButton(R.string.studyforms_finish_anyway, new DialogInterface.OnClickListener() {
+                    public void onClick(DialogInterface d, int w) {
+                        next.run();
+                    }
+                }).show();
     }
 
     private void pickResidentToCorrect(String locationExtId) {
@@ -2150,7 +2308,11 @@ public class UpdateActivity extends Activity implements ValueFragment.ValueListe
                 public void run() {
                     checkHousehold(new Runnable() {
                         public void run() {
-                            finishVisitChecked();
+                            checkStudyForms(new Runnable() {
+                                public void run() {
+                                    finishVisitChecked();
+                                }
+                            });
                         }
                     });
                 }
@@ -3283,7 +3445,7 @@ public class UpdateActivity extends Activity implements ValueFragment.ValueListe
         locationVisit.setLocation(location);
         stateMachine.transitionTo("Create Visit");
         invalidateOptionsMenu();
-        remindConsentForHouse();
+        remindForHouse();
     }
 
     /** True while the app itself picks a person (household check, mother), not the data collector's tap. */

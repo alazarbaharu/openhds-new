@@ -238,6 +238,23 @@ public class FormFiller {
         return form;
     }
     
+    /** A study form for one participant: an extra form with the person's ID in the study's ID field. */
+    public FilledForm fillStudyForm(LocationVisit locationVisit, String formId, SocialGroup sg, Individual person,
+            String idField, String participantId) {
+        FilledForm form = fillExtraForm(locationVisit, formId, sg);
+        addIndividual(person, form);
+        form.setFatherExtId(person.getFather());
+        form.setMotherExtId(person.getMother());
+        if (idField != null && idField.length() > 0) {
+            form.putExtra(idField, person.getExtId());
+        }
+        if (participantId != null) {
+            form.putExtra("participant_id", participantId);
+            form.putExtra("participantId", participantId);
+        }
+        return form;
+    }
+
     public FilledForm fillExtraForm(LocationVisit locationVisit, String formName, SocialGroup sg) {
     	  FilledForm form = new FilledForm(formName);
           

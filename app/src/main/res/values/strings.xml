@@ -910,4 +910,14 @@
     <string name="prob_head_dead">head %1$s died</string>
     <string name="prob_head_moved">head %1$s moved out</string>
     <string name="prob_selected">%1$s\n%2$s is selected.\n\n%3$s</string>
+    <string name="studyforms_menu">Study forms</string>
+    <string name="studyforms_title">Study forms</string>
+    <string name="studyforms_reminder">Study forms to collect in this house:</string>
+    <string name="studyforms_after_visit">Create the visit first. Then open Forms, then Study forms.</string>
+    <string name="studyforms_collect">Collect now</string>
+    <string name="studyforms_none">Nobody in this house has study forms to collect.</string>
+    <string name="studyforms_done">collected on this tablet</string>
+    <string name="studyforms_to_collect">to collect</string>
+    <string name="studyforms_not_collected">These study forms are not collected yet:</string>
+    <string name="studyforms_finish_anyway">Finish anyway</string>
 </resources>

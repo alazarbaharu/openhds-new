@@ -871,4 +871,14 @@
     <string name="prob_head_dead">ኃላፊ %1$s ሞቷል</string>
     <string name="prob_head_moved">ኃላፊ %1$s ወጥቷል</string>
     <string name="prob_selected">%1$s\n%2$s ተመርጧል።\n\n%3$s</string>
+    <string name="studyforms_menu">የጥናት ቅፆች</string>
+    <string name="studyforms_title">የጥናት ቅፆች</string>
+    <string name="studyforms_reminder">በዚህ ቤት የሚሞሉ የጥናት ቅፆች፦</string>
+    <string name="studyforms_after_visit">መጀመሪያ ጉብኝቱን ይፍጠሩ። ከዚያ ቅፆች፣ ቀጥሎ የጥናት ቅፆች ይክፈቱ።</string>
+    <string name="studyforms_collect">አሁን ሙላ</string>
+    <string name="studyforms_none">በዚህ ቤት የሚሞላ የጥናት ቅፅ ያለው ሰው የለም።</string>
+    <string name="studyforms_done">በዚህ ታብሌት ተሞልቷል</string>
+    <string name="studyforms_to_collect">የሚሞላ</string>
+    <string name="studyforms_not_collected">እነዚህ የጥናት ቅፆች ገና አልተሞሉም፦</string>
+    <string name="studyforms_finish_anyway">ቢሆንም ጨርስ</string>
 </resources>
