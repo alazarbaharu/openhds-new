@@ -822,4 +822,27 @@
     <string name="menu_group_forms">ቅጥዕታት</string>
     <string name="menu_group_houses">ገዛውቲ ድለ</string>
     <string name="menu_group_share">ምክፋልን ባክኣፕን</string>
+    <string name="prob_menu">ጸገማት ሓበሬታ</string>
+    <string name="prob_title_area">ጸገማት ሓበሬታ · %1$s</string>
+    <string name="prob_intro">ኣብዚ ታብሌት ንዚ ከባቢ ዘለዉ ጸገማት ሓበሬታ። ገዛውቲ ወይ ሰባት ንምርኣይ ጉጅለ ጠውቑ፡ ድሕሪኡ ንምእራም ሓደ ጠውቑ።</string>
+    <string name="prob_none">ኣብዚ ከባቢ ጸገም ሓበሬታ ኣይተረኽበን።</string>
+    <string name="prob_no_group">ማሕበራዊ ጉጅለ ዘይብሎም ገዛውቲ</string>
+    <string name="prob_no_group_help">ሰባት ይነብሩ፡ ግን ማሕበራዊ ጉጅለ (ስድራቤት) ኣይተመዝገበን። ምብጻሕ ፍጠሩ፡ ምርመራ ስድራቤት ሓላፊ መሪጽኩም ጉጅለ ክትፈጥሩ ይሓተኩም።</string>
+    <string name="prob_no_membership">ኣባልነት ዘይብሎም ነበርቲ</string>
+    <string name="prob_no_membership_help">እቲ ሰብ ማሕበራዊ ጉጅለ ዘለዎ ገዛ ይነብር፡ ግን ኣባል ዝኾነ ጉጅለ ኣይኮነን። ምብጻሕ ፍጠሩ፡ ምርመራ ስድራቤት ኣባልነት ምውሳኽ የቕርብ።</string>
+    <string name="prob_head">ቅኑዕ ሓላፊ ዘይብሎም ማሕበራዊ ጉጅለታት</string>
+    <string name="prob_head_help">ሓላፊ ስድራቤት የለን፡ ሞይቱ ወይ ወጺኡ። ኣብ ምብጻሕ ለውጢ ሓላፊ መዝግቡ።</string>
+    <string name="prob_person_data">ጾታ ወይ ዕለት ልደት ዘይብሎም ነበርቲ</string>
+    <string name="prob_person_data_help">ዝጎደለ ጾታ ወይ ዕለት ልደት ንምውሳኽ ኣብ ዝርዝር ቅጥዕታት ሓበሬታ ኣርም ተጠቐሙ።</string>
+    <string name="prob_empty">ሰብ ዘይነብረሎም ገዛውቲ</string>
+    <string name="prob_empty_help">ናይ ሕጂ ነባሪ ኣይተመዝገበን። ነቲ ገዛ ኣረጋግጹ፡ ዝነብሩ መዝግቡ ወይ ምኽንያት ባዶ ምዃኑ መዝግቡ።</string>
+    <string name="prob_no_gps">GPS ዘይብሎም ገዛውቲ</string>
+    <string name="prob_no_gps_help">እቲ ገዛ ነጥቢ GPS የብሉን። ኣብ ማዕጾ ደው ኢልኩም ሓበሬታ ኣርም (ቦታ) ተጠቒምኩም መዝግቡ።</string>
+    <string name="prob_missing_sex">ጾታ የለን</string>
+    <string name="prob_missing_dob">ዕለት ልደት የለን</string>
+    <string name="prob_missing_both">ጾታን ዕለት ልደትን የለን</string>
+    <string name="prob_head_missing">ሓላፊ %1$s ኣብዚ ታብሌት የለን</string>
+    <string name="prob_head_dead">ሓላፊ %1$s ሞይቱ</string>
+    <string name="prob_head_moved">ሓላፊ %1$s ወጺኡ</string>
+    <string name="prob_selected">%1$s\n%2$s ተመሪጹ።\n\n%3$s</string>
 </resources>
