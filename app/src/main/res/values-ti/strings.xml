@@ -845,4 +845,14 @@
     <string name="prob_head_dead">ሓላፊ %1$s ሞይቱ</string>
     <string name="prob_head_moved">ሓላፊ %1$s ወጺኡ</string>
     <string name="prob_selected">%1$s\n%2$s ተመሪጹ።\n\n%3$s</string>
+    <string name="studyforms_menu">ፎርማት መጽናዕቲ</string>
+    <string name="studyforms_title">ፎርማት መጽናዕቲ</string>
+    <string name="studyforms_reminder">ኣብዚ ገዛ ዝመልኡ ፎርማት መጽናዕቲ፦</string>
+    <string name="studyforms_after_visit">መጀመርታ በጽሖ ፍጠር። ድሕሪኡ ፎርማት፣ ቀጺሉ ፎርማት መጽናዕቲ ክፈት።</string>
+    <string name="studyforms_collect">ሕጂ ምላእ</string>
+    <string name="studyforms_none">ኣብዚ ገዛ ፎርም መጽናዕቲ ዝመልኦ ሰብ የለን።</string>
+    <string name="studyforms_done">ኣብዚ መሳርሒ ተመሊኡ</string>
+    <string name="studyforms_to_collect">ዝመልእ</string>
+    <string name="studyforms_not_collected">እዞም ፎርማት መጽናዕቲ ገና ኣይተመልኡን፦</string>
+    <string name="studyforms_finish_anyway">ብዘየገድስ ዛዝም</string>
 </resources>

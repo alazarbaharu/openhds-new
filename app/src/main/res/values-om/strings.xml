@@ -845,4 +845,14 @@
     <string name="prob_head_dead">abbaan warraa %1$s du\'eera</string>
     <string name="prob_head_moved">abbaan warraa %1$s bahee jira</string>
     <string name="prob_selected">%1$s\n%2$s filatameera.\n\n%3$s</string>
+    <string name="studyforms_menu">Unkaalee qorannoo</string>
+    <string name="studyforms_title">Unkaalee qorannoo</string>
+    <string name="studyforms_reminder">Unkaalee qorannoo mana kana keessatti guutaman:</string>
+    <string name="studyforms_after_visit">Duraan daawwannaa uumi. Achiis Unkaalee, itti aansee Unkaalee qorannoo bani.</string>
+    <string name="studyforms_collect">Amma guuti</string>
+    <string name="studyforms_none">Mana kana keessa namni unkaa qorannoo guutamuu qabu hin jiru.</string>
+    <string name="studyforms_done">meeshaa kana irratti guutameera</string>
+    <string name="studyforms_to_collect">kan guutamu</string>
+    <string name="studyforms_not_collected">Unkaaleen qorannoo kunneen ammallee hin guutamne:</string>
+    <string name="studyforms_finish_anyway">Haa ta\'u malee xumuri</string>
 </resources>
