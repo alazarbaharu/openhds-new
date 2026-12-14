@@ -190,7 +190,7 @@ public class FormServerClient {
 				ContentValues v = new ContentValues();
 				try {
 					byte[] body = xml != null ? xml.getBytes("UTF-8") : readFile(new File(path));
-					submit(new File(path).getName(), body);
+					submit(new File(path).getName(), body, attachments(path, body));
 					v.put(InstanceColumns.STATUS, InstanceProviderAPI.STATUS_SUBMITTED);
 					v.put(FormsDatabaseHelper.SUBMITTED_DATE, System.currentTimeMillis());
 					v.putNull(FormsDatabaseHelper.LAST_ERROR);
@@ -213,7 +213,38 @@ public class FormServerClient {
 		return result;
 	}
 
-	private void submit(String fileName, byte[] xml) throws IOException {
+	/** Photos and signatures saved next to the form that its answers name (ODK sends them with the XML). */
+	static java.util.List<File> attachments(String instancePath, byte[] xml) throws IOException {
+		java.util.List<File> out = new java.util.ArrayList<File>();
+		if (instancePath == null) {
+			return out;
+		}
+		File inst = new File(instancePath);
+		File[] files = inst.getParentFile() == null ? null : inst.getParentFile().listFiles();
+		if (files == null) {
+			return out;
+		}
+		String text = new String(xml, "UTF-8");
+		for (File f : files) {
+			if (f.isFile() && !f.getName().endsWith(".xml") && text.contains(">" + f.getName() + "<")) {
+				out.add(f);
+			}
+		}
+		return out;
+	}
+
+	static String mediaType(String name) {
+		String n = name.toLowerCase(java.util.Locale.US);
+		if (n.endsWith(".png")) {
+			return "image/png";
+		}
+		if (n.endsWith(".jpg") || n.endsWith(".jpeg")) {
+			return "image/jpeg";
+		}
+		return "application/octet-stream";
+	}
+
+	private void submit(String fileName, byte[] xml, java.util.List<File> attachments) throws IOException {
 		String url = baseUrl + "/submission";
 		// A HEAD first lets the server issue its auth challenge, as ODK Collect does.
 		HttpHead head = new HttpHead(url);
@@ -232,6 +263,12 @@ public class FormServerClient {
 				+ "Content-Type: text/xml; charset=utf-8\r\n\r\n";
 		body.write(head1.getBytes("UTF-8"));
 		body.write(xml);
+		for (File f : attachments) {
+			String type = mediaType(f.getName());
+			body.write(("\r\n--" + boundary + "\r\nContent-Disposition: form-data; name=\"" + f.getName()
+					+ "\"; filename=\"" + f.getName() + "\"\r\nContent-Type: " + type + "\r\n\r\n").getBytes("UTF-8"));
+			body.write(readFile(f));
+		}
 		body.write(("\r\n--" + boundary + "--\r\n").getBytes("UTF-8"));
 
 		HttpPost post = new HttpPost(url);

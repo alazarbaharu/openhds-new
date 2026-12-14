@@ -2,6 +2,7 @@
 <paths>
     <cache-path name="exports" path="exports/" />
     <cache-path name="updates" path="updates/" />
+    <cache-path name="camera" path="camera/" />
     <!-- Backups (Android 9 and older; newer versions share them through MediaStore) -->
     <external-path name="backups" path="Documents/OpenHDS Backups/" />
     <external-files-path name="app_backups" path="backups/" />

@@ -347,6 +347,7 @@ public class UpdateActivity extends Activity implements ValueFragment.ValueListe
         menu.add(0, MENU_VILLAGE_MAP, 1, R.string.vmap_menu);
         menu.add(0, MENU_RETURNED, 1, R.string.returned_title)
                 .setShowAsAction(MenuItem.SHOW_AS_ACTION_IF_ROOM | MenuItem.SHOW_AS_ACTION_WITH_TEXT);
+        menu.add(0, MENU_CONSENT, 1, R.string.consent_menu);
         menu.add(0, MENU_CORRECT, 1, R.string.correct_menu)
                 .setShowAsAction(MenuItem.SHOW_AS_ACTION_IF_ROOM | MenuItem.SHOW_AS_ACTION_WITH_TEXT);
         super.onCreateOptionsMenu(menu);
@@ -380,6 +381,11 @@ public class UpdateActivity extends Activity implements ValueFragment.ValueListe
             int n = org.openhds.mobile.forms.ReturnedForms.countToCorrect(this);
             returned.setTitle(n > 0 ? getString(R.string.returned_title) + " (" + n + ")"
                     : getString(R.string.returned_title));
+        }
+        MenuItem consent = menu.findItem(MENU_CONSENT);
+        if (consent != null) {
+            consent.setVisible(locationVisit != null && locationVisit.getFieldWorker() != null
+                    && locationVisit.getLocation() != null && !consentEntries().isEmpty());
         }
         MenuItem correct = menu.findItem(MENU_CORRECT);
         if (correct != null) {
@@ -448,6 +454,10 @@ public class UpdateActivity extends Activity implements ValueFragment.ValueListe
 				dash.putExtra(DashboardActivity.EXTRA_AREA, locationVisit.getLatestLevelExtId());
 			}
 			startActivityForResult(dash, LOCATION_GEOPOINT);
+			return true;
+		}
+		if (itemId == MENU_CONSENT) {
+			chooseConsentPerson();
 			return true;
 		}
 		if (itemId == MENU_CORRECT) {
@@ -691,6 +701,8 @@ public class UpdateActivity extends Activity implements ValueFragment.ValueListe
                 sf.setAll();
             	vf.onLoaderReset(null);
                 stateMachine.transitionTo("Create Visit");
+                invalidateOptionsMenu();
+                remindConsentForHouse();
     }
 
     private void setHierarchyLevel(int level, LocationHierarchy h) {
@@ -1442,6 +1454,7 @@ public class UpdateActivity extends Activity implements ValueFragment.ValueListe
     private static final int MENU_RETURNED = 9121;
     private static final int MENU_WORK_LIST = 9122;
     private static final int MENU_VILLAGE_MAP = 9125;
+    private static final int MENU_CONSENT = 9126;
     private static final int MENU_MY_WORK = 9123;
     private static final int MENU_SCAN_HOUSE = 9124;
     private static final int MENU_CORRECT = 9108;
@@ -1497,6 +1510,168 @@ public class UpdateActivity extends Activity implements ValueFragment.ValueListe
                         actions.get(which).run();
                     }
                 }).setNegativeButton(R.string.cancel_lbl, null).show();
+    }
+
+    // ---------------- consent (rules from the web app, per village) ----------------
+
+    private org.openhds.mobile.utilities.ConsentRules consentRules;
+    private String consentRulesVillage;
+    private String consentPromptedFor;
+
+    private org.openhds.mobile.utilities.ConsentRules consentRules() {
+        String village = locationVisit == null || locationVisit.getLocation() == null ? null
+                : locationVisit.getLocation().getHierarchy();
+        if (consentRules == null || village == null || !village.equals(consentRulesVillage)) {
+            consentRules = org.openhds.mobile.utilities.ConsentRules.forVillage(this, village);
+            consentRulesVillage = village;
+        }
+        return consentRules;
+    }
+
+    private java.util.LinkedHashMap<String, Individual> housePeople() {
+        java.util.LinkedHashMap<String, Individual> unique = new java.util.LinkedHashMap<String, Individual>();
+        if (locationVisit.getLocation() == null) {
+            return unique;
+        }
+        for (Individual i : Converter.toIndividualList(
+                Queries.getActiveIndividualsByResidency(getContentResolver(), locationVisit.getLocation().getExtId()))) {
+            unique.put(i.getExtId(), i);
+        }
+        return unique;
+    }
+
+    /** People of this house that consent can be recorded for: study members, plus everyone when HDSS consent is on. */
+    private List<org.openhds.mobile.utilities.ConsentRules.Entry> consentEntries() {
+        if (locationVisit == null || locationVisit.getLocation() == null) {
+            return new ArrayList<org.openhds.mobile.utilities.ConsentRules.Entry>();
+        }
+        return consentRules().entriesFor(this, new ArrayList<String>(housePeople().keySet()));
+    }
+
+    private String consentLine(org.openhds.mobile.utilities.ConsentRules.Entry e, Individual p) {
+        String who = p == null ? e.extId : personLabel(p);
+        String study = e.isStudy ? getString(R.string.consent_study_label, e.studyName,
+                e.participantId == null ? e.study : e.participantId) : getString(R.string.consent_hdss_label);
+        String state;
+        if (e.consent == null) {
+            state = getString(R.string.consent_state_needed);
+        } else if ("GIVEN".equals(e.consent)) {
+            state = getString(R.string.consent_state_given);
+        } else if ("REFUSED".equals(e.consent)) {
+            state = getString(R.string.consent_state_refused);
+        } else {
+            state = getString(R.string.consent_state_withdrawn);
+        }
+        return who + "\n" + study + ": " + state;
+    }
+
+    /** Record consent: pick a study member (or, with HDSS consent on, any resident). */
+    private void chooseConsentPerson() {
+        final String fw = locationVisit.getFieldWorker().getExtId();
+        final java.util.LinkedHashMap<String, Individual> people = housePeople();
+        final List<org.openhds.mobile.utilities.ConsentRules.Entry> entries = consentEntries();
+        if (entries.isEmpty()) {
+            Toast.makeText(this, R.string.consent_nobody, Toast.LENGTH_LONG).show();
+            return;
+        }
+        CharSequence[] names = new CharSequence[entries.size()];
+        for (int i = 0; i < names.length; i++) {
+            names[i] = consentLine(entries.get(i), people.get(entries.get(i).extId));
+        }
+        new AlertDialog.Builder(this).setTitle(R.string.consent_pick_person)
+                .setItems(names, new DialogInterface.OnClickListener() {
+                    public void onClick(DialogInterface d, int which) {
+                        org.openhds.mobile.utilities.ConsentRules.Entry e = entries.get(which);
+                        Individual p = freshIndividual(e.extId);
+                        if (p.getExtId() == null) {
+                            p = people.get(e.extId);
+                        }
+                        org.openhds.mobile.utilities.ConsentCapture.open(UpdateActivity.this, p, fw, e.study);
+                    }
+                }).setNeutralButton(R.string.consent_refresh, new DialogInterface.OnClickListener() {
+                    public void onClick(DialogInterface d, int w) {
+                        refreshConsentRules(true);
+                    }
+                }).setNegativeButton(R.string.cancel_lbl, null).show();
+    }
+
+    /** Downloads this village's consent rules again (needs the server). */
+    private void refreshConsentRules(final boolean reopen) {
+        final String village = locationVisit.getLocation() == null ? null : locationVisit.getLocation().getHierarchy();
+        if (village == null) {
+            return;
+        }
+        new android.os.AsyncTask<Void, Void, Boolean>() {
+            @Override
+            protected Boolean doInBackground(Void... v) {
+                return org.openhds.mobile.utilities.ConsentRules.download(UpdateActivity.this,
+                        org.openhds.mobile.utilities.ConsentRules.serverUrl(UpdateActivity.this),
+                        java.util.Collections.singletonList(village));
+            }
+
+            @Override
+            protected void onPostExecute(Boolean ok) {
+                consentRules = null;
+                Toast.makeText(UpdateActivity.this, ok ? R.string.consent_refreshed : R.string.consent_refresh_failed,
+                        Toast.LENGTH_LONG).show();
+                invalidateOptionsMenu();
+                if (reopen && locationVisit.getLocation() != null) {
+                    chooseConsentPerson();
+                }
+            }
+        }.execute();
+    }
+
+    /**
+     * On opening a house: study members whose consent is missing (consent comes before any study
+     * data), refusals and withdrawals (no study data), and residents without HDSS consent when the
+     * web app requires it.
+     */
+    private void remindConsentForHouse() {
+        if (locationVisit.getLocation() == null || locationVisit.getFieldWorker() == null) {
+            return;
+        }
+        String key = locationVisit.getLocation().getExtId();
+        if (key.equals(consentPromptedFor)) {
+            return;
+        }
+        java.util.LinkedHashMap<String, Individual> people = housePeople();
+        StringBuilder needed = new StringBuilder();
+        StringBuilder refused = new StringBuilder();
+        for (org.openhds.mobile.utilities.ConsentRules.Entry e : consentEntries()) {
+            if (e.consent == null && (e.isStudy
+                    || org.openhds.mobile.utilities.ConsentRules.REQUIRED.equals(consentRules().hdssMode))) {
+                needed.append("\n• ").append(consentLine(e, people.get(e.extId)).replace("\n", " · "));
+            } else if (e.isStudy && ("REFUSED".equals(e.consent) || "WITHDRAWN".equals(e.consent))) {
+                refused.append("\n• ").append(consentLine(e, people.get(e.extId)).replace("\n", " · "));
+            }
+        }
+        if (needed.length() == 0 && refused.length() == 0) {
+            return;
+        }
+        consentPromptedFor = key;
+        StringBuilder msg = new StringBuilder();
+        if (needed.length() > 0) {
+            msg.append(getString(R.string.consent_reminder_needed)).append(needed);
+        }
+        if (refused.length() > 0) {
+            if (msg.length() > 0) {
+                msg.append("\n\n");
+            }
+            msg.append(getString(R.string.consent_reminder_refused)).append(refused);
+        }
+        AlertDialog.Builder b = new AlertDialog.Builder(this).setTitle(R.string.consent_reminder_title)
+                .setMessage(msg.toString());
+        if (needed.length() > 0) {
+            b.setPositiveButton(R.string.consent_menu, new DialogInterface.OnClickListener() {
+                public void onClick(DialogInterface d, int w) {
+                    chooseConsentPerson();
+                }
+            }).setNegativeButton(R.string.consent_later, null);
+        } else {
+            b.setPositiveButton(android.R.string.ok, null);
+        }
+        b.show();
     }
 
     private void pickResidentToCorrect(String locationExtId) {
@@ -3070,6 +3245,7 @@ public class UpdateActivity extends Activity implements ValueFragment.ValueListe
         locationVisit.setLocation(location);
         stateMachine.transitionTo("Create Visit");
         invalidateOptionsMenu();
+        remindConsentForHouse();
     }
 
     /** True while the app itself picks a person (household check, mother), not the data collector's tap. */

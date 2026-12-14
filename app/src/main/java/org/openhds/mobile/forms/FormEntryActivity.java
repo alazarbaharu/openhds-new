@@ -3,6 +3,8 @@ package org.openhds.mobile.forms;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
+import java.io.IOException;
+import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -87,6 +89,10 @@ public class FormEntryActivity extends Activity {
 	private Button nextButton;
 	private final List<QuestionWidget> widgets = new ArrayList<QuestionWidget>();
 	private QuestionWidget.TextWidget pendingScan;
+	/** The image question waiting for the camera or gallery (its key), kept across activity restarts. */
+	private String pendingImageKey;
+	private static final int REQUEST_PHOTO = 0x5101;
+	private static final int REQUEST_PICK_IMAGE = 0x5102;
 	private GestureDetector swipeDetector;
 
 	/** Note from the data manager when this form was returned to the field, else null. */
@@ -107,6 +113,9 @@ public class FormEntryActivity extends Activity {
 	@Override
 	protected void onCreate(Bundle savedInstanceState) {
 		super.onCreate(savedInstanceState);
+		if (savedInstanceState != null) {
+			pendingImageKey = savedInstanceState.getString("pendingImageKey");
+		}
 		getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
 		buildLayout();
 		swipeDetector = new GestureDetector(this, new SwipeListener());
@@ -387,8 +396,211 @@ public class FormEntryActivity extends Activity {
 		integrator.initiateScan();
 	}
 
+	// ---------------- photos and signatures ----------------
+
+	@Override
+	protected void onSaveInstanceState(Bundle out) {
+		super.onSaveInstanceState(out);
+		out.putString("pendingImageKey", pendingImageKey);
+	}
+
+	/** A file saved next to this form (photo or signature), or null before the form is loaded. */
+	File mediaFile(String name) {
+		return instanceFile == null ? null : new File(instanceFile.getParentFile(), new File(name).getName());
+	}
+
+	void startSignature(final QuestionWidget.ImageWidget widget) {
+		SignaturePad.show(this, new SignaturePad.Listener() {
+			public void onSigned(android.graphics.Bitmap b) {
+				String name = "signature_" + System.currentTimeMillis() + ".png";
+				try {
+					File f = mediaFile(name);
+					f.getParentFile().mkdirs();
+					FileOutputStream out = new FileOutputStream(f);
+					try {
+						b.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, out);
+					} finally {
+						out.close();
+					}
+					widget.setFile(name);
+					widget.setError(null);
+				} catch (IOException e) {
+					Log.e(TAG, "Could not save the signature", e);
+					Toast.makeText(FormEntryActivity.this, getString(R.string.form_save_failed) + " " + e.getMessage(),
+							Toast.LENGTH_LONG).show();
+				}
+			}
+		});
+	}
+
+	private File cameraFile() {
+		File dir = new File(getCacheDir(), "camera");
+		dir.mkdirs();
+		return new File(dir, "photo.jpg");
+	}
+
+	private QuestionWidget.ImageWidget waitingForCamera;
+
+	@Override
+	public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] results) {
+		super.onRequestPermissionsResult(requestCode, permissions, results);
+		if (requestCode == REQUEST_PHOTO && waitingForCamera != null) {
+			QuestionWidget.ImageWidget w = waitingForCamera;
+			waitingForCamera = null;
+			if (results.length > 0 && results[0] == android.content.pm.PackageManager.PERMISSION_GRANTED) {
+				startPhoto(w, false);
+			} else {
+				Toast.makeText(this, R.string.form_no_camera, Toast.LENGTH_LONG).show();
+			}
+		}
+	}
+
+	void startPhoto(QuestionWidget.ImageWidget widget, boolean fromGallery) {
+		// The app lists the camera permission (QR scanning), so the camera app needs it granted first.
+		if (!fromGallery && android.os.Build.VERSION.SDK_INT >= 23
+				&& checkSelfPermission(android.Manifest.permission.CAMERA) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+			waitingForCamera = widget;
+			requestPermissions(new String[] { android.Manifest.permission.CAMERA }, REQUEST_PHOTO);
+			return;
+		}
+		pendingImageKey = widget.key();
+		// The camera app can push this screen out of memory: keep the answers so far.
+		saveCurrentAnswers(false);
+		save(false);
+		Intent i;
+		if (fromGallery) {
+			i = new Intent(Intent.ACTION_GET_CONTENT);
+			i.setType("image/*");
+			i.addCategory(Intent.CATEGORY_OPENABLE);
+		} else {
+			File f = cameraFile();
+			f.delete();
+			Uri out = androidx.core.content.FileProvider.getUriForFile(this, getPackageName() + ".fileprovider", f);
+			i = new Intent(android.provider.MediaStore.ACTION_IMAGE_CAPTURE);
+			i.putExtra(android.provider.MediaStore.EXTRA_OUTPUT, out);
+			i.setClipData(android.content.ClipData.newRawUri(null, out));
+			i.addFlags(Intent.FLAG_GRANT_WRITE_URI_PERMISSION | Intent.FLAG_GRANT_READ_URI_PERMISSION);
+		}
+		try {
+			startActivityForResult(i, fromGallery ? REQUEST_PICK_IMAGE : REQUEST_PHOTO);
+		} catch (RuntimeException e) {
+			pendingImageKey = null;
+			Toast.makeText(this, fromGallery ? R.string.form_no_gallery : R.string.form_no_camera, Toast.LENGTH_LONG).show();
+		}
+	}
+
+	private QuestionWidget.ImageWidget findImageWidget(String key) {
+		for (QuestionWidget w : widgets) {
+			if (w instanceof QuestionWidget.ImageWidget && ((QuestionWidget.ImageWidget) w).key().equals(key)) {
+				return (QuestionWidget.ImageWidget) w;
+			}
+		}
+		return null;
+	}
+
+	/** Copies a photo next to the form as a JPEG of at most 1600 px, so uploads stay small. */
+	private void storePhoto(final Uri source, final String key) {
+		new AsyncTask<Void, Void, String>() {
+			@Override
+			protected String doInBackground(Void... v) {
+				File tmp = new File(getCacheDir(), "camera/in.jpg");
+				try {
+					if (source != null) {
+						InputStream in = getContentResolver().openInputStream(source);
+						FileOutputStream o = new FileOutputStream(tmp);
+						try {
+							byte[] buf = new byte[16384];
+							int n;
+							while ((n = in.read(buf)) > 0) {
+								o.write(buf, 0, n);
+							}
+						} finally {
+							in.close();
+							o.close();
+						}
+					} else {
+						tmp = cameraFile();
+					}
+					android.graphics.Bitmap b = QuestionWidget.ImageWidget.decode(tmp, 1600);
+					if (b == null) {
+						return null;
+					}
+					int max = Math.max(b.getWidth(), b.getHeight());
+					if (max > 1600) {
+						float s = 1600f / max;
+						b = android.graphics.Bitmap.createScaledBitmap(b, Math.round(b.getWidth() * s),
+								Math.round(b.getHeight() * s), true);
+					}
+					String name = "photo_" + System.currentTimeMillis() + ".jpg";
+					File f = mediaFile(name);
+					f.getParentFile().mkdirs();
+					FileOutputStream out = new FileOutputStream(f);
+					try {
+						b.compress(android.graphics.Bitmap.CompressFormat.JPEG, 85, out);
+					} finally {
+						out.close();
+					}
+					return name;
+				} catch (Exception e) {
+					Log.e(TAG, "Could not keep the photo", e);
+					return null;
+				} finally {
+					new File(getCacheDir(), "camera/in.jpg").delete();
+					cameraFile().delete();
+				}
+			}
+
+			@Override
+			protected void onPostExecute(String name) {
+				if (name == null) {
+					Toast.makeText(FormEntryActivity.this, R.string.form_photo_failed, Toast.LENGTH_LONG).show();
+					return;
+				}
+				QuestionWidget.ImageWidget w = findImageWidget(key);
+				if (w != null) {
+					w.setFile(name);
+					w.setError(null);
+				}
+			}
+		}.execute();
+	}
+
+	/** Deletes photos and signatures that the finished form no longer uses. */
+	private void removeUnusedMedia(byte[] xml) {
+		File dir = instanceFile.getParentFile();
+		File[] files = dir == null ? null : dir.listFiles();
+		if (files == null) {
+			return;
+		}
+		String text;
+		try {
+			text = new String(xml, "UTF-8");
+		} catch (IOException e) {
+			return;
+		}
+		for (File f : files) {
+			if (f.equals(instanceFile) || f.getName().endsWith(".xml")) {
+				continue;
+			}
+			if (!text.contains(">" + f.getName() + "<")) {
+				f.delete();
+			}
+		}
+	}
+
 	@Override
 	protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+		if (requestCode == REQUEST_PHOTO || requestCode == REQUEST_PICK_IMAGE) {
+			String key = pendingImageKey;
+			pendingImageKey = null;
+			if (resultCode == RESULT_OK && key != null) {
+				Uri src = requestCode == REQUEST_PICK_IMAGE ? (data == null ? null : data.getData()) : null;
+				if (requestCode == REQUEST_PHOTO || src != null) {
+					storePhoto(src, key);
+				}
+			}
+			return;
+		}
 		com.google.zxing.integration.android.IntentResult r =
 				com.google.zxing.integration.android.IntentIntegrator.parseActivityResult(requestCode, resultCode, data);
 		if (r != null) {
@@ -934,6 +1146,9 @@ public class FormEntryActivity extends Activity {
 				v.put(InstanceColumns.DISPLAY_NAME, name);
 			}
 			getContentResolver().update(instanceUri, v, null, null);
+			if (complete) {
+				removeUnusedMedia(xml);
+			}
 			return true;
 		} catch (Exception e) {
 			Log.e(TAG, "Could not save form", e);

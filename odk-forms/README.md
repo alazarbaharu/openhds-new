@@ -7,6 +7,7 @@ These three forms work the same way as the other OpenHDS forms (location registr
 | Individual correction | individual_correction | Correct data › Person |
 | Location correction | location_correction | Correct data › House |
 | Social group correction | socialgroup_correction | Correct data › Social group |
+| Consent | consent | Record consent (field worker menu) |
 
 ## Upload to ODK Aggregate
 1. In ODK Aggregate, go to Form Management › Add New Form.
@@ -26,3 +27,9 @@ the tablet fills the openhds fields and the web app reads the rest.
 ## What the web app does with them
 The ODK data migration reads new submissions (PROCESSED_BY_MIRTH empty or 0), checks them, writes the corrected values to OpenHDS,
 and marks them 1 (written) or 2 (rejected, with the reason in the migration log).
+
+## Consent form
+`consent.xlsx` records a person's answer (given, refused, withdrawn) for a study, who answered, and either an on-screen
+signature (`signature`, appearance signature) or a photo of a thumbprint on the paper sheet (`thumbprint`, with a witness).
+The images go to ODK Aggregate as normal attachments. Keep the form ID `consent` and the field names: the web app's
+ODK data migration reads CONSENT_CORE and the CONSENT_SIGNATURE / CONSENT_THUMBPRINT image tables into its consent records.
