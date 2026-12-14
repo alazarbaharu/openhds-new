@@ -830,4 +830,7 @@
     <string name="consent_reminder_needed">ሓበሬታ መጽናዕቲ ቅድሚ ምእካብኩም ፍቓድ ሕተቱ፦</string>
     <string name="consent_reminder_refused">ነዞም ዝስዕቡ ሓበሬታ መጽናዕቲ ኣይትእከቡ፦</string>
     <string name="consent_later">ደሓር</string>
+    <string name="menu_group_forms">ቅጥዕታት</string>
+    <string name="menu_group_houses">ገዛውቲ ድለ</string>
+    <string name="menu_group_share">ምክፋልን ባክኣፕን</string>
 </resources>

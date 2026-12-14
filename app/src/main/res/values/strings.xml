@@ -895,4 +895,7 @@
     <string name="consent_reminder_needed">Ask for consent before collecting study data:</string>
     <string name="consent_reminder_refused">Do not collect study data for:</string>
     <string name="consent_later">Later</string>
+    <string name="menu_group_forms">Forms</string>
+    <string name="menu_group_houses">Find houses</string>
+    <string name="menu_group_share">Share and backup</string>
 </resources>

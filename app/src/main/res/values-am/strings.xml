@@ -856,4 +856,7 @@
     <string name="consent_reminder_needed">የጥናት መረጃ ከመሰብሰብዎ በፊት ስምምነት ይጠይቁ፦</string>
     <string name="consent_reminder_refused">ለሚከተሉት የጥናት መረጃ አይሰብስቡ፦</string>
     <string name="consent_later">በኋላ</string>
+    <string name="menu_group_forms">ቅጾች</string>
+    <string name="menu_group_houses">ቤቶችን ፈልግ</string>
+    <string name="menu_group_share">ማጋራትና ምትኬ</string>
 </resources>

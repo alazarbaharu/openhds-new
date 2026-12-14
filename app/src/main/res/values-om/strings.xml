@@ -830,4 +830,7 @@
     <string name="consent_reminder_needed">Odeeffannoo qorannoo sassaabuu dura waliigaltee gaafadhaa:</string>
     <string name="consent_reminder_refused">Isaan kanaaf odeeffannoo qorannoo hin sassaabinaa:</string>
     <string name="consent_later">Booda</string>
+    <string name="menu_group_forms">Unkaalee</string>
+    <string name="menu_group_houses">Manneen barbaadi</string>
+    <string name="menu_group_share">Qooduu fi kuusaa</string>
 </resources>
