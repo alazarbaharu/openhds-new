@@ -327,29 +327,32 @@ public class UpdateActivity extends Activity implements ValueFragment.ValueListe
     
     @Override
 	public boolean onCreateOptionsMenu(Menu menu) {
-		MenuInflater inflater = getMenuInflater();
-        inflater.inflate(R.menu.formmenu, menu);
-        this.menuItemForm = menu.getItem(0);
-        menu.add(0, MENU_DEATHS, 1, R.string.deaths_menu)
-                .setShowAsAction(MenuItem.SHOW_AS_ACTION_IF_ROOM | MenuItem.SHOW_AS_ACTION_WITH_TEXT);
-        menu.add(0, MENU_MY_WORK, 2, R.string.mywork_title);
-        menu.add(0, MENU_COLLECTED_FORMS, 2, R.string.review_title);
-        menu.add(0, MENU_BLANK_FORMS, 3, R.string.blank_forms_title);
-        menu.add(0, MENU_NAVIGATE, 4, R.string.navigate_to_location);
-        menu.add(0, MENU_NEARBY, 5, R.string.findLocationGeoPointBtn_lbl);
-        menu.add(0, MENU_DASHBOARD, 6, R.string.dashboard_title);
-        menu.add(0, MENU_TRANSFER, 7, R.string.transfer_title);
-        menu.add(0, MENU_BACKUP, 8, R.string.backup_title);
+        // Only the QR scan stays on the top bar (icon only); everything else is grouped
+        // under the menu button so the screen stays clear (Alazar asked).
         menu.add(0, MENU_SCAN_HOUSE, 0, R.string.house_qr_menu).setIcon(R.drawable.ic_qr)
-                .setShowAsAction(MenuItem.SHOW_AS_ACTION_IF_ROOM | MenuItem.SHOW_AS_ACTION_WITH_TEXT);
-        menu.add(0, MENU_WORK_LIST, 1, R.string.work_menu)
-                .setShowAsAction(MenuItem.SHOW_AS_ACTION_IF_ROOM | MenuItem.SHOW_AS_ACTION_WITH_TEXT);
-        menu.add(0, MENU_VILLAGE_MAP, 1, R.string.vmap_menu);
-        menu.add(0, MENU_RETURNED, 1, R.string.returned_title)
-                .setShowAsAction(MenuItem.SHOW_AS_ACTION_IF_ROOM | MenuItem.SHOW_AS_ACTION_WITH_TEXT);
-        menu.add(0, MENU_CONSENT, 1, R.string.consent_menu);
-        menu.add(0, MENU_CORRECT, 1, R.string.correct_menu)
-                .setShowAsAction(MenuItem.SHOW_AS_ACTION_IF_ROOM | MenuItem.SHOW_AS_ACTION_WITH_TEXT);
+                .setShowAsAction(MenuItem.SHOW_AS_ACTION_IF_ROOM);
+
+        android.view.SubMenu forms = menu.addSubMenu(0, MENU_GROUP_FORMS, 1, R.string.menu_group_forms);
+        this.menuItemForm = forms.add(0, R.id.extra_forms, 0, R.string.formmenu_extraforms);
+        forms.add(0, MENU_DEATHS, 1, R.string.deaths_menu);
+        forms.add(0, MENU_CONSENT, 2, R.string.consent_menu);
+        forms.add(0, MENU_CORRECT, 3, R.string.correct_menu);
+        forms.add(0, MENU_RETURNED, 4, R.string.returned_title);
+        forms.add(0, MENU_COLLECTED_FORMS, 5, R.string.review_title);
+        forms.add(0, MENU_BLANK_FORMS, 6, R.string.blank_forms_title);
+
+        android.view.SubMenu houses = menu.addSubMenu(0, MENU_GROUP_HOUSES, 2, R.string.menu_group_houses);
+        houses.add(0, MENU_WORK_LIST, 0, R.string.work_menu);
+        houses.add(0, MENU_VILLAGE_MAP, 1, R.string.vmap_menu);
+        houses.add(0, MENU_NEARBY, 2, R.string.findLocationGeoPointBtn_lbl);
+        houses.add(0, MENU_NAVIGATE, 3, R.string.navigate_to_location);
+
+        menu.add(0, MENU_MY_WORK, 3, R.string.mywork_title);
+        menu.add(0, MENU_DASHBOARD, 4, R.string.dashboard_title);
+
+        android.view.SubMenu share = menu.addSubMenu(0, MENU_GROUP_SHARE, 5, R.string.menu_group_share);
+        share.add(0, MENU_TRANSFER, 0, R.string.transfer_title);
+        share.add(0, MENU_BACKUP, 1, R.string.backup_title);
         super.onCreateOptionsMenu(menu);
         return true;
 	}
@@ -381,6 +384,11 @@ public class UpdateActivity extends Activity implements ValueFragment.ValueListe
             int n = org.openhds.mobile.forms.ReturnedForms.countToCorrect(this);
             returned.setTitle(n > 0 ? getString(R.string.returned_title) + " (" + n + ")"
                     : getString(R.string.returned_title));
+            MenuItem group = menu.findItem(MENU_GROUP_FORMS);
+            if (group != null) {
+                group.setTitle(n > 0 ? getString(R.string.menu_group_forms) + " (" + n + ")"
+                        : getString(R.string.menu_group_forms));
+            }
         }
         MenuItem consent = menu.findItem(MENU_CONSENT);
         if (consent != null) {
@@ -1455,6 +1463,9 @@ public class UpdateActivity extends Activity implements ValueFragment.ValueListe
     private static final int MENU_WORK_LIST = 9122;
     private static final int MENU_VILLAGE_MAP = 9125;
     private static final int MENU_CONSENT = 9126;
+    private static final int MENU_GROUP_FORMS = 9127;
+    private static final int MENU_GROUP_HOUSES = 9128;
+    private static final int MENU_GROUP_SHARE = 9129;
     private static final int MENU_MY_WORK = 9123;
     private static final int MENU_SCAN_HOUSE = 9124;
     private static final int MENU_CORRECT = 9108;
