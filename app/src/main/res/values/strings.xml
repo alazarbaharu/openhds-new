@@ -697,16 +697,6 @@
     <string name="returned_send">Send corrected forms</string>
     <string name="returned_sending">Sending corrected forms…</string>
     <string name="returned_sent_result">Sent: %1$d. Failed: %2$d.</string>
-    <string name="dup_title">Possible duplicate</string>
-    <string name="dup_message">%1$s may already be registered:</string>
-    <string name="dup_details">%1$s · born %2$s · house %3$s</string>
-    <string name="dup_female">female</string>
-    <string name="dup_male">male</string>
-    <string name="dup_dead">died</string>
-    <string name="dup_moved_out">moved out</string>
-    <string name="dup_advice">If it is the same person, go back: use the existing ID (for someone who moved back, record an in-migration of the registered person) instead of registering them again.</string>
-    <string name="dup_go_back">Go back and check</string>
-    <string name="dup_different">Different person, save</string>
     <string name="chk_future">%1$s is in the future.</string>
     <string name="chk_too_old">The person would be %1$d years old (more than %2$d).</string>
     <string name="chk_before_birth">%1$s is before the person\'s date of birth.</string>
