@@ -666,16 +666,6 @@
     <string name="returned_send">የታረሙ ቅጾችን ላክ</string>
     <string name="returned_sending">የታረሙ ቅጾች እየተላኩ ነው…</string>
     <string name="returned_sent_result">የተላኩ፦ %1$d። ያልተሳኩ፦ %2$d።</string>
-    <string name="dup_title">ተመሳሳይ ሊሆን ይችላል</string>
-    <string name="dup_message">%1$s ቀደም ሲል ተመዝግበው ሊሆን ይችላል፦</string>
-    <string name="dup_details">%1$s · የተወለዱት %2$s · ቤት %3$s</string>
-    <string name="dup_female">ሴት</string>
-    <string name="dup_male">ወንድ</string>
-    <string name="dup_dead">ሞተዋል</string>
-    <string name="dup_moved_out">ወጥተዋል</string>
-    <string name="dup_advice">ያው ሰው ከሆነ ይመለሱ፦ እንደገና ከመመዝገብ ይልቅ ያለውን መለያ ይጠቀሙ (ተመልሶ ለመጣ ሰው የተመዘገበውን ሰው ፍልሰት ይመዝግቡ)።</string>
-    <string name="dup_go_back">ተመለስና አረጋግጥ</string>
-    <string name="dup_different">የተለየ ሰው ነው፣ አስቀምጥ</string>
     <string name="chk_future">%1$s ወደፊት ያለ ቀን ነው።</string>
     <string name="chk_too_old">ሰውየው %1$d ዓመት ይሆናቸዋል (ከ%2$d በላይ)።</string>
     <string name="chk_before_birth">%1$s ከሰውየው የትውልድ ቀን በፊት ነው።</string>
