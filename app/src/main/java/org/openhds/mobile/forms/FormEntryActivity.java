@@ -871,7 +871,10 @@ public class FormEntryActivity extends Activity {
 	}
 
 	private static final String[] CHECK_FIELDS = { "dateOfBirth", "dateOfDeath", "dateOfMigration", "recordedDate",
-			"visitDate", "individualId", "motherId", "fatherId", "visitId" };
+			"visitDate", "individualId", "motherId", "fatherId", "visitId", "locationId", "locationName", "geopoint",
+			"gps", "hierarchyId", "householdId", "groupHeadId", "relationshipToGroupHead", "individualA",
+			"individualB", "relationshipType", "startDate", "new_hoh_id", "date", "childId", "expectedDeliveryDate",
+			"migrationType", "firstName", "lastName", "gender", "roundNumber", "intervieweeId", "socialGroupId" };
 
 	private java.util.Map<String, String> checkValues() {
 		java.util.Map<String, String> values = new java.util.HashMap<String, String>();
@@ -880,6 +883,9 @@ public class FormEntryActivity extends Activity {
 			if (val != null) {
 				values.put(k, val);
 			}
+		}
+		if (!isNewForm) {
+			values.put("_editing", "1");
 		}
 		return values;
 	}
@@ -893,6 +899,22 @@ public class FormEntryActivity extends Activity {
 		if (args.length > 1 && (p.message == R.string.evt_death || p.message == R.string.evt_outmigration
 				|| p.message == R.string.evt_outcome || p.message == R.string.evt_observation)) {
 			args[1] = org.openhds.mobile.utilities.EthiopianCalendar.display(this, String.valueOf(args[1]));
+		}
+		int[] dateArg = null;
+		if (p.message == R.string.fc_visit_outside_round) {
+			dateArg = new int[] { 1, 2 };
+		} else if (p.message == R.string.fc_before_last_inmigration || p.message == R.string.fc_before_last_outmigration
+				|| p.message == R.string.fc_pregnancy_open) {
+			dateArg = new int[] { 1 };
+		} else if (p.message == R.string.fc_outcome_before_pregnancy) {
+			dateArg = new int[] { 0 };
+		}
+		if (dateArg != null) {
+			for (int i : dateArg) {
+				if (i < args.length && args[i] != null && !"?".equals(args[i])) {
+					args[i] = org.openhds.mobile.utilities.EthiopianCalendar.display(this, String.valueOf(args[i]));
+				}
+			}
 		}
 		return getString(p.message, args);
 	}
@@ -928,9 +950,20 @@ public class FormEntryActivity extends Activity {
 	private class ConsistencyTask extends AsyncTask<Void, Void, java.util.List<org.openhds.mobile.utilities.ConsistencyCheck.Problem>> {
 		@Override
 		protected java.util.List<org.openhds.mobile.utilities.ConsistencyCheck.Problem> doInBackground(Void... v) {
-			return org.openhds.mobile.utilities.ConsistencyCheck.check(session.getFormId(), checkValues(),
-					new TabletPeople(), org.openhds.mobile.utilities.ConsistencyCheck.Limits.from(FormEntryActivity.this),
-					new java.util.Date());
+			java.util.Map<String, String> values = checkValues();
+			org.openhds.mobile.utilities.ConsistencyCheck.Limits limits = org.openhds.mobile.utilities.ConsistencyCheck.Limits
+					.from(FormEntryActivity.this);
+			java.util.Date now = new java.util.Date();
+			java.util.List<org.openhds.mobile.utilities.ConsistencyCheck.Problem> out = org.openhds.mobile.utilities.ConsistencyCheck
+					.check(session.getFormId(), values, new TabletPeople(), limits, now);
+			try {
+				// Every form, against the data already on the tablet.
+				out.addAll(org.openhds.mobile.utilities.FormChecks.check(session.getFormId(), values,
+						new TabletData(getContentResolver()), limits, now));
+			} catch (RuntimeException e) {
+				android.util.Log.w("FormEntry", "form checks failed", e);
+			}
+			return out;
 		}
 
 		@Override
