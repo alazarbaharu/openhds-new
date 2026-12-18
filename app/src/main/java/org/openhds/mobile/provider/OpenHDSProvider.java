@@ -433,6 +433,37 @@ public class OpenHDSProvider extends ContentProvider {
         public void onOpen(SQLiteDatabase db) {
             super.onOpen(db);
             createLocalRecordsTable(db);
+            createLookupIndexes(db);
+        }
+
+        /**
+         * Indexes for the lookups the app makes (by ID, house, village, group, head). onCreate tried to make most of
+         * them, but execSQL runs only the first statement of a string, so they were never created. Each one is made
+         * once (IF NOT EXISTS); building them on a large tablet takes a few seconds the first time.
+         */
+        static void createLookupIndexes(SQLiteDatabase db) {
+            String[][] idx = {
+                    { "IDX2_INDIVIDUAL_EXTID", OpenHDS.Individuals.TABLE_NAME, OpenHDS.Individuals.COLUMN_INDIVIDUAL_EXTID },
+                    { "IDX2_INDIVIDUAL_RESIDENCE", OpenHDS.Individuals.TABLE_NAME, OpenHDS.Individuals.COLUMN_INDIVIDUAL_RESIDENCE },
+                    { "IDX2_INDIVIDUAL_MOTHER", OpenHDS.Individuals.TABLE_NAME, OpenHDS.Individuals.COLUMN_INDIVIDUAL_MOTHER },
+                    { "IDX2_INDIVIDUAL_FATHER", OpenHDS.Individuals.TABLE_NAME, OpenHDS.Individuals.COLUMN_INDIVIDUAL_FATHER },
+                    { "IDX2_LOCATION_EXTID", OpenHDS.Locations.TABLE_NAME, OpenHDS.Locations.COLUMN_LOCATION_EXTID },
+                    { "IDX2_LOCATION_HIERARCHY", OpenHDS.Locations.TABLE_NAME, OpenHDS.Locations.COLUMN_LOCATION_HIERARCHY },
+                    { "IDX2_SOCIALGROUP_EXTID", OpenHDS.SocialGroups.TABLE_NAME, OpenHDS.SocialGroups.COLUMN_SOCIALGROUP_EXTID },
+                    { "IDX2_SOCIALGROUP_HEAD", OpenHDS.SocialGroups.TABLE_NAME, OpenHDS.SocialGroups.COLUMN_SOCIALGROUP_GROUPHEAD },
+                    { "IDX2_MEMBER_INDIVIDUAL", OpenHDS.IndividualGroups.TABLE_NAME, OpenHDS.IndividualGroups.COLUMN_INDIVIDUALUUID },
+                    { "IDX2_MEMBER_GROUP", OpenHDS.IndividualGroups.TABLE_NAME, OpenHDS.IndividualGroups.COLUMN_SOCIALGROUPUUID },
+                    { "IDX2_HIERARCHY_EXTID", OpenHDS.HierarchyItems.TABLE_NAME, OpenHDS.HierarchyItems.COLUMN_HIERARCHY_EXTID },
+                    { "IDX2_HIERARCHY_PARENT", OpenHDS.HierarchyItems.TABLE_NAME, OpenHDS.HierarchyItems.COLUMN_HIERARCHY_PARENT },
+                    { "IDX2_VISIT_LOCATION", OpenHDS.Visits.TABLE_NAME, OpenHDS.Visits.COLUMN_VISIT_LOCATION },
+                    { "IDX2_SETTINGS_NAME", OpenHDS.Settings.TABLE_NAME, OpenHDS.Settings.COLUMN_SETTINGS_NAME } };
+            for (String[] i : idx) {
+                try {
+                    db.execSQL("CREATE INDEX IF NOT EXISTS " + i[0] + " ON " + i[1] + "(" + i[2] + ")");
+                } catch (RuntimeException e) {
+                    Log.w(TAG, "Could not create index " + i[0], e);
+                }
+            }
         }
 
         /** Which rows were created on this tablet (by data collection, not by sync or import), and when. */

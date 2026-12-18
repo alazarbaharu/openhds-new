@@ -24,7 +24,10 @@ import android.util.TypedValue;
 import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.AdapterView;
+import android.widget.BaseAdapter;
 import android.widget.LinearLayout;
+import android.widget.ListView;
 import android.widget.ProgressBar;
 import android.widget.ScrollView;
 import android.widget.TextView;
@@ -57,9 +60,13 @@ public class DataProblemsActivity extends Activity {
 	}
 
 	private String area;
+	private String areaName;
+	private View itemHeader;
 	private final List<List<Item>> problems = new ArrayList<List<Item>>();
 	private int open = -1;
 	private LinearLayout listBox;
+	private ScrollView scroll;
+	private ListView itemList;
 	private ProgressBar loading;
 
 	public static Intent intent(Context c, String areaExtId, String areaName) {
@@ -76,8 +83,8 @@ public class DataProblemsActivity extends Activity {
 	protected void onCreate(Bundle state) {
 		super.onCreate(state);
 		area = getIntent().getStringExtra(EXTRA_AREA);
-		String name = getIntent().getStringExtra(EXTRA_AREA_NAME);
-		setTitle(getString(R.string.prob_title_area, name == null ? area : name));
+		areaName = getIntent().getStringExtra(EXTRA_AREA_NAME);
+		setTitle(getString(R.string.prob_title_area, areaName == null ? area : areaName));
 		if (getActionBar() != null) {
 			getActionBar().setDisplayHomeAsUpEnabled(true);
 		}
@@ -87,12 +94,19 @@ public class DataProblemsActivity extends Activity {
 		loading = new ProgressBar(this);
 		loading.setPadding(0, dp(24), 0, dp(24));
 		outer.addView(loading);
-		ScrollView scroll = new ScrollView(this);
+		scroll = new ScrollView(this);
 		listBox = new LinearLayout(this);
 		listBox.setOrientation(LinearLayout.VERTICAL);
 		listBox.setPadding(dp(16), dp(12), dp(16), dp(16));
 		scroll.addView(listBox);
 		outer.addView(scroll, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1));
+		// One problem's rows: a recycling list, so thousands of rows stay fast.
+		itemList = new ListView(this);
+		itemList.setDivider(null);
+		itemList.setPadding(dp(16), dp(12), dp(16), dp(16));
+		itemList.setClipToPadding(false);
+		itemList.setVisibility(View.GONE);
+		outer.addView(itemList, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1));
 		setContentView(outer);
 		new LoadTask().execute();
 	}
@@ -137,22 +151,44 @@ public class DataProblemsActivity extends Activity {
 		String extId, name, gender, dob, house, end;
 	}
 
-	/** All six problem lists for the area and every area below it. Background thread. */
+	/** SQL list of quoted values: ('a','b'). */
+	static String inList(java.util.Collection<String> values) {
+		StringBuilder b = new StringBuilder("(");
+		for (String v : values) {
+			if (v == null) {
+				continue;
+			}
+			if (b.length() > 1) {
+				b.append(',');
+			}
+			b.append('\'').append(v.replace("'", "''")).append('\'');
+		}
+		return b.length() == 1 ? "('')" : b.append(')').toString();
+	}
+
+	/**
+	 * All six problem lists for the area and every area below it. Background thread. Every query is limited
+	 * to the area in SQL (so only its houses, residents and groups are read, through the lookup indexes), never
+	 * the whole tablet.
+	 */
 	static List<List<Item>> find(Context ctx, String area) {
 		Set<String> areas = WorkListActivity.descendants(ctx, area);
+		String areaIn = inList(areas);
+		String housesSql = "SELECT " + OpenHDS.Locations.COLUMN_LOCATION_EXTID + " FROM " + OpenHDS.Locations.TABLE_NAME
+				+ " WHERE " + OpenHDS.Locations.COLUMN_LOCATION_HIERARCHY + " IN " + areaIn;
+		String residentsSql = "SELECT " + OpenHDS.Individuals.COLUMN_INDIVIDUAL_EXTID + " FROM "
+				+ OpenHDS.Individuals.TABLE_NAME + " WHERE " + OpenHDS.Individuals.COLUMN_INDIVIDUAL_RESIDENCE + " IN ("
+				+ housesSql + ")";
+
 		Map<String, String> houseName = new HashMap<String, String>();
 		Set<String> noGps = new LinkedHashSet<String>();
 		Cursor c = ctx.getContentResolver().query(OpenHDS.Locations.CONTENT_ID_URI_BASE,
 				new String[] { OpenHDS.Locations.COLUMN_LOCATION_EXTID, OpenHDS.Locations.COLUMN_LOCATION_NAME,
-						OpenHDS.Locations.COLUMN_LOCATION_LATITUDE, OpenHDS.Locations.COLUMN_LOCATION_LONGITUDE,
-						OpenHDS.Locations.COLUMN_LOCATION_HIERARCHY },
-				null, null, null);
+						OpenHDS.Locations.COLUMN_LOCATION_LATITUDE, OpenHDS.Locations.COLUMN_LOCATION_LONGITUDE },
+				OpenHDS.Locations.COLUMN_LOCATION_HIERARCHY + " IN " + areaIn, null, null);
 		if (c != null) {
 			try {
 				while (c.moveToNext()) {
-					if (!areas.contains(c.getString(4))) {
-						continue;
-					}
 					houseName.put(c.getString(0), c.getString(1));
 					if (!hasGps(c.getString(2), c.getString(3))) {
 						noGps.add(c.getString(0));
@@ -163,42 +199,24 @@ public class DataProblemsActivity extends Activity {
 			}
 		}
 
-		// Everyone, so that heads living elsewhere are found too.
+		// People whose current residence is one of these houses.
 		Map<String, Person> everyone = new HashMap<String, Person>();
 		List<Person> residents = new ArrayList<Person>();
 		Map<String, Integer> residentCount = new HashMap<String, Integer>();
-		c = ctx.getContentResolver().query(OpenHDS.Individuals.CONTENT_ID_URI_BASE,
-				new String[] { OpenHDS.Individuals.COLUMN_INDIVIDUAL_EXTID, OpenHDS.Individuals.COLUMN_INDIVIDUAL_FIRSTNAME,
-						OpenHDS.Individuals.COLUMN_INDIVIDUAL_LASTNAME, OpenHDS.Individuals.COLUMN_INDIVIDUAL_GENDER,
-						OpenHDS.Individuals.COLUMN_INDIVIDUAL_DOB, OpenHDS.Individuals.COLUMN_INDIVIDUAL_RESIDENCE,
-						OpenHDS.Individuals.COLUMN_RESIDENCE_END_TYPE },
-				null, null, null);
-		if (c != null) {
-			try {
-				while (c.moveToNext()) {
-					Person p = new Person();
-					p.extId = c.getString(0);
-					p.name = join(c.getString(1), c.getString(2));
-					p.gender = c.getString(3);
-					p.dob = c.getString(4);
-					p.house = c.getString(5);
-					p.end = c.getString(6);
-					everyone.put(p.extId, p);
-					if (houseName.containsKey(p.house) && active(p)) {
-						residents.add(p);
-						Integer n = residentCount.get(p.house);
-						residentCount.put(p.house, n == null ? 1 : n + 1);
-					}
-				}
-			} finally {
-				c.close();
+		readPeople(ctx, OpenHDS.Individuals.COLUMN_INDIVIDUAL_RESIDENCE + " IN (" + housesSql + ")", everyone);
+		for (Person p : everyone.values()) {
+			if (houseName.containsKey(p.house) && active(p)) {
+				residents.add(p);
+				Integer n = residentCount.get(p.house);
+				residentCount.put(p.house, n == null ? 1 : n + 1);
 			}
 		}
 
+		// Memberships of those people only.
 		Map<String, Set<String>> groupsOf = new HashMap<String, Set<String>>();
 		c = ctx.getContentResolver().query(OpenHDS.IndividualGroups.CONTENT_ID_URI_BASE,
 				new String[] { OpenHDS.IndividualGroups.COLUMN_INDIVIDUALUUID, OpenHDS.IndividualGroups.COLUMN_SOCIALGROUPUUID },
-				null, null, null);
+				OpenHDS.IndividualGroups.COLUMN_INDIVIDUALUUID + " IN (" + residentsSql + ")", null, null);
 		if (c != null) {
 			try {
 				while (c.moveToNext()) {
@@ -260,32 +278,48 @@ public class DataProblemsActivity extends Activity {
 			}
 		}
 		if (!groupHouse.isEmpty()) {
+			List<String[]> groups = new ArrayList<String[]>();
+			Set<String> heads = new HashSet<String>();
 			c = ctx.getContentResolver().query(OpenHDS.SocialGroups.CONTENT_ID_URI_BASE,
 					new String[] { OpenHDS.SocialGroups.COLUMN_SOCIALGROUP_EXTID, OpenHDS.SocialGroups.COLUMN_SOCIALGROUP_GROUPNAME,
 							OpenHDS.SocialGroups.COLUMN_SOCIALGROUP_GROUPHEAD },
-					null, null, null);
+					OpenHDS.SocialGroups.COLUMN_SOCIALGROUP_EXTID + " IN (SELECT "
+							+ OpenHDS.IndividualGroups.COLUMN_SOCIALGROUPUUID + " FROM " + OpenHDS.IndividualGroups.TABLE_NAME
+							+ " WHERE " + OpenHDS.IndividualGroups.COLUMN_INDIVIDUALUUID + " IN (" + residentsSql + "))",
+					null, null);
 			if (c != null) {
 				try {
 					while (c.moveToNext()) {
-						String house = groupHouse.get(c.getString(0));
-						if (house == null) {
-							continue;
-						}
-						Person head = c.getString(2) == null ? null : everyone.get(c.getString(2));
-						String why = head == null ? ctx.getString(R.string.prob_head_missing, String.valueOf(c.getString(2)))
-								: "DTH".equals(head.end) ? ctx.getString(R.string.prob_head_dead, head.name)
-										: "OMG".equals(head.end) ? ctx.getString(R.string.prob_head_moved, head.name) : null;
-						if (why != null) {
-							Item it = new Item();
-							it.title = (c.getString(1) == null ? "" : c.getString(1) + "  ") + "(" + c.getString(0) + ")";
-							it.detail = why + " · " + houseLabel(houseName.get(house), house);
-							it.house = house;
-							it.houseLabel = houseLabel(houseName.get(house), house);
-							out.get(HEAD).add(it);
+						if (groupHouse.containsKey(c.getString(0))) {
+							groups.add(new String[] { c.getString(0), c.getString(1), c.getString(2) });
+							if (c.getString(2) != null && !everyone.containsKey(c.getString(2))) {
+								heads.add(c.getString(2));
+							}
 						}
 					}
 				} finally {
 					c.close();
+				}
+			}
+			// Heads who live elsewhere (or left): read just them, in batches.
+			List<String> todo = new ArrayList<String>(heads);
+			for (int i = 0; i < todo.size(); i += 400) {
+				readPeople(ctx, OpenHDS.Individuals.COLUMN_INDIVIDUAL_EXTID + " IN "
+						+ inList(todo.subList(i, Math.min(todo.size(), i + 400))), everyone);
+			}
+			for (String[] g : groups) {
+				String house = groupHouse.get(g[0]);
+				Person head = g[2] == null ? null : everyone.get(g[2]);
+				String why = head == null ? ctx.getString(R.string.prob_head_missing, String.valueOf(g[2]))
+						: "DTH".equals(head.end) ? ctx.getString(R.string.prob_head_dead, head.name)
+								: "OMG".equals(head.end) ? ctx.getString(R.string.prob_head_moved, head.name) : null;
+				if (why != null) {
+					Item it = new Item();
+					it.title = (g[1] == null ? "" : g[1] + "  ") + "(" + g[0] + ")";
+					it.detail = why + " · " + houseLabel(houseName.get(house), house);
+					it.house = house;
+					it.houseLabel = houseLabel(houseName.get(house), house);
+					out.get(HEAD).add(it);
 				}
 			}
 		}
@@ -293,6 +327,32 @@ public class DataProblemsActivity extends Activity {
 			Collections.sort(l, BY_HOUSE);
 		}
 		return out;
+	}
+
+	private static void readPeople(Context ctx, String where, Map<String, Person> into) {
+		Cursor c = ctx.getContentResolver().query(OpenHDS.Individuals.CONTENT_ID_URI_BASE,
+				new String[] { OpenHDS.Individuals.COLUMN_INDIVIDUAL_EXTID, OpenHDS.Individuals.COLUMN_INDIVIDUAL_FIRSTNAME,
+						OpenHDS.Individuals.COLUMN_INDIVIDUAL_LASTNAME, OpenHDS.Individuals.COLUMN_INDIVIDUAL_GENDER,
+						OpenHDS.Individuals.COLUMN_INDIVIDUAL_DOB, OpenHDS.Individuals.COLUMN_INDIVIDUAL_RESIDENCE,
+						OpenHDS.Individuals.COLUMN_RESIDENCE_END_TYPE },
+				where, null, null);
+		if (c == null) {
+			return;
+		}
+		try {
+			while (c.moveToNext()) {
+				Person p = new Person();
+				p.extId = c.getString(0);
+				p.name = join(c.getString(1), c.getString(2));
+				p.gender = c.getString(3);
+				p.dob = c.getString(4);
+				p.house = c.getString(5);
+				p.end = c.getString(6);
+				into.put(p.extId, p);
+			}
+		} finally {
+			c.close();
+		}
 	}
 
 	private static final Comparator<Item> BY_HOUSE = new Comparator<Item>() {
@@ -346,7 +406,10 @@ public class DataProblemsActivity extends Activity {
 
 	private void show() {
 		listBox.removeAllViews();
+		scroll.setVisibility(open < 0 ? View.VISIBLE : View.GONE);
+		itemList.setVisibility(open < 0 ? View.GONE : View.VISIBLE);
 		if (open < 0) {
+			setTitle(getString(R.string.prob_title_area, areaName == null ? area : areaName));
 			int total = 0;
 			for (List<Item> l : problems) {
 				total += l.size();
@@ -380,25 +443,64 @@ public class DataProblemsActivity extends Activity {
 			return;
 		}
 		setTitle(getString(TITLES[open]) + " (" + problems.get(open).size() + ")");
+		final List<Item> items = problems.get(open);
+		final int which = open;
 		TextView help = text(getString(HELP[open]), 15, false, R.color.ohds_text_secondary);
 		help.setPadding(dp(4), 0, dp(4), dp(12));
-		listBox.addView(help);
-		for (final Item it : problems.get(open)) {
-			LinearLayout card = card();
-			card.addView(text(it.title, 17, true, R.color.ohds_text));
-			if (it.detail != null) {
-				card.addView(text(it.detail, 14, false, R.color.ohds_text_secondary));
-			}
-			card.setClickable(true);
-			card.setOnClickListener(new View.OnClickListener() {
-				public void onClick(View v) {
-					setResult(RESULT_OK, new Intent().putExtra(RESULT_EXT_ID, it.house).putExtra(RESULT_HINT,
-							getString(R.string.prob_selected, it.title, it.houseLabel, getString(HELP[open]))));
-					finish();
-				}
-			});
-			listBox.addView(card, cardParams());
+		if (itemList.getHeaderViewsCount() > 0) {
+			itemList.removeHeaderView(itemHeader);
 		}
+		itemHeader = help;
+		itemList.addHeaderView(help, null, false);
+		itemList.setAdapter(new BaseAdapter() {
+			public int getCount() {
+				return items.size();
+			}
+
+			public Object getItem(int i) {
+				return items.get(i);
+			}
+
+			public long getItemId(int i) {
+				return i;
+			}
+
+			public View getView(int i, View convert, ViewGroup parent) {
+				LinearLayout card = (LinearLayout) convert;
+				TextView title, detail;
+				if (card == null) {
+					LinearLayout box = new LinearLayout(DataProblemsActivity.this);
+					box.setPadding(0, 0, 0, dp(8));
+					card = card();
+					title = text("", 17, true, R.color.ohds_text);
+					detail = text("", 14, false, R.color.ohds_text_secondary);
+					card.addView(title);
+					card.addView(detail);
+					box.addView(card, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
+							ViewGroup.LayoutParams.WRAP_CONTENT));
+					box.setTag(new TextView[] { title, detail });
+					card = box;
+				}
+				TextView[] tv = (TextView[]) card.getTag();
+				Item it = items.get(i);
+				tv[0].setText(it.title);
+				tv[1].setText(it.detail == null ? "" : it.detail);
+				tv[1].setVisibility(it.detail == null ? View.GONE : View.VISIBLE);
+				return card;
+			}
+		});
+		itemList.setOnItemClickListener(new AdapterView.OnItemClickListener() {
+			public void onItemClick(AdapterView<?> parent, View v, int pos, long id) {
+				int i = pos - itemList.getHeaderViewsCount();
+				if (i < 0 || i >= items.size()) {
+					return;
+				}
+				Item it = items.get(i);
+				setResult(RESULT_OK, new Intent().putExtra(RESULT_EXT_ID, it.house).putExtra(RESULT_HINT,
+						getString(R.string.prob_selected, it.title, it.houseLabel, getString(HELP[which]))));
+				finish();
+			}
+		});
 	}
 
 	private LinearLayout card() {
