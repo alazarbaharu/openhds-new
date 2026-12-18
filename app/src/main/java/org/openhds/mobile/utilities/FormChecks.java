@@ -113,10 +113,11 @@ public final class FormChecks {
 
 		// The person cannot be their own parent (every form with parents).
 		String id = v.get("individualId");
-		if (set(id) && (id.equals(v.get("motherId")) || id.equals(v.get("fatherId")))) {
+		if (known(id) && (id.equals(v.get("motherId")) || id.equals(v.get("fatherId")))) {
 			out.add(new Problem(true, R.string.fc_parent_self));
 		}
-		if (set(v.get("motherId")) && v.get("motherId").equals(v.get("fatherId"))) {
+		// UNK (unknown) for both parents is normal and is not the same person.
+		if (known(v.get("motherId")) && v.get("motherId").trim().equalsIgnoreCase(String.valueOf(v.get("fatherId")).trim())) {
 			out.add(new Problem(true, R.string.fc_mother_father_same));
 		}
 		return out;
@@ -307,7 +308,7 @@ public final class FormChecks {
 		if (!set(head)) {
 			return;
 		}
-		if (head.equals(oldHead)) {
+		if (known(head) && head.equals(oldHead)) {
 			out.add(new Problem(true, R.string.fc_new_head_same));
 			return;
 		}
@@ -353,7 +354,7 @@ public final class FormChecks {
 	private static void relationship(Map<String, String> v, Tablet t, ConsistencyCheck.Limits lim, Date today,
 			List<Problem> out, boolean editing) {
 		String a = v.get("individualA"), b = v.get("individualB");
-		if (set(a) && a.equals(b)) {
+		if (known(a) && a.equals(b)) {
 			out.add(new Problem(true, R.string.fc_relationship_self));
 			return;
 		}
@@ -403,6 +404,11 @@ public final class FormChecks {
 
 	private static boolean active(Resident p) {
 		return p.endType == null || p.endType.length() == 0 || "NA".equals(p.endType);
+	}
+
+	/** Filled in with a real id: not blank and not UNK (unknown). */
+	private static boolean known(String s) {
+		return set(s) && !"UNK".equalsIgnoreCase(s.trim());
 	}
 
 	private static boolean set(String s) {

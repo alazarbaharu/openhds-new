@@ -205,6 +205,16 @@ public class FormChecksTest {
 	}
 
 	@Test
+	public void unknownParentsAreNotTheSamePerson() {
+		assertFalse(has(run("individual", "individualId", "NEW1", "motherId", "UNK", "fatherId", "UNK"),
+				R.string.fc_mother_father_same, true));
+		assertFalse(has(run("individual", "individualId", "NEW1", "motherId", "unk", "fatherId", "UNK"),
+				R.string.fc_mother_father_same, true));
+		assertFalse(has(run("individual", "individualId", "UNK", "motherId", "UNK"), R.string.fc_parent_self, true));
+		assertFalse(has(run("relationship", "individualA", "UNK", "individualB", "UNK"), R.string.fc_relationship_self, true));
+	}
+
+	@Test
 	public void corrections() {
 		assertTrue(has(run("individual_correction", "individualId", "W1", "gender", "M"), R.string.fc_male_pregnant, false));
 		assertTrue(has(run("individual_correction", "individualId", "W1", "motherId", "W1"), R.string.fc_parent_self, true));
