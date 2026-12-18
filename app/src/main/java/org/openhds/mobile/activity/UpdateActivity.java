@@ -2477,27 +2477,66 @@ public class UpdateActivity extends Activity implements ValueFragment.ValueListe
     }
 
     /**
-     * The house already has its social group on the tablet (for example its
-     * head moved out or died, or the membership was never recorded), but no
-     * resident is a member. Instead of a dead end, offer to add the chosen
-     * person to that group with a membership form.
+     * The house already has its social group on the tablet, but no resident
+     * is a member. If the group's head still lives here, add the chosen person
+     * as a member. If the head no longer lives here (moved out or died), use
+     * the existing Change HoH form: the chosen person becomes the new head and
+     * everyone living here gets a membership to them.
      */
     private void offerJoinHouseGroup(final SocialGroup group) {
         final Individual person = locationVisit.getSelectedIndividual();
         String name = group.getGroupName() == null || group.getGroupName().length() == 0
                 ? group.getExtId() : group.getGroupName() + " (" + group.getExtId() + ")";
+
+        List<Individual> rows = Converter.toIndividualList(
+                Queries.getActiveIndividualsByResidency(getContentResolver(), locationVisit.getLocation().getExtId()));
+        java.util.LinkedHashMap<String, Individual> residents = new java.util.LinkedHashMap<String, Individual>();
+        for (Individual i : rows) {
+            residents.put(i.getExtId(), i);
+        }
+        String head = group.getGroupHead() == null ? "" : group.getGroupHead().trim();
+        if (head.length() > 0 && residents.containsKey(head)) {
+            new AlertDialog.Builder(this)
+                    .setTitle(R.string.socialgroup_lbl)
+                    .setMessage(getString(R.string.sg_orphan_msg, name, personLabel(person)))
+                    .setCancelable(false)
+                    .setPositiveButton(R.string.sg_orphan_add, new DialogInterface.OnClickListener() {
+                        public void onClick(DialogInterface dialog, int which) {
+                            hhCreation = false;
+                            membershipCreation = true;
+                            filledForm = formFiller.fillMembershipForm(locationVisit);
+                            filledForm = formFiller.appendSocialGroup(group, filledForm);
+                            updatable = new MembershipUpdate();
+                            loadForm(SELECTED_XFORM);
+                        }
+                    })
+                    .setNegativeButton(R.string.cancel_lbl, new DialogInterface.OnClickListener() {
+                        public void onClick(DialogInterface dialog, int which) {
+                            checkHousehold(null);
+                        }
+                    }).show();
+            return;
+        }
+
+        final List<Individual> members = new ArrayList<Individual>();
+        for (Individual i : residents.values()) {
+            if (!i.getExtId().equalsIgnoreCase(person.getExtId())) {
+                members.add(i);
+            }
+        }
+        String oldHead = head.length() == 0 ? "-" : head;
         new AlertDialog.Builder(this)
                 .setTitle(R.string.socialgroup_lbl)
-                .setMessage(getString(R.string.sg_orphan_msg, name, personLabel(person)))
+                .setMessage(getString(R.string.sg_head_gone_msg, name, oldHead, personLabel(person)))
                 .setCancelable(false)
-                .setPositiveButton(R.string.sg_orphan_add, new DialogInterface.OnClickListener() {
+                .setPositiveButton(R.string.sg_head_gone_change, new DialogInterface.OnClickListener() {
                     public void onClick(DialogInterface dialog, int which) {
-                        hhCreation = false;
-                        membershipCreation = true;
-                        filledForm = formFiller.fillMembershipForm(locationVisit);
-                        filledForm = formFiller.appendSocialGroup(group, filledForm);
-                        updatable = new MembershipUpdate();
-                        loadForm(SELECTED_XFORM);
+                        if (!individualMeetsMinimumAge(person)) {
+                            Toast.makeText(UpdateActivity.this, getString(R.string.younger_than_required_age_for_hoh), Toast.LENGTH_LONG).show();
+                            checkHousehold(null);
+                            return;
+                        }
+                        startChangeHoH(group, person, members);
                     }
                 })
                 .setNegativeButton(R.string.cancel_lbl, new DialogInterface.OnClickListener() {
@@ -2505,6 +2544,21 @@ public class UpdateActivity extends Activity implements ValueFragment.ValueListe
                         checkHousehold(null);
                     }
                 }).show();
+    }
+
+    /** Opens the Change HoH form for the house's group with the chosen new head and members. */
+    private void startChangeHoH(SocialGroup group, Individual newHead, List<Individual> members) {
+        locationVisit.setSocialgroup(group);
+        locationVisit.getLocation().setHead(group.getGroupHead());
+        hhCreation = false;
+        filledForm = formFiller.fillChangeHoHForm(locationVisit, group);
+        filledForm.setIndividualExtId(group.getGroupHead());
+        filledForm.setIndividualA(newHead.getExtId());
+        filledForm.setIndividualFirstName(newHead.getFirstName() + " " + newHead.getLastName());
+        filledForm.setHouseHoldMembers(members);
+        updatable = new HeadOfHouseholdUpdate();
+        membershipCreation = true; // run the household check again when the form is saved
+        loadForm(SELECTED_XFORM);
     }
 
     public void onSGexists() {
