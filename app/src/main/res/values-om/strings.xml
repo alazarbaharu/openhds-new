@@ -859,4 +859,6 @@
     <string name="sg_orphan_add">Miseensa godhi</string>
     <string name="sg_head_gone_msg">Gareen hawaasaa %1$s mana kanatti galmaaʼeera, garuu mataan isaa (%2$s) amma asitti hin jiraatu. %3$s mataa haaraa godhi? Unkaan kun miseensummaa namoota biroo asitti jiraatanis ni galmeessa.</string>
     <string name="sg_head_gone_change">Mataa jijjiiri</string>
+    <string name="list_head">Mataa maatii</string>
+    <string name="list_pregnant">Ulfa</string>
 </resources>

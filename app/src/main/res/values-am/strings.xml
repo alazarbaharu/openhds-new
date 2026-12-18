@@ -885,4 +885,6 @@
     <string name="sg_orphan_add">አባል አድርግ</string>
     <string name="sg_head_gone_msg">%1$s የሚባለው ቤተሰብ በዚህ ቤት ተመዝግቧል፣ ነገር ግን የቤተሰብ ኃላፊው (%2$s) እዚህ አይኖርም። %3$sን አዲሱ የቤተሰብ ኃላፊ ያድርጉ? ቅጹ እዚህ የሚኖሩ ሌሎች ሰዎችን አባልነትም ይመዘግባል።</string>
     <string name="sg_head_gone_change">ኃላፊ ቀይር</string>
+    <string name="list_head">የቤተሰብ ኃላፊ</string>
+    <string name="list_pregnant">ነፍሰ ጡር</string>
 </resources>

@@ -686,8 +686,20 @@ public class ValueFragment extends ListFragment implements LoaderCallbacks<Curso
     	        				onlyOneEntryListener.handleResult(OnlyOneEntryListener.Entity.INDIVIDUAL);
     	        		}
     	        		
+    	        		 headCache.clear();
+    	        		 pregnant = null;
     	        		 adapter.setViewBinder(new SimpleCursorAdapter.ViewBinder() {
      	        	        public boolean setViewValue(View view, Cursor cursor, int columnIndex) {
+     	        	          // Name with a house icon for household heads and a heart for pending pregnancies.
+     	        	          if (view.getId() == android.R.id.text1) {
+     	        	        	  TextView t = (TextView) view;
+     	        	        	  t.setText(cursor.getString(columnIndex));
+     	        	        	  String id = personId(cursor);
+     	        	        	  t.setCompoundDrawablesWithIntrinsicBounds(isHead(id) ? R.drawable.ic_hoh_badge : 0, 0,
+     	        	        			  isPregnant(id) ? R.drawable.ic_pregnant_badge : 0, 0);
+     	        	        	  t.setCompoundDrawablePadding((int) (6 * getResources().getDisplayMetrics().density));
+     	        	        	  return true;
+     	        	          }
      	        	          if (view.getId() == android.R.id.text2)
      	        	            { 
      	        	        	  int visitedIndex = cursor.getColumnIndex("visited");
@@ -713,7 +725,11 @@ public class ValueFragment extends ListFragment implements LoaderCallbacks<Curso
      	        	          if (view.getId() == R.id.text3
      	        	        		  && OpenHDS.Individuals.COLUMN_INDIVIDUAL_DOB.equals(cursor.getColumnName(columnIndex))) {
      	        	        	  int g = cursor.getColumnIndex(OpenHDS.Individuals.COLUMN_INDIVIDUAL_GENDER);
-     	        	        	  ((TextView) view).setText(ageAndSex(cursor.getString(columnIndex), g > -1 ? cursor.getString(g) : null));
+     	        	        	  String line = ageAndSex(cursor.getString(columnIndex), g > -1 ? cursor.getString(g) : null);
+     	        	        	  String id = personId(cursor);
+     	        	        	  if (isHead(id)) line += " · " + getString(R.string.list_head);
+     	        	        	  if (isPregnant(id)) line += " · " + getString(R.string.list_pregnant);
+     	        	        	  ((TextView) view).setText(line);
      	        	        	  view.setVisibility(View.VISIBLE);
      	        	        	  return true;
      	        	          }
@@ -762,6 +778,53 @@ public class ValueFragment extends ListFragment implements LoaderCallbacks<Curso
             setListShownNoAnimation(true);
         }
 
+    }
+
+    private final java.util.Map<String, Boolean> headCache = new java.util.HashMap<String, Boolean>();
+    private java.util.Set<String> pregnant;
+
+    private static String personId(Cursor cursor) {
+        int i = cursor.getColumnIndex(OpenHDS.Individuals.COLUMN_INDIVIDUAL_EXTID);
+        return i > -1 ? cursor.getString(i) : null;
+    }
+
+    /** True when the person heads a social group on this tablet. */
+    private boolean isHead(String extId) {
+        if (extId == null || getActivity() == null) {
+            return false;
+        }
+        Boolean known = headCache.get(extId);
+        if (known == null) {
+            Cursor c = getActivity().getContentResolver().query(OpenHDS.SocialGroups.CONTENT_ID_URI_BASE,
+                    new String[] { OpenHDS.SocialGroups.COLUMN_SOCIALGROUP_EXTID },
+                    OpenHDS.SocialGroups.COLUMN_SOCIALGROUP_GROUPHEAD + " = ?", new String[] { extId }, null);
+            known = c != null && c.getCount() > 0;
+            if (c != null) {
+                c.close();
+            }
+            headCache.put(extId, known);
+        }
+        return known;
+    }
+
+    /**
+     * True for a mother with a pregnancy and no outcome after it: from the
+     * pregnancy observations synced from the server (this and the last round)
+     * and the pregnancy forms saved on this tablet.
+     */
+    private boolean isPregnant(String extId) {
+        if (extId == null || getActivity() == null) {
+            return false;
+        }
+        if (pregnant == null) {
+            pregnant = new java.util.HashSet<String>();
+            try {
+                pregnant.addAll(org.openhds.mobile.forms.PregnancyTracker.pending(getActivity().getContentResolver()).keySet());
+            } catch (RuntimeException e) {
+                // no synced events yet
+            }
+        }
+        return pregnant.contains(extId);
     }
 
     /** "Age 34 · Male · 01-02-1990" from the stored dd-MM-yyyy date. */
