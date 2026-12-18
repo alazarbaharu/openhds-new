@@ -2427,30 +2427,32 @@ public class UpdateActivity extends Activity implements ValueFragment.ValueListe
     }
 
     private class CreateSocialGroupTask extends AsyncTask<Void, Void, Void> {
+        private SocialGroup sg;
+        private SocialGroup orphan;
 
         @Override
         protected Void doInBackground(Void... params) {
-            SocialGroup sg = locationVisit.createSocialGroup(getContentResolver());
-            if (sg==null){
-            } else {
+            sg = locationVisit.createSocialGroup(getContentResolver());
+            if (sg != null) {
             	filledForm = formFiller.fillSocialGroupForm(locationVisit, sg);
             	updatable = new HouseholdUpdate();
+            } else if (!residentsHaveGroup()) {
+                // The house's group exists, but nobody living here is a member of it.
+                orphan = locationVisit.existingHouseGroup(getContentResolver());
             }
-            
             return null;
         }
 
         @Override
         protected void onPostExecute(Void result) {
-        	 SocialGroup sg = locationVisit.createSocialGroup(getContentResolver());
-             if (sg==null){
-            	onSGexists();
-            	this.cancel(true);
-             	hideProgressFragment();
-             	
+             hideProgressFragment();
+             if (sg == null) {
+                if (orphan != null) {
+                    offerJoinHouseGroup(orphan);
+                } else {
+                    onSGexists();
+                }
              } else {
-            	hideProgressFragment();
-            	
                 //Check if selected individual meets required age to be the Head of a SG. If not, display a msg and don't proceed.
                 Individual individual = locationVisit.getSelectedIndividual();
                 boolean meetsMinimumAge = individualMeetsMinimumAge(individual);
@@ -2464,7 +2466,47 @@ public class UpdateActivity extends Activity implements ValueFragment.ValueListe
              }
         }
     }
-    
+
+    /** True when at least one person living at the selected house belongs to a social group. */
+    private boolean residentsHaveGroup() {
+        Cursor c = getContentResolver().query(OpenHDS.SocialGroups.CONTENT_LOCATION_ID_URI_BASE.buildUpon()
+                .appendPath(locationVisit.getLocation().getExtId()).build(), null, null, null, null);
+        boolean any = c != null && c.getCount() > 0;
+        if (c != null) c.close();
+        return any;
+    }
+
+    /**
+     * The house already has its social group on the tablet (for example its
+     * head moved out or died, or the membership was never recorded), but no
+     * resident is a member. Instead of a dead end, offer to add the chosen
+     * person to that group with a membership form.
+     */
+    private void offerJoinHouseGroup(final SocialGroup group) {
+        final Individual person = locationVisit.getSelectedIndividual();
+        String name = group.getGroupName() == null || group.getGroupName().length() == 0
+                ? group.getExtId() : group.getGroupName() + " (" + group.getExtId() + ")";
+        new AlertDialog.Builder(this)
+                .setTitle(R.string.socialgroup_lbl)
+                .setMessage(getString(R.string.sg_orphan_msg, name, personLabel(person)))
+                .setCancelable(false)
+                .setPositiveButton(R.string.sg_orphan_add, new DialogInterface.OnClickListener() {
+                    public void onClick(DialogInterface dialog, int which) {
+                        hhCreation = false;
+                        membershipCreation = true;
+                        filledForm = formFiller.fillMembershipForm(locationVisit);
+                        filledForm = formFiller.appendSocialGroup(group, filledForm);
+                        updatable = new MembershipUpdate();
+                        loadForm(SELECTED_XFORM);
+                    }
+                })
+                .setNegativeButton(R.string.cancel_lbl, new DialogInterface.OnClickListener() {
+                    public void onClick(DialogInterface dialog, int which) {
+                        checkHousehold(null);
+                    }
+                }).show();
+    }
+
     public void onSGexists() {
     	 AlertDialog.Builder alertDialogBuilder = new AlertDialog.Builder(this);
          alertDialogBuilder.setTitle(getString(R.string.socialgroup_lbl));

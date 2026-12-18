@@ -855,4 +855,6 @@
     <string name="studyforms_to_collect">kan guutamu</string>
     <string name="studyforms_not_collected">Unkaaleen qorannoo kunneen ammallee hin guutamne:</string>
     <string name="studyforms_finish_anyway">Haa ta\'u malee xumuri</string>
+    <string name="sg_orphan_msg">Manni kun garee hawaasaa %1$s tabileeti irratti qaba, garuu namni asitti jiraatu kamiyyuu miseensa isaa miti. %2$s garee kanatti dabaluu?</string>
+    <string name="sg_orphan_add">Miseensa godhi</string>
 </resources>

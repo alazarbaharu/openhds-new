@@ -920,4 +920,6 @@
     <string name="studyforms_to_collect">to collect</string>
     <string name="studyforms_not_collected">These study forms are not collected yet:</string>
     <string name="studyforms_finish_anyway">Finish anyway</string>
+    <string name="sg_orphan_msg">This house already has the social group %1$s on the tablet, but nobody living here is a member of it. Add %2$s to this social group?</string>
+    <string name="sg_orphan_add">Add as member</string>
 </resources>
