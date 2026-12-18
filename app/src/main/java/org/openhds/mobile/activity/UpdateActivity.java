@@ -3585,21 +3585,17 @@ public class UpdateActivity extends Activity implements ValueFragment.ValueListe
 	        case SOCIAL_GROUP_AT_LOCATION:
 	        case SOCIAL_GROUP_FOR_EXT_INMIGRATION:
 	        {
-	            // The households a person here can join: groups that people living here belong
-	            // to, groups headed by someone living here (a household just created, or a head
-	            // just changed), and the house's own groups (ID starts with the location ID).
+	            // The households a person here can join: only groups whose head still lives at
+	            // this house. An old group whose head moved out or died is left out (Alazar: it
+	            // confuses data collectors); Create offers Change HoH for it instead.
 	            // Newest first, so a household created in this visit is at the top.
 	            String loc = locationVisit.getLocation().getExtId();
 	            String residents = "SELECT " + OpenHDS.Individuals.COLUMN_INDIVIDUAL_EXTID + " FROM "
 	                    + OpenHDS.Individuals.TABLE_NAME + " WHERE " + OpenHDS.Individuals.COLUMN_INDIVIDUAL_RESIDENCE
 	                    + " = ? AND " + OpenHDS.Individuals.COLUMN_RESIDENCE_END_TYPE + " = 'NA'";
-	            String where = OpenHDS.SocialGroups.COLUMN_SOCIALGROUP_EXTID + " IN (SELECT "
-	                    + OpenHDS.IndividualGroups.COLUMN_SOCIALGROUPUUID + " FROM " + OpenHDS.IndividualGroups.TABLE_NAME
-	                    + " WHERE " + OpenHDS.IndividualGroups.COLUMN_INDIVIDUALUUID + " IN (" + residents + "))"
-	                    + " OR " + OpenHDS.SocialGroups.COLUMN_SOCIALGROUP_GROUPHEAD + " IN (" + residents + ")"
-	                    + " OR " + OpenHDS.SocialGroups.COLUMN_SOCIALGROUP_EXTID + " LIKE ?";
+	            String where = OpenHDS.SocialGroups.COLUMN_SOCIALGROUP_GROUPHEAD + " IN (" + residents + ")";
 	            return new CursorLoader(this, OpenHDS.SocialGroups.CONTENT_ID_URI_BASE, null, where,
-	                    new String[] { loc, loc, loc + "%" }, OpenHDS.SocialGroups._ID + " DESC");
+	                    new String[] { loc }, OpenHDS.SocialGroups._ID + " DESC");
 	        }
 	        case SOCIAL_GROUP_FOR_INDIVIDUAL:
 	            uri = OpenHDS.SocialGroups.CONTENT_INDIVIDUAL_ID_URI_BASE.buildUpon()
