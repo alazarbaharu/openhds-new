@@ -2436,8 +2436,9 @@ public class UpdateActivity extends Activity implements ValueFragment.ValueListe
             if (sg != null) {
             	filledForm = formFiller.fillSocialGroupForm(locationVisit, sg);
             	updatable = new HouseholdUpdate();
-            } else if (!residentsHaveGroup()) {
-                // The house's group exists, but nobody living here is a member of it.
+            } else {
+                // The house's own group exists. Instead of the old "already exists" dead end,
+                // offer to add the person to it (or Change HoH when its head has left).
                 orphan = locationVisit.existingHouseGroup(getContentResolver());
             }
             return null;
@@ -2467,18 +2468,9 @@ public class UpdateActivity extends Activity implements ValueFragment.ValueListe
         }
     }
 
-    /** True when at least one person living at the selected house belongs to a social group. */
-    private boolean residentsHaveGroup() {
-        Cursor c = getContentResolver().query(OpenHDS.SocialGroups.CONTENT_LOCATION_ID_URI_BASE.buildUpon()
-                .appendPath(locationVisit.getLocation().getExtId()).build(), null, null, null, null);
-        boolean any = c != null && c.getCount() > 0;
-        if (c != null) c.close();
-        return any;
-    }
-
     /**
-     * The house already has its social group on the tablet, but no resident
-     * is a member. If the group's head still lives here, add the chosen person
+     * The house already has its social group on the tablet. If the group's
+     * head still lives here, add the chosen person
      * as a member. If the head no longer lives here (moved out or died), use
      * the existing Change HoH form: the chosen person becomes the new head and
      * everyone living here gets a membership to them.

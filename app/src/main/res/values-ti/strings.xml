@@ -855,7 +855,7 @@
     <string name="studyforms_to_collect">ዝመልእ</string>
     <string name="studyforms_not_collected">እዞም ፎርማት መጽናዕቲ ገና ኣይተመልኡን፦</string>
     <string name="studyforms_finish_anyway">ብዘየገድስ ዛዝም</string>
-    <string name="sg_orphan_msg">እዚ ገዛ ኣብ ታብሌት %1$s ዝበሃል ስድራቤት ኣለዎ፡ ግን ኣብዚ ዝነብር ሓደ እኳ ኣባሉ ኣይኮነን። %2$s ኣባል ናይዚ ስድራቤት ይወሰኽ?</string>
+    <string name="sg_orphan_msg">እዚ ገዛ %1$s ዝበሃል ስድራቤት ኣለዎ። %2$s ኣባል ናይዚ ስድራቤት ይወሰኽ?</string>
     <string name="sg_orphan_add">ኣባል ግበር</string>
     <string name="sg_head_gone_msg">እቲ %1$s ዝበሃል ስድራቤት ኣብዚ ገዛ ተመዝጊቡ ኣሎ፡ ግን ሓላፊኡ (%2$s) ኣብዚ ኣይነብርን። %3$s ሓድሽ ሓላፊ ይኹን? እቲ ቅጥዒ ኣባልነት ናይ ካልኦት ኣብዚ ዝነብሩ ሰባት እውን ይምዝግብ።</string>
     <string name="sg_head_gone_change">ሓላፊ ቀይር</string>

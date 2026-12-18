@@ -855,7 +855,7 @@
     <string name="studyforms_to_collect">kan guutamu</string>
     <string name="studyforms_not_collected">Unkaaleen qorannoo kunneen ammallee hin guutamne:</string>
     <string name="studyforms_finish_anyway">Haa ta\'u malee xumuri</string>
-    <string name="sg_orphan_msg">Manni kun garee hawaasaa %1$s tabileeti irratti qaba, garuu namni asitti jiraatu kamiyyuu miseensa isaa miti. %2$s garee kanatti dabaluu?</string>
+    <string name="sg_orphan_msg">Manni kun garee hawaasaa %1$s qaba. %2$s miseensa garee kanaa godhuu?</string>
     <string name="sg_orphan_add">Miseensa godhi</string>
     <string name="sg_head_gone_msg">Gareen hawaasaa %1$s mana kanatti galmaaʼeera, garuu mataan isaa (%2$s) amma asitti hin jiraatu. %3$s mataa haaraa godhi? Unkaan kun miseensummaa namoota biroo asitti jiraatanis ni galmeessa.</string>
     <string name="sg_head_gone_change">Mataa jijjiiri</string>
