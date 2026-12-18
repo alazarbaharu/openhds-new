@@ -41,10 +41,42 @@ public class HeadOfHouseholdUpdate implements Updatable {
             	resolver.update(uri, contentValues, null, null);
             }           
             hhToRem.close();
+
+            // The new head and every member listed in the form now belong to this
+            // household on the tablet too, so the household check sees them.
+            String group = cHoh.getHouseHoldExtId();
+            if (group != null && group.length() > 0) {
+                addMembership(resolver, cHoh.getNewHoh().getExtId(), group);
+                if (cHoh.getNewRelationships() != null) {
+                    for (org.openhds.mobile.model.Relationship rel : cHoh.getNewRelationships()) {
+                        addMembership(resolver, rel.getIndividualB(), group);
+                    }
+                }
+            }
             
         } catch (FileNotFoundException e) {
             Log.e(HeadOfHouseholdUpdate.class.getName(), "Could not read Change HoH XML file");
         }
     }
 
+	private static void addMembership(ContentResolver resolver, String person, String group) {
+		if (person == null || person.length() == 0) {
+			return;
+		}
+		Cursor c = resolver.query(OpenHDS.IndividualGroups.CONTENT_ID_URI_BASE,
+				new String[] { OpenHDS.IndividualGroups._ID },
+				OpenHDS.IndividualGroups.COLUMN_INDIVIDUALUUID + " = ? AND "
+						+ OpenHDS.IndividualGroups.COLUMN_SOCIALGROUPUUID + " = ?",
+				new String[] { person, group }, null);
+		boolean exists = c != null && c.moveToNext();
+		if (c != null) {
+			c.close();
+		}
+		if (!exists) {
+			ContentValues cv = new ContentValues();
+			cv.put(OpenHDS.IndividualGroups.COLUMN_INDIVIDUALUUID, person);
+			cv.put(OpenHDS.IndividualGroups.COLUMN_SOCIALGROUPUUID, group);
+			resolver.insert(OpenHDS.IndividualGroups.CONTENT_ID_URI_BASE, cv);
+		}
+	}
 }

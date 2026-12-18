@@ -738,7 +738,12 @@ public class OpenHDSProvider extends ContentProvider {
         // get all individuals at location
         Cursor c = db.query(OpenHDS.Individuals.TABLE_NAME,
                 new String[] { OpenHDS.Individuals.COLUMN_INDIVIDUAL_EXTID },
-                OpenHDS.Individuals.COLUMN_INDIVIDUAL_RESIDENCE + " = ?", new String[] { string }, null, null, null);
+                // Only people who still live here: someone who died or moved out keeps this
+                // location as currentResidence, and their old membership made the house look
+                // like it has a household when nobody living here belongs to one.
+                OpenHDS.Individuals.COLUMN_INDIVIDUAL_RESIDENCE + " = ? AND "
+                        + OpenHDS.Individuals.COLUMN_RESIDENCE_END_TYPE + " = 'NA'",
+                new String[] { string }, null, null, null);
 
         // iterate over all individuals and collect their memberships
         // this results in a subset of households at the location

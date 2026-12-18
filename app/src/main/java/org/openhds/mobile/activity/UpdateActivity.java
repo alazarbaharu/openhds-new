@@ -2427,30 +2427,33 @@ public class UpdateActivity extends Activity implements ValueFragment.ValueListe
     }
 
     private class CreateSocialGroupTask extends AsyncTask<Void, Void, Void> {
+        private SocialGroup sg;
+        private SocialGroup orphan;
 
         @Override
         protected Void doInBackground(Void... params) {
-            SocialGroup sg = locationVisit.createSocialGroup(getContentResolver());
-            if (sg==null){
-            } else {
+            sg = locationVisit.createSocialGroup(getContentResolver());
+            if (sg != null) {
             	filledForm = formFiller.fillSocialGroupForm(locationVisit, sg);
             	updatable = new HouseholdUpdate();
+            } else {
+                // The house's own group exists. Instead of the old "already exists" dead end,
+                // offer to add the person to it (or Change HoH when its head has left).
+                orphan = locationVisit.existingHouseGroup(getContentResolver());
             }
-            
             return null;
         }
 
         @Override
         protected void onPostExecute(Void result) {
-        	 SocialGroup sg = locationVisit.createSocialGroup(getContentResolver());
-             if (sg==null){
-            	onSGexists();
-            	this.cancel(true);
-             	hideProgressFragment();
-             	
+             hideProgressFragment();
+             if (sg == null) {
+                if (orphan != null) {
+                    offerJoinHouseGroup(orphan);
+                } else {
+                    onSGexists();
+                }
              } else {
-            	hideProgressFragment();
-            	
                 //Check if selected individual meets required age to be the Head of a SG. If not, display a msg and don't proceed.
                 Individual individual = locationVisit.getSelectedIndividual();
                 boolean meetsMinimumAge = individualMeetsMinimumAge(individual);
@@ -2464,7 +2467,92 @@ public class UpdateActivity extends Activity implements ValueFragment.ValueListe
              }
         }
     }
-    
+
+    /**
+     * The house already has its social group on the tablet. If the group's
+     * head still lives here, add the chosen person
+     * as a member. If the head no longer lives here (moved out or died), use
+     * the existing Change HoH form: the chosen person becomes the new head and
+     * everyone living here gets a membership to them.
+     */
+    private void offerJoinHouseGroup(final SocialGroup group) {
+        final Individual person = locationVisit.getSelectedIndividual();
+        String name = group.getGroupName() == null || group.getGroupName().length() == 0
+                ? group.getExtId() : group.getGroupName() + " (" + group.getExtId() + ")";
+
+        List<Individual> rows = Converter.toIndividualList(
+                Queries.getActiveIndividualsByResidency(getContentResolver(), locationVisit.getLocation().getExtId()));
+        java.util.LinkedHashMap<String, Individual> residents = new java.util.LinkedHashMap<String, Individual>();
+        for (Individual i : rows) {
+            residents.put(i.getExtId(), i);
+        }
+        String head = group.getGroupHead() == null ? "" : group.getGroupHead().trim();
+        if (head.length() > 0 && residents.containsKey(head)) {
+            new AlertDialog.Builder(this)
+                    .setTitle(R.string.socialgroup_lbl)
+                    .setMessage(getString(R.string.sg_orphan_msg, name, personLabel(person)))
+                    .setCancelable(false)
+                    .setPositiveButton(R.string.sg_orphan_add, new DialogInterface.OnClickListener() {
+                        public void onClick(DialogInterface dialog, int which) {
+                            hhCreation = false;
+                            membershipCreation = true;
+                            filledForm = formFiller.fillMembershipForm(locationVisit);
+                            filledForm = formFiller.appendSocialGroup(group, filledForm);
+                            updatable = new MembershipUpdate();
+                            loadForm(SELECTED_XFORM);
+                        }
+                    })
+                    .setNegativeButton(R.string.cancel_lbl, new DialogInterface.OnClickListener() {
+                        public void onClick(DialogInterface dialog, int which) {
+                            checkHousehold(null);
+                        }
+                    }).show();
+            return;
+        }
+
+        final List<Individual> members = new ArrayList<Individual>();
+        for (Individual i : residents.values()) {
+            if (!i.getExtId().equalsIgnoreCase(person.getExtId())) {
+                members.add(i);
+            }
+        }
+        String oldHead = head.length() == 0 ? "-" : head;
+        new AlertDialog.Builder(this)
+                .setTitle(R.string.socialgroup_lbl)
+                .setMessage(getString(R.string.sg_head_gone_msg, name, oldHead, personLabel(person)))
+                .setCancelable(false)
+                .setPositiveButton(R.string.sg_head_gone_change, new DialogInterface.OnClickListener() {
+                    public void onClick(DialogInterface dialog, int which) {
+                        if (!individualMeetsMinimumAge(person)) {
+                            Toast.makeText(UpdateActivity.this, getString(R.string.younger_than_required_age_for_hoh), Toast.LENGTH_LONG).show();
+                            checkHousehold(null);
+                            return;
+                        }
+                        startChangeHoH(group, person, members);
+                    }
+                })
+                .setNegativeButton(R.string.cancel_lbl, new DialogInterface.OnClickListener() {
+                    public void onClick(DialogInterface dialog, int which) {
+                        checkHousehold(null);
+                    }
+                }).show();
+    }
+
+    /** Opens the Change HoH form for the house's group with the chosen new head and members. */
+    private void startChangeHoH(SocialGroup group, Individual newHead, List<Individual> members) {
+        locationVisit.setSocialgroup(group);
+        locationVisit.getLocation().setHead(group.getGroupHead());
+        hhCreation = false;
+        filledForm = formFiller.fillChangeHoHForm(locationVisit, group);
+        filledForm.setIndividualExtId(group.getGroupHead());
+        filledForm.setIndividualA(newHead.getExtId());
+        filledForm.setIndividualFirstName(newHead.getFirstName() + " " + newHead.getLastName());
+        filledForm.setHouseHoldMembers(members);
+        updatable = new HeadOfHouseholdUpdate();
+        membershipCreation = true; // run the household check again when the form is saved
+        loadForm(SELECTED_XFORM);
+    }
+
     public void onSGexists() {
     	 AlertDialog.Builder alertDialogBuilder = new AlertDialog.Builder(this);
          alertDialogBuilder.setTitle(getString(R.string.socialgroup_lbl));
@@ -3496,9 +3584,19 @@ public class UpdateActivity extends Activity implements ValueFragment.ValueListe
         switch (id) {
 	        case SOCIAL_GROUP_AT_LOCATION:
 	        case SOCIAL_GROUP_FOR_EXT_INMIGRATION:
-	            uri = OpenHDS.SocialGroups.CONTENT_LOCATION_ID_URI_BASE.buildUpon()
-	                    .appendPath(locationVisit.getLocation().getExtId()).build();
-	            break;
+	        {
+	            // The households a person here can join: only groups whose head still lives at
+	            // this house. An old group whose head moved out or died is left out (Alazar: it
+	            // confuses data collectors); Create offers Change HoH for it instead.
+	            // Newest first, so a household created in this visit is at the top.
+	            String loc = locationVisit.getLocation().getExtId();
+	            String residents = "SELECT " + OpenHDS.Individuals.COLUMN_INDIVIDUAL_EXTID + " FROM "
+	                    + OpenHDS.Individuals.TABLE_NAME + " WHERE " + OpenHDS.Individuals.COLUMN_INDIVIDUAL_RESIDENCE
+	                    + " = ? AND " + OpenHDS.Individuals.COLUMN_RESIDENCE_END_TYPE + " = 'NA'";
+	            String where = OpenHDS.SocialGroups.COLUMN_SOCIALGROUP_GROUPHEAD + " IN (" + residents + ")";
+	            return new CursorLoader(this, OpenHDS.SocialGroups.CONTENT_ID_URI_BASE, null, where,
+	                    new String[] { loc }, OpenHDS.SocialGroups._ID + " DESC");
+	        }
 	        case SOCIAL_GROUP_FOR_INDIVIDUAL:
 	            uri = OpenHDS.SocialGroups.CONTENT_INDIVIDUAL_ID_URI_BASE.buildUpon()
 	                    .appendPath(locationVisit.getSelectedIndividual().getExtId()).build();

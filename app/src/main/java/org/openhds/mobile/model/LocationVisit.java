@@ -407,75 +407,65 @@ public class LocationVisit implements Serializable {
 
     // an option to create a new social group rather than to reference an
     // existing one
+    /**
+     * Makes the ID for a new social group at this location: the location ID
+     * followed by digits ("00" for the house's own group when visits are by
+     * location, else the next free number). Returns null when visits are by
+     * location and the house's own group already exists.
+     *
+     * The ID is always built from the full location ID. Before, the old
+     * format took characters 3-9 of the location ID after the area ID, which
+     * only works when the area ID has 3 characters and the location ID 9; with
+     * longer IDs several houses got the same prefix, so a new house was told
+     * its social group "already exists".
+     */
     public SocialGroup createSocialGroup(ContentResolver resolver) {
-        SocialGroup sg = new SocialGroup();
-        org.openhds.mobile.utilities.IdFormat format = org.openhds.mobile.utilities.IdFormat.get();
-        if (format.enabled) {
-            // Location ID + digits: "00…" for the house's own group, else the next number.
-            String prefix = location.getExtId();
-            Cursor existing = resolver.query(OpenHDS.SocialGroups.CONTENT_ID_URI_BASE,
-                    new String[] { OpenHDS.SocialGroups.COLUMN_SOCIALGROUP_EXTID },
-                    OpenHDS.SocialGroups.COLUMN_SOCIALGROUP_EXTID + " LIKE ?", new String[] { prefix + "%" }, null);
-            boolean any = false;
-            if (existing != null) {
-                while (existing.moveToNext()) {
-                    if (org.openhds.mobile.utilities.IdFormat.number(existing.getString(0), prefix, format.socialGroupDigits) >= 0) {
-                        any = true;
-                    }
-                }
-                existing.close();
-            }
-            if (any && visitLevel.equalsIgnoreCase("location")) {
-                return null;
-            }
-            sg.setExtId(any ? format.nextSocialGroup(resolver, prefix)
-                    : prefix + org.openhds.mobile.utilities.IdFormat.pad(visitLevel.equalsIgnoreCase("location") ? 0 : 1, format.socialGroupDigits));
-            return sg;
-        }
-
-        String socialGroupPrefix = getLatestLevelExtId() + location.getExtId().substring(3, 9);
-
-        Cursor cursor = resolver.query(OpenHDS.SocialGroups.CONTENT_ID_URI_BASE,
+        String prefix = location.getExtId();
+        int digits = groupDigits();
+        long max = -1;
+        boolean own = false;
+        Cursor existing = resolver.query(OpenHDS.SocialGroups.CONTENT_ID_URI_BASE,
                 new String[] { OpenHDS.SocialGroups.COLUMN_SOCIALGROUP_EXTID },
-                OpenHDS.SocialGroups.COLUMN_SOCIALGROUP_EXTID + " LIKE ?", new String[] { socialGroupPrefix + "%" },
-                OpenHDS.SocialGroups.COLUMN_SOCIALGROUP_EXTID + " DESC");
-   	 	String generatedId = null;
-	
-        if (cursor.moveToNext()) {
-            if (visitLevel.equalsIgnoreCase("location")) {
-            	cursor.close();
-            	return null;
-            } else {
-              generatedId = generateSocialGroupIdFrom(cursor.getString(0), resolver);
-              cursor.close();
-              sg.setExtId(generatedId);
-              return sg;
+                OpenHDS.SocialGroups.COLUMN_SOCIALGROUP_EXTID + " LIKE ?", new String[] { prefix + "%" }, null);
+        if (existing != null) {
+            while (existing.moveToNext()) {
+                long n = org.openhds.mobile.utilities.IdFormat.number(existing.getString(0), prefix, digits);
+                if (n == 0) {
+                    own = true;
+                }
+                max = Math.max(max, n);
             }
-        } else {
-        	  if (visitLevel.equalsIgnoreCase("location")) {
-        		  sg.setExtId(socialGroupPrefix + "00");
-        	  } else {
-        		  sg.setExtId(socialGroupPrefix + "01");
-        	  }
+            existing.close();
         }
-
-        cursor.close();
-
+        boolean byLocation = visitLevel.equalsIgnoreCase("location");
+        if (byLocation && own) {
+            return null;
+        }
+        SocialGroup sg = new SocialGroup();
+        sg.setExtId(prefix + org.openhds.mobile.utilities.IdFormat.pad(byLocation ? 0 : Math.max(1, max + 1), digits));
         return sg;
     }
 
-    private String generateSocialGroupIdFrom(String lastGeneratedId, ContentResolver resolver) {
-    	String socialGroupPrefix = getLatestLevelExtId() + location.getExtId().substring(3, 9);
-
-        try {
-            int increment = Integer.parseInt(lastGeneratedId.substring(9, 11));
-            int nextIncrement = increment + 1;
-            return String.format(socialGroupPrefix + "%02d", nextIncrement);
-        } catch (NumberFormatException e) {
-           return socialGroupPrefix + "01";
+    /** The house's own social group (location ID + "00"), if the tablet has it. */
+    public SocialGroup existingHouseGroup(ContentResolver resolver) {
+        String id = location.getExtId() + org.openhds.mobile.utilities.IdFormat.pad(0, groupDigits());
+        Cursor c = resolver.query(OpenHDS.SocialGroups.CONTENT_ID_URI_BASE, null,
+                OpenHDS.SocialGroups.COLUMN_SOCIALGROUP_EXTID + " = ?", new String[] { id }, null);
+        if (c == null) {
+            return null;
         }
+        if (c.getCount() == 0) {
+            c.close();
+            return null;
+        }
+        return Converter.toSocialGroup(c);
     }
-    
+
+    private static int groupDigits() {
+        org.openhds.mobile.utilities.IdFormat format = org.openhds.mobile.utilities.IdFormat.get();
+        return format.enabled ? format.socialGroupDigits : 2;
+    }
+
     public Individual determinePregnancyOutcomeFather(ContentResolver resolver) {
         Cursor cursor = Queries.getRelationshipByIndividualA(resolver, selectedIndividual.getExtId());
         List<Relationship> rels = Converter.toRelationshipList(cursor);
