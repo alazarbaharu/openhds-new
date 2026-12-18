@@ -924,4 +924,6 @@
     <string name="sg_orphan_add">Add as member</string>
     <string name="sg_head_gone_msg">The social group %1$s is registered at this house, but its head (%2$s) no longer lives here. Make %3$s the new head with Change HoH? The form also records the membership of everyone else living here.</string>
     <string name="sg_head_gone_change">Change head</string>
+    <string name="list_head">Head of household</string>
+    <string name="list_pregnant">Pregnant</string>
 </resources>

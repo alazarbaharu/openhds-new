@@ -859,4 +859,6 @@
     <string name="sg_orphan_add">ኣባል ግበር</string>
     <string name="sg_head_gone_msg">እቲ %1$s ዝበሃል ስድራቤት ኣብዚ ገዛ ተመዝጊቡ ኣሎ፡ ግን ሓላፊኡ (%2$s) ኣብዚ ኣይነብርን። %3$s ሓድሽ ሓላፊ ይኹን? እቲ ቅጥዒ ኣባልነት ናይ ካልኦት ኣብዚ ዝነብሩ ሰባት እውን ይምዝግብ።</string>
     <string name="sg_head_gone_change">ሓላፊ ቀይር</string>
+    <string name="list_head">ሓላፊ ስድራቤት</string>
+    <string name="list_pregnant">ጥንሲ</string>
 </resources>
